@@ -56,6 +56,7 @@ int CompareKeys(int a, int b) {
 <p><strong>例：</strong> 三条记录比较次数 1、2、3，概率 0.6、0.3、0.1，ASL=1.5；不能用等概率平均值 2 替换。</p>
 <h3>7.2 顺序查找和折半查找</h3>
 <h4 id="search-1" tabindex="-1">7.2.1 顺序查找</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=linear-search">进入顺序查找工作台 →</a></p>
 <h5>无序表的逐项查找</h5>
 <pre><code class="language-cpp">// 返回从前向后第一个匹配下标；n=0 时返回 -1。
 int SequentialSearch(const SearchRecord a[], int n, int key) {
@@ -97,7 +98,7 @@ int SequentialSentinel(SearchRecord a[], int n, int key) {
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>S</mi><msub><mi>L</mi><mtext>失败</mtext></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac><mspace width="1em"/><mo stretchy="false">(</mo><mi>n</mi><mo>≥</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">ASL_{失败}=\frac{n(n+3)}{2(n+1)}\quad(n\ge1)</annotation></semantics></math></span></div>
 <p>最后两个失败间隙都需比较最后一项。不同失败概率不能直接使用此式。n=0 不比较记录，失败比较数为 0。</p>
 <h4 id="search-2" tabindex="-1">7.2.2 折半查找</h4>
-<a class="secondary page-link" href="#workbench?algorithm=binary-search">进入二分查找工作台 →</a>
+<p><a class="secondary page-link" href="#workbench?algorithm=binary-search">进入二分查找工作台 →</a></p>
 <h5>使用条件与闭区间写法</h5>
 <p>折半查找要求能高效随机访问，并且记录按比较关系有序；顺序存储升序表是典型场景。普通链表即使有序，找中点也要走链，不能直接获得数组版 O(log n) 的访问代价。</p>
 <pre><code class="language-cpp">// 升序数组；重复关键字时返回某一个匹配位置。
@@ -145,6 +146,7 @@ int BinarySearchFirst(const SearchRecord a[], int n, int key) {
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>S</mi><msub><mi>L</mi><mtext>成功</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msup><mn>2</mn><mi>h</mi></msup><mo>+</mo><mn>1</mn></mrow><mrow><msup><mn>2</mn><mi>h</mi></msup><mo>−</mo><mn>1</mn></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>A</mi><mi>S</mi><msub><mi>L</mi><mtext>失败</mtext></msub><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">ASL_{成功}=\frac{(h-1)2^h+1}{2^h-1},\qquad ASL_{失败}=h</annotation></semantics></math></span></div>
 <p>一般 n 不能直接套满树式；应数各层记录及失败间隙。n≥1 的最大记录比较数为 ⌊log₂n⌋+1，迭代辅助空间 O(1)。维护数组有序的插删仍可能 O(n)。</p>
 <h4 id="search-3" tabindex="-1">7.2.3 分块查找</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=block-search">进入分块查找工作台 →</a></p>
 <h5>块间有序、块内可无序与索引</h5>
 <p>分块查找又称索引顺序查找，把数据分成若干块：块内不要求排序，但前块所有关键字小于后块所有关键字。索引记录块最大关键字与块范围。</p>
 <p>先定位第一个“块最大值≥目标”的块，再在该块顺序查找。仅仅各块最大值递增，不一定满足块间有序，要检查整块最小值也大于前块最大值。</p>
@@ -209,6 +211,7 @@ int BlockSearch(const SearchRecord a[], const BlockIndex index[],
 <p>索引比较与块内比较都要计入；上述数据找 12，本页二分索引比较 15、7 两次，块内三次，共 5 次。失败 ASL 还取决于失败关键字分布，不只由 n 决定。</p>
 <h3 id="tree-5" tabindex="-1">7.3 树形查找</h3>
 <h4 id="binary-search-tree" tabindex="-1">7.3.1 二叉排序树（BST）</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=binary-search-tree">进入二叉排序树工作台 →</a></p>
 <h5>BST的递归顺序性质与ASL</h5>
 <p>每个结点左子树全部关键字小于它，右子树全部关键字大于它，左右子树也都是 BST。本页关键字唯一。</p>
 <ul>
@@ -306,6 +309,7 @@ void DestroyBST(BSTree *T) {
 <p>依次插入 50、30、70、20、40、60、80：根 50，左右根 30、70，底层为 20、40、60、80；中序 20、30、40、50、60、70、80，等概率成功 ASL=17/7。</p>
 <p>删 50 用后继 60 替换根记录，再删原 60；删 20 是叶情况，删某个只有一个孩子的结点要把该孩子接回。相同关键字集合按不同顺序插入可能得到不同 BST。</p>
 <h4 id="avl-tree" tabindex="-1">7.3.2 平衡二叉树</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=avl-tree">进入AVL 树工作台 →</a></p>
 <h5>AVL的平衡因子、高度与最少结点</h5>
 <p>AVL 是每个结点左右子树高度差绝对值不超过 1 的 BST。平衡因子 BF=左高-右高，合法值 -1、0、1；不是要求左右结点数相等。</p>
 <p>高 h 的 AVL 最少结点数：</p>
@@ -474,6 +478,7 @@ void DestroyAVL(AVLTree *T) {
 <p><strong>重侧 BF=0 例子：</strong> 根 20，左叶 10，右子树根 30、孩子 25/40。删 10 后根右高差 2、30 的 BF=0，单左旋即可；新根 30，左 20（右孩子 25），右 40。旋转后这棵子树高度未下降。</p>
 <p>AVL 查找、插入、删除最坏 O(log n)；递归更新 O(log n) 栈。改 key 要重新插删，不能改字段后仅更新 height。</p>
 <h4 id="red-black-tree" tabindex="-1">7.3.3 红黑树</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=red-black-tree">进入红黑树工作台 →</a></p>
 <h5>红黑性质、NIL与黑高</h5>
 <p>红黑树是带颜色约束的 BST：</p>
 <ol>
@@ -712,6 +717,7 @@ void ClearRBTree(RBTree *T) {
 <p>常规红黑插入最多两次旋转，删除最多三次旋转，但向上变色可能 O(log n)。查找、插删总时间 O(log n)，旋转次数小不意味着总操作 O(1)。销毁递归栈 O(log n)，NIL 不单独 free。</p>
 <h3 id="search-4" tabindex="-1">7.4 B树和B+树</h3>
 <h4>7.4.1 B树及其基本操作</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=b-tree">进入B 树工作台 →</a></p>
 <h5>m阶B树的结点容量与高度</h5>
 <p>B 树是平衡的多路查找树，主要用于外存索引。一个结点存多个关键字，可以对应一个磁盘页；降低树高有助于减少访问磁盘页的次数。</p>
 <p>这里采用教材常见的<strong>阶数 m = 每个结点最多有 m 个孩子</strong>，m≥3。设 c=⌈m/2⌉。</p>
@@ -1043,6 +1049,7 @@ void ClearBTree(BTree *T) {
 </tbody></table>
 <p>另看根缩减：根 <code>[20]</code> 的孩子为 <code>[10]</code>、<code>[30]</code>，删除 10 前合并为 <code>[10,20,30]</code>；删除后旧根为空，让 <code>[20,30]</code> 成为新的底层根。</p>
 <h4 id="b-plus-tree" tabindex="-1">7.4.2 B+树的基本概念</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=b-plus-tree">进入B+ 树工作台 →</a></p>
 <h5>B+树的索引结点、叶结点与两种约定</h5>
 <p>本节采用考研教材常见的<strong>子树最大关键字索引</strong>约定：</p>
 <ul>
@@ -1325,6 +1332,8 @@ int KeyHash(int key) {
 <p>例如 H(19)=8、H(1)=1、H(23)=1、H(−1)=10。本章代码与算例都用这个函数。</p>
 <h4>7.5.3 处理冲突的方法</h4>
 <h5>开放定址的探测序列与聚集</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=hash-quadratic-probing">进入哈希平方探测工作台 →</a>
+<a class="secondary page-link" href="#workbench?algorithm=hash-double-hashing">进入哈希双散列工作台 →</a></p>
 <p>开放定址：所有记录放在同一个槽数组中，初始地址冲突后沿某个序列寻找其他槽。</p>
 <table>
 <thead>
@@ -1359,6 +1368,7 @@ int KeyHash(int key) {
 <p>**平方探测不要只背“质数表长”。**例如只用正平方增量，M=7、i=0…6，增量模 7 为 0、1、4、2、2、4、1，只覆盖 4 个地址。若题设使用正负交替平方增量，则要按那套序列计算；常见 M=4j+3 的质数配合正负平方具有相应覆盖性质，不能把不同版本的条件混用。</p>
 <p>双散列示例：M=11，H₂(key)=1+(规范后的 key mod 10)，步长落在 1～10，与 11 互质。若写成 H₂(key)=key mod 11，可能得到 0，探测就停在原地址。</p>
 <h5>线性探测的三态表示与查找函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=hash-linear-probing">进入哈希线性探测工作台 →</a></p>
 <p>开放定址删除不能直接恢复 EMPTY；需要区分：</p>
 <table>
 <thead>
@@ -1478,6 +1488,7 @@ void RebuildOpenHash(OpenHash *H) {
 <p>删除标记不计入实际记录数 n，但会增加探测成本，所以 α 小也可能查得慢。同容量重建能清掉标记，不能增加容量；动态扩容时，应按<strong>新表容量与新函数</strong>重新插入有效记录，不能只把槽数组复制过去。</p>
 <p><code>RebuildOpenHash</code> 在本例固定表长下最坏 O(M²)，因为最多 M 次插入、每次最多 M 次探测；在分布良好、装填合理时通常按期望 O(M) 分析。它不提供一般意义的最坏线性保证。</p>
 <h5>链地址法的表示与查找函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=hash-chaining">进入哈希拉链法工作台 →</a></p>
 <p>链地址法又称拉链法：同义词链接到同一个桶，桶数组存链表首指针。链表不要求有序；下面采用头插。访问桶数组不算关键字比较，<code>comparisons</code> 只统计实际链结点 key 的比较。</p>
 <pre><code class="language-cpp">typedef struct HashNode {
     SearchRecord record;

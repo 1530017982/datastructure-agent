@@ -360,6 +360,9 @@ void SqPrint(const SqList *L) {
 
 #### 顺序表常见算法：逆置与区间删除
 
+[进入顺序表逆置工作台 →](#workbench?algorithm=array-list-reverse)
+[进入顺序表区间删除工作台 →](#workbench?algorithm=array-list-delete-range)
+
 ```cpp
 void SqReverse(SqList *L) {
     int left = 0;
@@ -611,6 +614,8 @@ int LinkLocate(LinkList L, ElemType value) {
 
 #### 单链表后插与按位插入
 
+[进入单链表插入工作台 →](#workbench?algorithm=singly-linked-list-insert)
+
 ```cpp
 // 前置条件：p 是目标单链表中的有效结点，可为头结点。
 bool LinkInsertAfter(LNode *p, ElemType value) {
@@ -650,6 +655,8 @@ bool LinkInsert(LinkList L, int i, ElemType value) {
 **易错点：** 若先执行 `p->next = s`，再写 `s->next = p->next`，会让 `s` 指向自己，并丢失原来的后继链。
 
 #### 单链表删除后继与按位删除
+
+[进入单链表删除工作台 →](#workbench?algorithm=singly-linked-list-delete)
 
 ```cpp
 bool LinkDeleteAfter(LNode *p, ElemType *value) {
@@ -831,6 +838,8 @@ bool LinkBuildTail(LinkList L, const ElemType a[], int n) {
 
 #### 单链表常见算法：原地逆置
 
+[进入单链表逆置工作台 →](#workbench?algorithm=singly-linked-list-reverse)
+
 ```cpp
 // 带头结点，头结点保留；原数据结点重新链接。
 void LinkReverse(LinkList L) {
@@ -880,6 +889,8 @@ void LinkEraseValue(LinkList L, ElemType value) {
 **例：** $(2,2,3,2)$ 删除所有 2 后为 $(3)$。命中并删除时若错误地同时推进前驱，会漏掉连续匹配元素，甚至访问已释放结点。
 
 #### 单链表常见算法：倒数第k个结点
+
+[进入找倒数第 K 个结点工作台 →](#workbench?algorithm=kth-from-end)
 
 ```cpp
 LNode *LinkKthFromEnd(LinkList L, int k) {

@@ -810,6 +810,7 @@ bool ALToMatrix(const ALGraph *G, MGraph *out) {
 <p>两个共享结构删除前都要摘除两处链接；修改共享对象权值只改一次。各结构能表示的图类型取决于字段与约定，而不是“链式结构都一样”。</p>
 <h3 id="graph-2" tabindex="-1">6.3 图的遍历</h3>
 <h4 id="graph-bfs" tabindex="-1">6.3.1 广度优先搜索</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=bfs">进入广度优先搜索（BFS）工作台 →</a></p>
 <h5>BFS的队列、访问标记与最短层次</h5>
 <p>BFS 从起点出发，先访问距起点一条边的顶点，再访问两条边的顶点，按最少边数逐层扩展，使用先进先出队列。</p>
 <p><strong>关键规则：</strong> 顶点第一次发现、准备入队时就标记已访问，不能等出队才标记；否则多个前驱可能重复把它入队，破坏队列容量和单次处理保证。</p>
@@ -961,6 +962,7 @@ bool BuildParentPath(int n, int s, int t, const int parent[],
 </code></pre>
 <p>parent[t]=-1 不一定表示不可达：t 就是源时也为 -1，要结合源编号或 distance。不同最短路径可能具有相同距离而不同 parent。</p>
 <h4 id="graph-dfs" tabindex="-1">6.3.2 深度优先搜索</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=dfs">进入深度优先搜索（DFS）工作台 →</a></p>
 <h5>DFS的递归、回溯与全图遍历</h5>
 <p>DFS 沿一个未访问邻居深入，直到没有可继续的顶点，再回溯寻找其他分支。进入顶点时立即标记 visited，避免沿环无限递归。</p>
 <pre><code class="language-cpp">void DFSVisitAL(const ALGraph *G, int u, bool visited[],
@@ -1110,6 +1112,7 @@ bool CheckDirectedCycle(const ALGraph *G, bool *hasCycle) {
 <p>一个回路中，若某边是唯一最重边，它不属于任何 MST；若最重权有并列，不能说所有并列最重边都必然不在 MST。</p>
 <p>Prim 每次跨“已加入顶点 / 未加入顶点”的割选最轻边；Kruskal 逐边把不同连通集合合并。都不允许选边后产生环。</p>
 <h5>Prim的数组含义与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=prim">进入Prim 最小生成树工作台 →</a></p>
 <p>key[v] 表示把未选顶点 v 接到当前树上的最小<strong>单条边权</strong>；parent[v] 是对应已选端点。它不是从起点到 v 的累计距离。</p>
 <pre><code class="language-cpp">// -1 参数无效；0 不连通（输出只含当前可达部分）；1 成功。
 int PrimMST(const MGraph *G, int start, int parent[],
@@ -1146,6 +1149,7 @@ int PrimMST(const MGraph *G, int start, int parent[],
 </code></pre>
 <p>独立 inTree 标记能正确处理零权和负权；不能用 key[v]==0 代替“已加入”。选择顶点和更新各扫描 n，矩阵版 O(n²)，辅助数组 O(n)。邻接表配最小堆可做 O((n+m)log n)。</p>
 <h5>Kruskal的边排序、并查集与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=kruskal">进入Kruskal 最小生成树工作台 →</a></p>
 <p>边按权非降序检查：两端根不同才接受，根相同则会形成环，跳过。接受 n-1 条边后完成。</p>
 <pre><code class="language-cpp">typedef struct {
     int u;
@@ -1330,6 +1334,7 @@ int KruskalMST(const MGraph *G, GraphEdge selected[],
 <p>一般单源负权图可使用 Bellman-Ford 等方法，作为扩展认识；本章主体实现 BFS、Dijkstra、Floyd，并用 DAG 说明拓扑应用。</p>
 <p><strong>松弛：</strong> 若已经知道 s→u 的距离估计，把 u→v 接上，比较 <code>dist[u]+w(u,v)</code> 是否比 dist[v] 更小；只有 dist[u] 可达时才能计算。</p>
 <h5 id="dijkstra" tabindex="-1">Dijkstra的确定集合与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=dijkstra">进入Dijkstra 最短路径工作台 →</a></p>
 <p>每轮从未确定顶点中选 dist 最小者，将其最短距离确定，再松弛其出边。非负边保证以后经过更远的未确定点，不能反而使它更短。</p>
 <pre><code class="language-cpp">bool DijkstraMatrix(const MGraph *G, int s, long long dist[], int parent[]) {
     if (!MatrixVertexValid(G, s) || dist == NULL || parent == NULL) {
@@ -1434,6 +1439,7 @@ int KruskalMST(const MGraph *G, GraphEdge selected[],
 <p>到 F 为 A→C→B→D→E→F，总权 <code>2+1+5+2+3=13</code>。表格是每轮完成松弛后的估计，已确定者不再变化。</p>
 <p><strong>负权反例：</strong> 有向弧 S→A=2、S→B=5、B→A=-4。先确定 A=2 后，真正更短的 S→B→A=1 尚未发现，普通 Dijkstra 会错。负边不必组成负环，也足以破坏算法的一般保证。</p>
 <h5 id="floyd" tabindex="-1">Floyd的动态规划与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=floyd">进入Floyd 最短路径工作台 →</a></p>
 <p>令 D^(k)[i][j] 表示中间顶点只允许取编号 0..k 时的最短距离，D^(-1) 为初始距离矩阵：</p>
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo>=</mo><mi>min</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mtext> </mtext><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>+</mo><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">D^{(k)}[i][j]=\min\bigl(D^{(k-1)}[i][j],\ D^{(k-1)}[i][k]+D^{(k-1)}[k][j]\bigr)</annotation></semantics></math></span></div>
 <p>具体代码编号从 0 开始，把 k 放在最外层；内层 i、j 可交换，但不能随意把 k 移到内层仍声称一轮得到同一结果。</p>
@@ -1566,6 +1572,7 @@ bool BuildFloydPath(int n, int s, int t, const int nextHop[][MAX_GRAPH_V],
 </tbody></table>
 <p>都可能出现“取最小/更新”的语句，但选取对象、累计含义和正确条件不同。Prim 可有负权，Dijkstra 不具备这一一般保证；Floyd 不是最小生成树算法。</p>
 <h4 id="dag-expressions" tabindex="-1">6.4.3 有向无环图描述表达式</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=expression-dag">进入表达式有向无环图工作台 →</a></p>
 <h5>表达式树到DAG的公共子表达式共享</h5>
 <p>表达式树重复展开每次出现的操作数和子表达式；DAG 可让多个使用位置指向同一子表达式结点，减少存储和重复计算。</p>
 <p>例：<code>(a+b)*(a+b)+(a+b)*c</code>。</p>
@@ -1697,6 +1704,7 @@ bool EvaluateExprDAG(const ExprDAG *D, int root,
 <p>没有记忆的递归即使在共享 DAG 上，也可能重复计算 P。state=2 才表示缓存可用；每次求值重新清状态，变量改变后不会错误复用上次缓存。只处理 root 可达依赖，未参与表达式的其他结点不影响结果。</p>
 <p>线性扫描查重每次 O(n)，逐个建立最坏 O(n²)；记忆求值只访问相关结点及依赖一次，O(n_r+m_r)，状态、缓存和递归最坏 O(n_r)。此演示不负责把任意表达式文本解析成 DAG。</p>
 <h4 id="graph-5" tabindex="-1">6.4.4 拓扑排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=topological-sort">进入拓扑排序工作台 →</a></p>
 <h5>AOV网、拓扑序与存在条件</h5>
 <p>AOV 网用顶点表示活动，弧 u→v 表示 u 必须先于 v。拓扑序是顶点的一种线性排列，使每条弧的弧尾都在弧头之前。</p>
 <ul>
@@ -1810,6 +1818,7 @@ bool DAGPathsAL(const ALGraph *G, int s, bool longest,
 </code></pre>
 <p>最短与最长结果都能用 BuildParentPath 恢复，但先检查 best[t] 是否为对应不可达值。</p>
 <h4 id="graph-6" tabindex="-1">6.4.5 关键路径</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=critical-path">进入关键路径工作台 →</a></p>
 <h5>AOE网、事件、活动与工期</h5>
 <p>AOE 网是有向无环带权图：顶点表示事件，弧表示活动，弧权表示活动持续时间。事件发生要求其入弧活动全部完成；从事件出发的活动只有该事件发生后才能开始。</p>
 <table>

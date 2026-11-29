@@ -8,7 +8,7 @@
 |---|---|---|
 | 内置算法 | A 到 G 包及原有二分查找和冒泡排序。56 项由服务端生成步骤，共用播放、查询和源码高亮 | [最终进度](../team/final/progress.md)、[A包验收](../team/final/a-validation.md) |
 | 五页导航 | 课程目录、算法工作台、学习笔记、过程练习、错题与记录；支持地址直达及浏览器历史导航 | [工作台说明](../../frontend/src/features/workbench/README.md) |
-| 课程目录与笔记 | 八章、71 个目录入口。二分查找和冒泡排序的笔记可打开并选中对应算法，默认启动进入工作台 | [PR #38](https://github.com/tw1l1ghtcc/datastructure-agent/pull/38)、[PR #42](https://github.com/tw1l1ghtcc/datastructure-agent/pull/42) |
+| 课程目录与笔记 | 八章、71 个目录入口。57 个内置工作台入口都可从对应笔记打开并选中算法，默认启动进入工作台 | [工作台说明](../../frontend/src/features/workbench/README.md) |
 | 动画与代码 | A 包主图使用 Plus 帧适配器，堆排序和归并排序使用双栏动画。B、C、E、F、G 及 D 包平衡树和哈希使用 Plus SVG 舞台，按算法显示所需状态。二分、顺序和分块查找沿用数组视图。 | [动画说明](../../frontend/src/features/visualization/README.md) |
 | 自定义代码 | Windows x64 本机使用随仓库提供的 Open Watcom 编译受限 C/C++ 数组函数，按实际数组写入回放并高亮源码 | [本地使用](../../README.md#自定义代码)、[API 契约](api-contract.md) |
 | 步骤聊天 | 56 项内置算法接入当前步骤问答，携带当前/上一步、源码及最近最多10轮；排序使用真实排序变量。默认DeepSeek Flash，显式Mock优先；新排序真实模型效果尚未专项评估 | [Agent说明](../../backend/src/agent/README.md)、[A包验收](../team/final/a-validation.md) |

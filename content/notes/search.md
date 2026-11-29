@@ -70,6 +70,8 @@ p_i 是第 i 种查找情况的概率，C_i 是该情况下关键字比较或指
 
 ### 7.2.1 顺序查找
 
+[进入顺序查找工作台 →](#workbench?algorithm=linear-search)
+
 #### 无序表的逐项查找
 
 ```cpp
@@ -132,6 +134,8 @@ $$
 最后两个失败间隙都需比较最后一项。不同失败概率不能直接使用此式。n=0 不比较记录，失败比较数为 0。
 
 ### 7.2.2 折半查找
+
+[进入二分查找工作台 →](#workbench?algorithm=binary-search)
 
 #### 使用条件与闭区间写法
 
@@ -201,6 +205,8 @@ $$
 一般 n 不能直接套满树式；应数各层记录及失败间隙。n≥1 的最大记录比较数为 ⌊log₂n⌋+1，迭代辅助空间 O(1)。维护数组有序的插删仍可能 O(n)。
 
 ### 7.2.3 分块查找
+
+[进入分块查找工作台 →](#workbench?algorithm=block-search)
 
 #### 块间有序、块内可无序与索引
 
@@ -282,6 +288,8 @@ $$
 ## 7.3 树形查找
 
 ### 7.3.1 二叉排序树（BST）
+
+[进入二叉排序树工作台 →](#workbench?algorithm=binary-search-tree)
 
 #### BST的递归顺序性质与ASL
 
@@ -393,6 +401,8 @@ void DestroyBST(BSTree *T) {
 删 50 用后继 60 替换根记录，再删原 60；删 20 是叶情况，删某个只有一个孩子的结点要把该孩子接回。相同关键字集合按不同顺序插入可能得到不同 BST。
 
 ### 7.3.2 平衡二叉树
+
+[进入AVL 树工作台 →](#workbench?algorithm=avl-tree)
 
 #### AVL的平衡因子、高度与最少结点
 
@@ -564,6 +574,8 @@ void DestroyAVL(AVLTree *T) {
 AVL 查找、插入、删除最坏 O(log n)；递归更新 O(log n) 栈。改 key 要重新插删，不能改字段后仅更新 height。
 
 ### 7.3.3 红黑树
+
+[进入红黑树工作台 →](#workbench?algorithm=red-black-tree)
 
 #### 红黑性质、NIL与黑高
 
@@ -814,6 +826,8 @@ void ClearRBTree(RBTree *T) {
 ## 7.4 B树和B+树
 
 ### 7.4.1 B树及其基本操作
+
+[进入B 树工作台 →](#workbench?algorithm=b-tree)
 
 #### m阶B树的结点容量与高度
 
@@ -1143,6 +1157,8 @@ void ClearBTree(BTree *T) {
 
 ### 7.4.2 B+树的基本概念
 
+[进入B+ 树工作台 →](#workbench?algorithm=b-plus-tree)
+
 #### B+树的索引结点、叶结点与两种约定
 
 本节采用考研教材常见的**子树最大关键字索引**约定：
@@ -1394,6 +1410,9 @@ int KeyHash(int key) {
 
 #### 开放定址的探测序列与聚集
 
+[进入哈希平方探测工作台 →](#workbench?algorithm=hash-quadratic-probing)
+[进入哈希双散列工作台 →](#workbench?algorithm=hash-double-hashing)
+
 开放定址：所有记录放在同一个槽数组中，初始地址冲突后沿某个序列寻找其他槽。
 
 | 方法 | 探测地址 | 要记住的条件 |
@@ -1410,6 +1429,8 @@ int KeyHash(int key) {
 双散列示例：M=11，H₂(key)=1+(规范后的 key mod 10)，步长落在 1～10，与 11 互质。若写成 H₂(key)=key mod 11，可能得到 0，探测就停在原地址。
 
 #### 线性探测的三态表示与查找函数
+
+[进入哈希线性探测工作台 →](#workbench?algorithm=hash-linear-probing)
 
 开放定址删除不能直接恢复 EMPTY；需要区分：
 
@@ -1522,6 +1543,8 @@ void RebuildOpenHash(OpenHash *H) {
 `RebuildOpenHash` 在本例固定表长下最坏 O(M²)，因为最多 M 次插入、每次最多 M 次探测；在分布良好、装填合理时通常按期望 O(M) 分析。它不提供一般意义的最坏线性保证。
 
 #### 链地址法的表示与查找函数
+
+[进入哈希拉链法工作台 →](#workbench?algorithm=hash-chaining)
 
 链地址法又称拉链法：同义词链接到同一个桶，桶数组存链表首指针。链表不要求有序；下面采用头插。访问桶数组不算关键字比较，`comparisons` 只统计实际链结点 key 的比较。
 

@@ -573,6 +573,7 @@ bool BlockGet(const BlockString *S, int pos, char *out) {
 <p><strong>考点：</strong> 比较存储结构时，分开分析定位、修改和空间管理。不能把链表“已知结点后插入方便”的结论直接推广成“串的任意插删都是常量时间”。</p>
 <h3>4.2 串的模式匹配</h3>
 <h4 id="string-2" tabindex="-1">4.2.1 简单的模式匹配算法</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=naive-string-match">进入朴素模式匹配工作台 →</a></p>
 <h5>模式匹配的任务与边界</h5>
 <p>主串 S 长为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span>，模式串 T 长为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span>，从主串位序 pos 开始寻找 T 的首次完整出现。本页只返回起始位序，不复制子串。</p>
 <ul>
@@ -642,6 +643,7 @@ bool BlockGet(const BlockString *S, int pos, char *out) {
 </ul>
 <p><strong>易错点：</strong> “最好情况”应说明是否要求找到、是否允许模式长于剩余主串及 m 是否视为变量。不能无条件把 BF 的所有成功匹配都说成 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span> 或所有最优输入都说成 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。</p>
 <h4 id="string-3" tabindex="-1">4.2.2 串的模式匹配算法——KMP算法</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=kmp">进入KMP（next）工作台 →</a></p>
 <h5>为什么失配后主串不必回退</h5>
 <p>若已经匹配 <code>T[1..j-1]</code>，但 <code>S[i] != T[j]</code>，主串刚匹配的那一段与模式的这个前缀完全相同。要保留其中一部分匹配结果，新模式前缀必须等于这段已匹配内容的后缀。</p>
 <p>因此可利用模式自身的公共真前后缀，直接确定模式回退位置；已验证的字符无需从主串重新读取。</p>
@@ -994,6 +996,7 @@ int CountOverlappingKMP(const SString *S, const SString *T) {
 </code></pre>
 <p>若要统计不重叠出现，在每次完整匹配后把 j 置为 0。本函数是 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math></span> 时间、<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(m)</annotation></semantics></math></span> 辅助空间；不要与本章前面的“非重叠替换”接口混淆。</p>
 <h4 id="kmp-nextval" tabindex="-1">4.2.3 KMP算法的进一步优化</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=kmp-nextval">进入KMP（nextval）工作台 →</a></p>
 <h5>普通next为什么会重复比较</h5>
 <p>若 <code>S[i] != T[j]</code>，普通 next 会回退到 k=next[j]。如果 <code>T[k]==T[j]</code>，已经知道 <code>S[i]</code> 也不等于 <code>T[k]</code>，再比较一次必定失败，可以直接跳到 k 的回退位置。</p>
 <p>优化只跳过这些能确定失败的候选，不跳过可能成功的候选；主串 i 仍保持不变。</p>

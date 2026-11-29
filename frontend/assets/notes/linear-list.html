@@ -418,6 +418,8 @@ bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
 </tbody></table>
 <p>上述基本操作仅用常数辅助变量；顺序表本身的存储空间按容量计数，不要把它与操作的辅助空间混淆。</p>
 <h5>顺序表常见算法：逆置与区间删除</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=array-list-reverse">进入顺序表逆置工作台 →</a>
+<a class="secondary page-link" href="#workbench?algorithm=array-list-delete-range">进入顺序表区间删除工作台 →</a></p>
 <pre><code class="language-cpp">void SqReverse(SqList *L) {
     int left = 0;
     int right = L-&gt;length - 1;
@@ -646,6 +648,7 @@ bool LinkSet(LinkList L, int i, ElemType value) {
 </code></pre>
 <p>最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。若接口要求返回结点地址，可在命中时返回 <code>p</code>，失败返回 <code>NULL</code>，但不能把位序和指针混为同一种返回值。</p>
 <h5 id="linked-list-insert" tabindex="-1">单链表后插与按位插入</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=singly-linked-list-insert">进入单链表插入工作台 →</a></p>
 <pre><code class="language-cpp">// 前置条件：p 是目标单链表中的有效结点，可为头结点。
 bool LinkInsertAfter(LNode *p, ElemType value) {
     if (p == NULL) {
@@ -681,6 +684,7 @@ bool LinkInsert(LinkList L, int i, ElemType value) {
 </ul>
 <p><strong>易错点：</strong> 若先执行 <code>p-&gt;next = s</code>，再写 <code>s-&gt;next = p-&gt;next</code>，会让 <code>s</code> 指向自己，并丢失原来的后继链。</p>
 <h5 id="linked-list-delete" tabindex="-1">单链表删除后继与按位删除</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=singly-linked-list-delete">进入单链表删除工作台 →</a></p>
 <pre><code class="language-cpp">bool LinkDeleteAfter(LNode *p, ElemType *value) {
     if (p == NULL || p-&gt;next == NULL || value == NULL) {
         return false;
@@ -885,6 +889,7 @@ bool LinkBuildTail(LinkList L, const ElemType a[], int n) {
 </tbody></table>
 <p>以上常见迭代操作辅助空间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>，新申请的数据结点属于结果链表本身的存储空间。</p>
 <h5>单链表常见算法：原地逆置</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=singly-linked-list-reverse">进入单链表逆置工作台 →</a></p>
 <pre><code class="language-cpp">// 带头结点，头结点保留；原数据结点重新链接。
 void LinkReverse(LinkList L) {
     if (L == NULL) {
@@ -925,6 +930,7 @@ void LinkReverse(LinkList L) {
 <p>时间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>、辅助空间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。</p>
 <p><strong>例：</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,2,3,2)</annotation></semantics></math></span> 删除所有 2 后为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3)</annotation></semantics></math></span>。命中并删除时若错误地同时推进前驱，会漏掉连续匹配元素，甚至访问已释放结点。</p>
 <h5>单链表常见算法：倒数第k个结点</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=kth-from-end">进入找倒数第 K 个结点工作台 →</a></p>
 <pre><code class="language-cpp">LNode *LinkKthFromEnd(LinkList L, int k) {
     if (L == NULL || k &lt;= 0) {
         return NULL;

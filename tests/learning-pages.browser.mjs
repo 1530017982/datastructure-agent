@@ -128,7 +128,34 @@ try{
  await page.getByRole('link',{name:'进入二分查找工作台 →',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#algorithm-trigger').dataset.algorithm==='binary-search');
  assert.equal(await page.locator('#workbench-heading').innerText(),'二分查找');
- passed.push('both note shortcuts select the right algorithm, including after a workbench reload');
+
+ const menuIds = await page.locator('[data-algorithm-choice]').evaluateAll(
+   nodes => nodes.map(node => node.dataset.algorithmChoice).filter(id => id !== 'custom-array'));
+ const units = await page.locator('#note-unit option').evaluateAll(options => options.map(option => option.value).filter(Boolean));
+ const linkedIds = [];
+ const shortcutPrefix = '#workbench?algorithm=';
+ for (const unit of units) {
+   await page.goto(base + '/#knowledge?unit=' + unit);
+   await page.waitForFunction(unit => document.body.dataset.page === 'knowledge' &&
+     document.querySelector('#note-unit').value === unit, unit);
+   await page.locator('#note-content h2').waitFor();
+   const links = await page.locator('#note-content a[href^="' + shortcutPrefix + '"]').evaluateAll(
+     anchors => anchors.map(anchor => anchor.getAttribute('href')));
+   for (const href of links) {
+     const id = href.slice(shortcutPrefix.length);
+     assert.ok(menuIds.includes(id), unit + ' links to an unknown algorithm: ' + id);
+     await page.locator('#note-content a[href="' + href + '"]').click();
+     await page.waitForFunction(id => document.body.dataset.page === 'workbench' &&
+       document.querySelector('#algorithm-trigger').dataset.algorithm === id, id);
+     assert.equal(new URL(page.url()).hash, href);
+     linkedIds.push(id);
+     await page.goBack();
+     await page.waitForFunction(unit => document.body.dataset.page === 'knowledge' &&
+       document.querySelector('#note-unit').value === unit, unit);
+   }
+ }
+ assert.deepEqual(linkedIds.sort(), menuIds.sort());
+ passed.push('all ' + linkedIds.length + ' built-in algorithm entries have a note link that selects the corresponding workbench');
  assert.deepEqual(errors,[]);passed.push('direct page URLs/reload preserve records, and 390/320px views fit');
  console.log(JSON.stringify({passed:passed.length,checks:passed},null,2));
 }finally{await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

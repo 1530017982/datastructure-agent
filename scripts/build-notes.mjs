@@ -130,14 +130,14 @@ function renderChapter(markdown, sections) {
         }
         const level = Math.min(depth + 1, 6);
         const anchor = id ? ` id="${id}" tabindex="-1"` : '';
-        const heading = `<h${level}${anchor}>${this.parser.parseInline(tokens)}</h${level}>\n`;
-        if (id === 'search-2') return heading + '<a class="secondary page-link" href="#workbench?algorithm=binary-search">进入二分查找工作台 →</a>\n';
-        if (id === 'sort-2') return heading + '<a class="secondary page-link" href="#workbench?algorithm=bubble-sort">进入冒泡排序工作台 →</a>\n';
-        return heading;
+        return `<h${level}${anchor}>${this.parser.parseInline(tokens)}</h${level}>\n`;
       },
       html({ text }) { return escapeHTML(text); },
       link({ href, tokens }) {
         const label = this.parser.parseInline(tokens);
+        if (/^#workbench\?algorithm=[a-z0-9-]+$/.test(href)) {
+          return `<a class="secondary page-link" href="${escapeHTML(href)}">${label}</a>`;
+        }
         if (href !== '#catalog' && !/^https?:\/\//i.test(href)) return label;
         return `<a href="${escapeHTML(href)}">${label}</a>`;
       }
