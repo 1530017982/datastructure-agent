@@ -4,7 +4,7 @@
 <p>面向 408 复习，按王道 2027 版及用户提供的知识目录组织。说明、例子与代码为独立整理，不摘录教材习题和答案。</p>
 <p><a href="#catalog">返回课程目录</a></p>
 </blockquote>
-<h3>本章约定与代码使用</h3>
+<h3 id="section-topic-1" tabindex="-1">本章约定与代码使用</h3>
 <ul>
 <li>数组下标默认从 <strong>0</strong> 开始；常规数组查找失败返回 -1，不把合法下标 0 当失败。带哨兵的顺序查找采用 1 基有效区、失败返回 0；树查找失败返回 NULL。各接口分别说明。</li>
 <li>记录含整数 key 和整数 value；key 决定位置，value 是随记录保存的数据。树与散列表采用唯一关键字，重复插入失败；静态数组若有重复，接口会说明返回哪一个。</li>
@@ -32,8 +32,8 @@ int CompareKeys(int a, int b) {
     return 0;
 }
 </code></pre>
-<h3>7.1 查找的基本概念</h3>
-<h4>查找表、关键字与查找结果</h4>
+<h3 id="section-7-1" tabindex="-1">7.1 查找的基本概念</h3>
+<h4 id="section-topic-2" tabindex="-1">查找表、关键字与查找结果</h4>
 <p>查找表是由同一类型记录组成的集合，查找是在其中寻找关键字满足条件的记录。</p>
 <ul>
 <li>主关键字可以唯一标识记录，次关键字可能对应多条记录。</li>
@@ -41,10 +41,10 @@ int CompareKeys(int a, int b) {
 <li>查找表可以采用数组、链表、树、散列表等组织，逻辑集合不必按关键字排序。</li>
 <li>接口可返回下标、结点地址、记录或状态，必须明确失败值及重复值规则。</li>
 </ul>
-<h4>静态查找表与动态查找表</h4>
+<h4 id="section-topic-3" tabindex="-1">静态查找表与动态查找表</h4>
 <p>静态查找主要查询，表结构建立后基本不变；动态查找同时支持插入和删除。顺序有序数组查询快，但维护有序性要移动元素；平衡树和散列表适合频繁改变集合。</p>
 <p>“动态”不等于“必须链式存储”；“静态”也不等于“只能无序数组”。选择时同时考虑查找、修改、空间、是否需要范围查询及数据规模。</p>
-<h4>平均查找长度ASL与概率条件</h4>
+<h4 id="section-topic-4" tabindex="-1">平均查找长度ASL与概率条件</h4>
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>S</mi><mi>L</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>p</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="2em"/><mo>∑</mo><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">ASL=\sum_{i=1}^{n}p_i C_i,\qquad \sum p_i=1</annotation></semantics></math></span></div>
 <p>p_i 是第 i 种查找情况的概率，C_i 是该情况下关键字比较或指定探测的次数。</p>
 <ul>
@@ -54,7 +54,7 @@ int CompareKeys(int a, int b) {
 <li>ASL 数值不等于时间复杂度；同为 O(log n) 的树，不同形状、概率和常数可有不同 ASL。</li>
 </ul>
 <p><strong>例：</strong> 三条记录比较次数 1、2、3，概率 0.6、0.3、0.1，ASL=1.5；不能用等概率平均值 2 替换。</p>
-<h3>7.2 顺序查找和折半查找</h3>
+<h3 id="section-7-2" tabindex="-1">7.2 顺序查找和折半查找</h3>
 <h4 id="search-1" tabindex="-1">7.2.1 顺序查找</h4>
 <p><a class="secondary page-link" href="#workbench?algorithm=linear-search">进入顺序查找工作台 →</a></p>
 <h5>无序表的逐项查找</h5>
@@ -716,7 +716,7 @@ void ClearRBTree(RBTree *T) {
 <p>本版移植后继结点，不只复制 key；z 的地址被释放。删除修复时 NIL 的 parent 临时记录不足位置，修复完成后重置；不能在修复前强行重置它。</p>
 <p>常规红黑插入最多两次旋转，删除最多三次旋转，但向上变色可能 O(log n)。查找、插删总时间 O(log n)，旋转次数小不意味着总操作 O(1)。销毁递归栈 O(log n)，NIL 不单独 free。</p>
 <h3 id="search-4" tabindex="-1">7.4 B树和B+树</h3>
-<h4>7.4.1 B树及其基本操作</h4>
+<h4 id="section-7-4-1" tabindex="-1">7.4.1 B树及其基本操作</h4>
 <p><a class="secondary page-link" href="#workbench?algorithm=b-tree">进入B 树工作台 →</a></p>
 <h5>m阶B树的结点容量与高度</h5>
 <p>B 树是平衡的多路查找树，主要用于外存索引。一个结点存多个关键字，可以对应一个磁盘页；降低树高有助于减少访问磁盘页的次数。</p>
@@ -1268,7 +1268,7 @@ void ClearBPlusTree(BPTree *T) {
 </code></pre>
 <p>固定阶数时单值查找 O(log n)；输出 k 条范围记录时通常记 O(log n+k)，在外存分析中还应数实际读取的叶页。上面的树查找从同一根出发，成功都到叶层，但不同结点内的比较次数仍可能不同；<strong>“路径层数相同”不等于精确 ASL 都相同。</strong></p>
 <h3 id="search-5" tabindex="-1">7.5 散列（Hash）表</h3>
-<h4>7.5.1 散列表的基本概念</h4>
+<h4 id="section-7-5-1" tabindex="-1">7.5.1 散列表的基本概念</h4>
 <h5>散列地址、同义词与装填因子</h5>
 <p>散列函数 H(key) 根据关键字计算存储地址或桶号，再通过冲突处理找到记录。理想情况下，查找主要处理目标地址附近的位置，不必逐个排除全表记录。</p>
 <ul>
@@ -1282,7 +1282,7 @@ void ClearBPlusTree(BPTree *T) {
 <p>[!warning] 平均O(1)的条件
 良好的散列分布、合理装填和冲突处理可使查找期望 O(1)。最坏情况仍可能 O(n)。散列通常适合按 key 精确查找，不直接提供最小值、前驱后继、排序与范围查询；需要额外结构或遍历。</p>
 </blockquote>
-<h4>7.5.2 散列函数的构造方法</h4>
+<h4 id="section-7-5-2" tabindex="-1">7.5.2 散列函数的构造方法</h4>
 <h5>常见构造方法及适用条件</h5>
 <p>设计要求：计算简便、地址落在合法范围、尽量均匀；关键字同一时计算结果必须一致。</p>
 <table>
@@ -1330,7 +1330,7 @@ int KeyHash(int key) {
 }
 </code></pre>
 <p>例如 H(19)=8、H(1)=1、H(23)=1、H(−1)=10。本章代码与算例都用这个函数。</p>
-<h4>7.5.3 处理冲突的方法</h4>
+<h4 id="section-7-5-3" tabindex="-1">7.5.3 处理冲突的方法</h4>
 <h5>开放定址的探测序列与聚集</h5>
 <p><a class="secondary page-link" href="#workbench?algorithm=hash-quadratic-probing">进入哈希平方探测工作台 →</a>
 <a class="secondary page-link" href="#workbench?algorithm=hash-double-hashing">进入哈希双散列工作台 →</a></p>
@@ -1570,7 +1570,7 @@ void ClearChainHash(ChainHash *H) {
 <li>**扩容重建／rehash：**程序实践里又常指调整容量后重新计算所有记录位置。它是整表维护，不等于上一个定义。</li>
 </ul>
 <p>做题根据给出的 Hᵢ 或扩容过程辨认，不能只根据中文名称决定操作。</p>
-<h4>7.5.4 散列查找及性能分析的应用</h4>
+<h4 id="section-7-5-4" tabindex="-1">7.5.4 散列查找及性能分析的应用</h4>
 <h5>线性探测建表与成功ASL例子</h5>
 <p>表长 M=11，H(key)=key mod 11。按顺序插入：</p>
 <pre><code class="language-text">19，14，23，1，68，20，84，27
@@ -1783,8 +1783,8 @@ $$</p>
 ASL_{失败}\approx\frac12\left(1+\frac1{(1-\alpha)^2}\right)
 $$</p>
 <p>这不是任意有限表的精确公式，α&lt;1；不能代替题目给定表格的逐项计数。采用理想均匀探测等其他模型时，公式也会不同。复习优先掌握<strong>画表、复现序列、数比较或探测、明确概率、最后加权平均</strong>。</p>
-<h3>本章综合回顾</h3>
-<h4>查找结构选择与复杂度总表</h4>
+<h3 id="section-topic-5" tabindex="-1">本章综合回顾</h3>
+<h4 id="section-topic-6" tabindex="-1">查找结构选择与复杂度总表</h4>
 <table>
 <thead>
 <tr>
@@ -1926,7 +1926,7 @@ $$</p>
 </tr>
 </tbody></table>
 <p>**解题模板：**写条件与概率 → 明确一次比较/探测怎么算 → 画结构或表 → 列每个样本的 C → 检查分母对应的样本个数 → 求和。</p>
-<h4>易错点与考点清单</h4>
+<h4 id="section-topic-7" tabindex="-1">易错点与考点清单</h4>
 <ul>
 <li><input disabled="" type="checkbox"> 查找失败的平均不能直接沿用成功的分母；空表的成功等概率平均未定义。</li>
 <li><input disabled="" type="checkbox"> 有序不是折半的充分条件，还要能高效按下标随机访问；普通链表不因此获得 O(log n) 的整体查找时间。</li>
@@ -1948,7 +1948,7 @@ $$</p>
 <li><input disabled="" type="checkbox"> 散列的“期望常数时间”有前提，最坏情况可能线性；α 不唯一决定 ASL。</li>
 <li><input disabled="" type="checkbox"> 只改 value 可以原地进行；改 key 必须重新维护排序关系、索引或散列地址。</li>
 </ul>
-<h4>典型复习小题与解释</h4>
+<h4 id="section-topic-8" tabindex="-1">典型复习小题与解释</h4>
 <p>以下为自拟回顾题，不对应教材试题精选或官方答案。</p>
 <ol>
 <li>**为什么有序链表不能直接套数组折半复杂度？**找到中间结点需走指针，单次定位不是 O(1)；按这种方式反复找中点，整体无法得到数组的 O(log n) 时间保证。</li>
@@ -1960,7 +1960,7 @@ $$</p>
 <li>**链地址失败 ASL 能小于 1 吗？**只数实际 key 比较时可以，空桶不比较；把桶访问也计入则至少加 1。应说明口径，不能据此判断结果必错。</li>
 <li>**查找结构是否有一种全面胜出？**没有。有序范围与磁盘页读取可偏向 B+ 树，动态有序内存结构可用平衡查找树，精确 key 查询可用散列，静态小表用顺序或折半即可；比较时把维护成本与最坏情况一起考虑。</li>
 </ol>
-<h4>使用说明与参考</h4>
+<h4 id="section-topic-9" tabindex="-1">使用说明与参考</h4>
 <p>本页按照用户提供的王道 2027 版第 7 章目录组织，表述、函数和复习算例为独立整理；没有书页全文，因此不声称逐字覆盖教材全部说明、题目或官方解析。</p>
 <ul>
 <li><a href="https://phei.com.cn/module/goods/wssd_content.jsp?bookid=68851">电子工业出版社：2027 数据结构考研复习指导</a>：版本与书目参考。</li>

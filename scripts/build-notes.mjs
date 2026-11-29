@@ -116,6 +116,7 @@ function mathExtension(name, level, pattern) {
 function renderChapter(markdown, sections) {
   const sectionIds = new Map(Object.entries(sections).map(([id, title]) => [title, id]));
   const foundSections = new Set();
+  let unnumberedHeadings = 0;
   const parser = new Marked({
     extensions: [
       mathExtension('displayMath', 'block', /^\$\$[ \t]*\n([\s\S]*?)\n\$\$[ \t]*(?:\n|$)/),
@@ -123,7 +124,11 @@ function renderChapter(markdown, sections) {
     ],
     renderer: {
       heading({ depth, text, tokens }) {
-        const id = sectionIds.get(text);
+        let id = sectionIds.get(text);
+        if (!id && (depth === 2 || depth === 3)) {
+          const number = text.match(/^\d+(?:\.\d+)+(?=\s)/)?.[0];
+          id = number ? 'section-' + number.replaceAll('.', '-') : 'section-topic-' + ++unnumberedHeadings;
+        }
         if (id) {
           if (foundSections.has(id)) throw new Error('笔记标题重复：' + text);
           foundSections.add(id);

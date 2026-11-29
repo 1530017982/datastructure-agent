@@ -4,7 +4,7 @@
 <p>面向 408 复习，按王道 2027 版的知识章节组织。知识讲解、函数和例题为独立整理；代表性例题直接放在对应知识点下。</p>
 <p><a href="#catalog">返回课程目录</a></p>
 </blockquote>
-<h3>代码与位序约定</h3>
+<h3 id="section-topic-1" tabindex="-1">代码与位序约定</h3>
 <ul>
 <li><strong>逻辑位序从 1 开始</strong>：第 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> 个元素是 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span>。数组下标从 0 开始，第 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> 个元素对应 <code>data[i - 1]</code>。</li>
 <li>长度为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> 时，读取、修改、删除的合法位序是 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1\le i\le n</annotation></semantics></math></span>；插入的合法位序是 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\le i\le n+1</annotation></semantics></math></span>。</li>
@@ -21,8 +21,8 @@
 
 typedef int ElemType;
 </code></pre>
-<h3>2.1 线性表的定义和基本操作</h3>
-<h4>2.1.1 线性表的定义</h4>
+<h3 id="section-2-1" tabindex="-1">2.1 线性表的定义和基本操作</h3>
+<h4 id="section-2-1-1" tabindex="-1">2.1.1 线性表的定义</h4>
 <h5>定义、长度与空表</h5>
 <p>线性表是具有<strong>相同数据类型</strong>的 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> 个数据元素的有限序列，记为：</p>
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>a</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L=(a_1,a_2,\ldots,a_n),\qquad n\ge0</annotation></semantics></math></span></div>
@@ -74,7 +74,7 @@ typedef int ElemType;
 </tr>
 </tbody></table>
 <p><strong>例：</strong> 在 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>20</mn><mo separator="true">,</mo><mn>30</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(10,20,30)</annotation></semantics></math></span> 的位序 2 插入 15，得到 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>15</mn><mo separator="true">,</mo><mn>20</mn><mo separator="true">,</mo><mn>30</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(10,15,20,30)</annotation></semantics></math></span>，新值写入下标 1。</p>
-<h4>2.1.2 线性表的基本操作</h4>
+<h4 id="section-2-1-2" tabindex="-1">2.1.2 线性表的基本操作</h4>
 <h5>基本操作的语义</h5>
 <table>
 <thead>
@@ -164,7 +164,7 @@ typedef int ElemType;
 </tbody></table>
 <p><strong>考点提示：</strong> 插入允许的位置比现有元素数量多一个；按位操作要先检查位序，再换算下标或定位结点。</p>
 <h3 id="linear-1" tabindex="-1">2.2 线性表的顺序表示</h3>
-<h4>2.2.1 顺序表的定义</h4>
+<h4 id="section-2-2-1" tabindex="-1">2.2.1 顺序表的定义</h4>
 <h5>顺序存储与地址计算</h5>
 <p>用一组地址连续的存储单元依次存放线性表的元素，以物理相邻体现逻辑相邻。元素等长时可直接计算第 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> 个元素的地址：</p>
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">LOC</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">LOC</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>×</mo><mi mathvariant="normal">sizeof</mi><mo>⁡</mo><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{LOC}(a_i)=\operatorname{LOC}(a_1)+(i-1)\times\operatorname{sizeof}(\mathrm{ElemType})</annotation></semantics></math></span></div>
@@ -257,7 +257,7 @@ void DestroyDynamicSqList(DynamicSqList *L) {
 <li>上述成功扩容复制 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> 个有效元素，时间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>；新的存储区需要按新容量计算空间，复制期间新旧空间同时存在。</li>
 <li>销毁前应成功初始化，或者先把对象置为 <code>DynamicSqList L = {NULL, 0, 0};</code>，避免释放未初始化指针。</li>
 </ul>
-<h4>2.2.2 顺序表上基本操作的实现</h4>
+<h4 id="section-2-2-2" tabindex="-1">2.2.2 顺序表上基本操作的实现</h4>
 <h5>顺序表按位查找、按值查找与修改</h5>
 <pre><code class="language-cpp">bool SqGet(const SqList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i &lt; 1 || i &gt; L-&gt;length) {
@@ -497,7 +497,7 @@ bool SqMergeSorted(const SqList *A, const SqList *B, SqList *C) {
 <li>有序合并：每次取当前较小值，时间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(m+n)</annotation></semantics></math></span>；输出表容纳 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m+n</annotation></semantics></math></span> 个元素，输出空间应单独说明。除输出表外只使用常量工作变量。</li>
 <li>合并和去重是两种不同的操作；上面的合并不会删除相等元素。</li>
 </ul>
-<h3>2.3 线性表的链式表示</h3>
+<h3 id="section-2-3" tabindex="-1">2.3 线性表的链式表示</h3>
 <h4 id="linear-2" tabindex="-1">2.3.1 单链表的定义</h4>
 <h5>单链表结点与链接</h5>
 <p>每个结点包含数据域和指向后继的指针域。逻辑次序由链接表示，结点地址不要求连续。</p>
@@ -587,7 +587,7 @@ bool HeadlessPopFront(LinkList *L, ElemType *value) {
 }
 </code></pre>
 <p>这两段用于对比头指针的修改，不可直接把带头结点的表传给它们，否则会把辅助头结点当作数据结点处理。</p>
-<h4>2.3.2 单链表上基本操作的实现</h4>
+<h4 id="section-2-3-2" tabindex="-1">2.3.2 单链表上基本操作的实现</h4>
 <h5>单链表按位定位、读取与修改</h5>
 <pre><code class="language-cpp">// 内部定位函数：i == 0 返回头结点；i &gt;= 1 定位数据结点。
 LNode *LinkNodeAt(LinkList L, int i) {
@@ -1739,7 +1739,7 @@ void StaticClear(StaticList *L) {
 <li>有序查找需要频繁直接取中点：顺序表适合；链表不能直接以常数代价按位取得中点。</li>
 </ul>
 <p><strong>作答方法：</strong> 先写关键操作及已知信息，再分别比较定位、修改、存储开销；不要只写“链表方便”“顺序表快”。</p>
-<h3>高频考点与易错点</h3>
+<h3 id="section-topic-2" tabindex="-1">高频考点与易错点</h3>
 <table>
 <thead>
 <tr>
@@ -1828,8 +1828,8 @@ void StaticClear(StaticList *L) {
 <td>区分定位时间与链接修改时间，区分表存储空间与辅助空间</td>
 </tr>
 </tbody></table>
-<h3>算法题的解题模板</h3>
-<h4>顺序表题的读写下标模板</h4>
+<h3 id="section-topic-3" tabindex="-1">算法题的解题模板</h3>
+<h4 id="section-topic-4" tabindex="-1">顺序表题的读写下标模板</h4>
 <p>遇到“删除所有满足条件的元素”“稳定保留一类元素”“有序去重”，先考虑：</p>
 <ol>
 <li><code>read</code> 扫描原有效区间。</li>
@@ -1838,7 +1838,7 @@ void StaticClear(StaticList *L) {
 <li>扫描结束后，用 <code>write</code> 更新表长。</li>
 </ol>
 <p>其核心不变式是：<code>data[0..write-1]</code> 已经保存原已扫描部分中应保留的元素，且次序正确。通常一次扫描 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>、辅助空间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。</p>
-<h4>链表题的前驱与后继保存模板</h4>
+<h4 id="section-topic-5" tabindex="-1">链表题的前驱与后继保存模板</h4>
 <p>遇到删除、重排、拆分、逆置：</p>
 <ol>
 <li>先明确头结点是否存在，目标结点是否合法。</li>
@@ -1848,7 +1848,7 @@ void StaticClear(StaticList *L) {
 <li>结束时检查尾部链接，循环表还要恢复回环关系。</li>
 </ol>
 <p>如果一次遍历能同时完成修改，避免每一步又从头定位，否则线性过程容易变成平方阶。</p>
-<h4>最小边界测试清单</h4>
+<h4 id="section-topic-6" tabindex="-1">最小边界测试清单</h4>
 <ul>
 <li>空表；只有一个元素。</li>
 <li>首位置、末位置、尾后插入位置。</li>
@@ -1861,7 +1861,7 @@ void StaticClear(StaticList *L) {
 <li>静态链表用完全部槽位，再删除并重新插入。</li>
 <li>合并时任一输入为空，以及输出容量或共享结点约束。</li>
 </ul>
-<h3>复习自检</h3>
+<h3 id="section-topic-7" tabindex="-1">复习自检</h3>
 <ul>
 <li><input disabled="" type="checkbox"> 能说明“有限、有序、同类型”各自的准确含义。</li>
 <li><input disabled="" type="checkbox"> 能区分逻辑位序与数组下标，并写出插删合法范围。</li>
@@ -1878,7 +1878,7 @@ void StaticClear(StaticList *L) {
 <li><input disabled="" type="checkbox"> 能维护静态链表的主链、备用链以及游标回收。</li>
 <li><input disabled="" type="checkbox"> 能按已知信息、定位代价与修改代价比较顺序表和链表。</li>
 </ul>
-<h3>参考与后续补充</h3>
+<h3 id="section-topic-8" tabindex="-1">参考与后续补充</h3>
 <ul>
 <li><a href="https://phei.com.cn/module/goods/wssd_content.jsp?bookid=68851">电子工业出版社：2027年数据结构考研复习指导</a>：用于核对章节目录与教材信息。正文函数与代表性例题为独立编写，可继续补充自己的题号、错题和课堂强调点。</li>
 </ul>

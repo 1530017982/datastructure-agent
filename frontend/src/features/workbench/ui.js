@@ -4,6 +4,7 @@ import { dataAlgorithm as cAlgorithm } from './data-algorithms.js';
 import { arraySearch } from './array-search.js';
 import { graphAlgorithm } from './graph-algorithms.js';
 import { isPlus, plusCase } from '../visualization/ext/plus-bridge.js';
+import { createNoteOutline } from './note-outline.js';
 
 export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
   const $ = id => document.getElementById(id);
@@ -28,6 +29,8 @@ export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
   const navObserver = new ResizeObserver(syncNavIndicator); navObserver.observe(nav);
   let open = false, returnFocus = ball, drag = null;
   const notePicker = $('note-unit'), noteContent = $('note-content'), noteStatus = $('note-status');
+  const noteOutline = $('note-outline');
+  const outline = createNoteOutline(noteOutline);
   let activeNote = '', renderedUnit = '', noteRequest = null;
   let positionFrame = null;
   function queuePosition() {
@@ -56,11 +59,30 @@ export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
     updateSidebar();
     try { localStorage.setItem(uiKey, document.body.dataset.sidebarCollapsed === 'true' ? 'collapsed' : 'expanded'); } catch { /* Optional preference. */ }
   });
+  function focusNoteSection(section) {
+    const heading = section ? noteContent.querySelector('#' + CSS.escape(section)) : null;
+    outline.select(heading);
+    if (heading) {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+    } else {
+      noteContent.scrollTop = 0;
+    }
+  }
+
+  listen(noteOutline, 'click', event => {
+    const link = event.target.closest('a[data-note-section]');
+    if (!link || link.hash !== location.hash || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    focusNoteSection(link.dataset.noteSection);
+  });
+
   async function showNote(unit, section) {
     noteRequest?.abort();
     noteStatus.hidden = true;
     notePicker.value = unit;
-    noteContent.hidden = !unit || renderedUnit !== unit;
+    noteOutline.hidden = noteContent.hidden = !unit || renderedUnit !== unit;
     if (!unit) return;
     if (renderedUnit !== unit) {
       const request = new AbortController();
@@ -71,8 +93,9 @@ export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
         const html = await response.text();
         if (request.signal.aborted) return;
         noteContent.innerHTML = html;
+        outline.render(unit, noteContent);
         renderedUnit = unit;
-        noteContent.hidden = false;
+        noteOutline.hidden = noteContent.hidden = false;
       } catch {
         if (request.signal.aborted) return;
         noteContent.hidden = true;
@@ -81,11 +104,7 @@ export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
         return;
       }
     }
-    if (section) {
-      const heading = noteContent.querySelector('#' + CSS.escape(section));
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: 'start' });
-    }
+    focusNoteSection(section);
   }
   const pages = { catalog: '课程目录', workbench: '算法工作台', knowledge: '学习笔记', practice: '过程练习', records: '错题与记录' };
   let currentPage = null;

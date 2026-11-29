@@ -139,6 +139,11 @@ try{
    await page.waitForFunction(unit => document.body.dataset.page === 'knowledge' &&
      document.querySelector('#note-unit').value === unit, unit);
    await page.locator('#note-content h2').waitFor();
+   const brokenOutlineLinks = await page.locator('#note-outline a').evaluateAll(anchors => anchors
+     .map(anchor => anchor.dataset.noteSection)
+     .filter(section => !document.querySelector('#note-content').contains(document.getElementById(section))));
+   assert.deepEqual(brokenOutlineLinks, [], unit);
+   assert.ok(await page.locator('#note-outline > ul > li').count(), unit);
    const links = await page.locator('#note-content a[href^="' + shortcutPrefix + '"]').evaluateAll(
      anchors => anchors.map(anchor => anchor.getAttribute('href')));
    for (const href of links) {
@@ -156,6 +161,47 @@ try{
  }
  assert.deepEqual(linkedIds.sort(), menuIds.sort());
  passed.push('all ' + linkedIds.length + ' built-in algorithm entries have a note link that selects the corresponding workbench');
+
+ await page.setViewportSize({width:1440,height:1050});
+ await page.goto(base + '/#knowledge?unit=graph');
+ const outline = page.getByRole('navigation', { name: '本章目录' });
+ const basicsLink = outline.getByRole('link', { name: '6.1 图的基本概念', exact: true });
+ await basicsLink.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'graph-1');
+ assert.equal(await basicsLink.getAttribute('aria-current'), 'location');
+ assert.equal(await outline.getByRole('button', { name: /6\.1 图的基本概念/ }).count(), 0);
+
+ const storage = outline.getByRole('link', { name: '6.2 图的存储及基本操作', exact: true });
+ const toggleStorage = outline.getByRole('button', { name: /6\.2 图的存储及基本操作/ });
+ const storageChild = outline.getByRole('link', { name: '6.2.3 十字链表', exact: true });
+ assert.equal(await storageChild.isVisible(), false);
+ await toggleStorage.click();
+ assert.equal(await toggleStorage.getAttribute('aria-expanded'), 'true');
+ await toggleStorage.click();
+ assert.equal(await storageChild.isVisible(), false);
+ await storage.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2');
+ assert.equal(await storageChild.isVisible(), true);
+ await storageChild.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2-3');
+ assert.equal(await storageChild.getAttribute('aria-current'), 'location');
+ assert.ok(await page.evaluate(() => {
+   const directory = document.querySelector('#note-outline').getBoundingClientRect();
+   const reader = document.querySelector('#note-content').getBoundingClientRect();
+   const heading = document.activeElement.getBoundingClientRect();
+   return directory.right < reader.left && heading.top >= reader.top && heading.bottom <= reader.bottom;
+ }));
+ await shot('notes-outline-desktop');
+ await page.reload();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2-3');
+ assert.equal(await storageChild.getAttribute('aria-current'), 'location');
+ await page.goBack();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2');
+ await page.setViewportSize({width:320,height:844});
+ await storageChild.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2-3');
+ assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+ passed.push('chapter outlines have valid links, open subtopics alongside the notes, flatten single subtopics, and work after reload and on mobile');
  assert.deepEqual(errors,[]);passed.push('direct page URLs/reload preserve records, and 390/320px views fit');
  console.log(JSON.stringify({passed:passed.length,checks:passed},null,2));
 }finally{await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

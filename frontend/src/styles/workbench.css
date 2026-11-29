@@ -12,11 +12,25 @@
 [data-page-view]{min-width:0}
 [data-page-view]>header h1:focus{outline:none}
 .page-link{display:inline-block;border:1px solid var(--border);border-radius:7px;padding:8px 13px;background:#fff;font-size:12px;white-space:nowrap}
-.note-picker{width:min(100%,320px);margin-bottom:18px}
+.note-layout{display:grid;grid-template-columns:clamp(215px,22vw,275px) minmax(0,1fr);gap:18px;align-items:start}
+.note-sidebar{position:sticky;top:16px;min-width:0;padding:13px;background:#fff;border:1px solid var(--border);border-radius:10px}
+.note-reader{min-width:0}
+.note-picker{margin:0}
 .note-picker select{width:100%;font-size:14px}
+.note-outline{margin-top:12px;padding-top:8px;border-top:1px solid var(--border);max-height:min(62dvh,560px);overflow:auto}
+.note-outline ul{list-style:none;padding:0;margin:0}
+.note-outline ul ul{margin:2px 0 5px 10px;padding-left:8px;border-left:1px solid var(--border)}
+.note-outline-row{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:2px;align-items:start}
+.note-outline a{display:block;padding:7px 8px;border-radius:6px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.note-outline ul ul a{font-size:12px}
+.note-outline a:hover,.note-outline-toggle:hover{background:var(--lavender);color:var(--accent)}
+.note-outline a[aria-current="location"]{background:var(--lavender);color:var(--accent);font-weight:650}
+.note-outline-toggle{display:grid;place-items:center;height:32px;padding:0;color:var(--muted);background:transparent;border:0;border-radius:6px}
+.note-outline-toggle::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.note-outline-toggle[aria-expanded="true"]::before{transform:rotate(45deg)}
 #note-status{font-size:13px;color:var(--muted)}
 .note-content{
-  max-width:900px;margin:0 auto;padding:clamp(16px,4vw,42px);
+  min-width:0;margin:0;padding:clamp(16px,3vw,36px);
   background:#fff;border:1px solid var(--border);border-radius:12px;
   line-height:1.85;overflow-wrap:anywhere
 }
@@ -34,6 +48,12 @@
 .note-content pre,.note-formula{max-width:100%;overflow-x:auto;padding:12px;background:#f7f8fc;border-radius:7px}
 .note-content code{font-family:Consolas,monospace}
 .note-content a{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:781px){.note-content{max-height:max(360px,calc(100dvh - 165px));overflow-y:auto}}
+@media(max-width:780px){
+  .note-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  .note-sidebar{position:static}
+  .note-outline{max-height:min(330px,44dvh)}
+}
 #practice .exercise-region,#records .records-panel{max-width:1050px;margin:0 auto}
 #practice .learning-layout{display:block;margin-top:15px}
 #records-mount h3{font-size:17px;margin:0 0 15px}

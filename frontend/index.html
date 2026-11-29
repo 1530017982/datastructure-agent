@@ -252,21 +252,28 @@
         <div><p class="eyebrow">STUDY NOTES</p><h1 id="knowledge-heading" tabindex="-1">学习笔记</h1></div>
         <a class="secondary page-link" href="#catalog" data-page-link="catalog">回课程目录 →</a>
       </header>
-      <label class="note-picker" for="note-unit">选择单元
-        <select id="note-unit">
-          <option value="">请选择单元</option>
-          <option value="intro">第一章 · 数据结构概述</option>
-          <option value="linear-list">第二章 · 线性表</option>
-          <option value="stack-queue-array">第三章 · 栈、队列与数组</option>
-          <option value="string">第四章 · 串</option>
-          <option value="tree">第五章 · 树与二叉树</option>
-          <option value="graph">第六章 · 图</option>
-          <option value="search">第七章 · 查找</option>
-          <option value="sort">第八章 · 排序</option>
-        </select>
-      </label>
-      <p id="note-status" role="status" hidden></p>
-      <article id="note-content" class="note-content" aria-label="单元笔记" hidden></article>
+      <div class="note-layout">
+        <aside class="note-sidebar" aria-label="笔记导航">
+          <label class="note-picker" for="note-unit">选择章节
+            <select id="note-unit">
+              <option value="">请选择章节</option>
+              <option value="intro">第一章 · 数据结构概述</option>
+              <option value="linear-list">第二章 · 线性表</option>
+              <option value="stack-queue-array">第三章 · 栈、队列与数组</option>
+              <option value="string">第四章 · 串</option>
+              <option value="tree">第五章 · 树与二叉树</option>
+              <option value="graph">第六章 · 图</option>
+              <option value="search">第七章 · 查找</option>
+              <option value="sort">第八章 · 排序</option>
+            </select>
+          </label>
+          <nav id="note-outline" class="note-outline" aria-label="本章目录" hidden></nav>
+        </aside>
+        <div class="note-reader">
+          <p id="note-status" role="status" hidden></p>
+          <article id="note-content" class="note-content" aria-label="章节笔记" tabindex="0" hidden></article>
+        </div>
+      </div>
     </section>
     <section id="practice" data-page-view="practice" aria-labelledby="practice-heading" hidden>
       <header class="page-header"><div><p class="eyebrow">THINK BEFORE THE NEXT STEP</p><h1 id="practice-heading" tabindex="-1">过程练习</h1><p class="subtitle">先读清题目情境，再预测下一步。</p></div><a class="secondary page-link" href="#records" data-page-link="records">查看错题与记录 →</a></header>
