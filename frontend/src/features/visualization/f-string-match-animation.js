@@ -22,12 +22,12 @@ function createTileStrip(id, title, size, emptyText) {
   const stage = createStage(element, { fillViewport: true });
   return {
     element,
-    show(values, roles, descriptions) {
+    show(values, roles, descriptions, currentTitle = title) {
       if (!values.length) return;
       stage.render([gridLayer({ id, values: [values], roles, props: { indexedArray: true } })]);
       const svg = element.firstElementChild;
       svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', title);
+      svg.setAttribute('aria-label', currentTitle);
       for (const [index, description] of (descriptions ?? []).entries()) {
         const box = svg.querySelector(`[data-avc-key="g-${index}"] rect`);
         let tooltip = box.querySelector('title');
@@ -81,20 +81,30 @@ function createJumpRow(mode, title, pattern) {
   element.className = 'f-kmp-next';
   const track = scrollTrack(title);
   const tiles = createTileStrip('f-kmp-next', title, pattern.length, '没有跳转项');
+  const heading = label(title);
   track.append(tiles.element);
-  element.append(label(title), track);
+  element.append(heading, track);
   return {
     element,
     show(step) {
       const v = step.variables;
+      const prefixPhase = mode === 'nextval' && ['init', 'prefix', 'prefix-fallback'].includes(step.event);
+      const rowTitle = prefixPhase ? '最长相等真前后缀长度' : title;
+      const values = prefixPhase ? v.prefix : v[mode];
       const lookup = v.k ?? v.j;
-      tiles.show(pattern.map((_, index) => v[mode][index] ?? '—'), {
+      const related = prefixPhase ? (step.event === 'prefix-fallback' ? v.j - 1 : null)
+        : step.event === 'fallback' && v.jump >= 0 ? v.jump : null;
+      heading.textContent = prefixPhase ? '真前后缀长度' : title;
+      track.setAttribute('aria-label', rowTitle);
+      tiles.show(pattern.map((_, index) => values[index] ?? '—'), {
         swap: Number.isInteger(lookup) && !step.done ? [lookup] : [],
-        focus2: step.event === 'fallback' && v.jump >= 0 ? [v.jump] : [],
+        focus2: related == null ? [] : [related],
       }, pattern.map((char, index) => {
-        const description = `${index} · ${char} · 前缀长度 ${v.prefix[index] ?? '—'} · next ${v.next[index] ?? '—'}`;
+        const base = `${index} · ${char} · 前缀长度 ${v.prefix[index] ?? '—'}`;
+        if (prefixPhase) return base;
+        const description = base + ` · next ${v.next[index] ?? '—'}`;
         return mode === 'nextval' ? description + ` · nextval ${v.nextval[index] ?? '—'}` : description;
-      }));
+      }), rowTitle);
       if (step.stepIndex === 0) track.scrollLeft = 0;
       else reveal(track, lookup);
     },

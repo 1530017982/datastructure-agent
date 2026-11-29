@@ -185,6 +185,60 @@ export function createVizWindow(host, {
       root.querySelector('[data-viz-body]').setAttribute('aria-label', '左侧候选结点与码字，右侧哈夫曼树');
       root.querySelector('[data-viz-view-reset]').hidden = true;
       root.querySelector('.viewport-hint').hidden = true;
+    } else if (d?.probeView) {
+      const quadratic = algorithm === 'hash-quadratic-probing';
+      root.dataset.traceCanvas = 'true';
+      root.dataset.traceSplit = 'true';
+      root.querySelector('.vh-title').textContent = '探测路径与哈希槽位';
+      root.querySelector('[data-viz-body]').setAttribute('aria-label', '左侧探测路径，右侧哈希槽位');
+      root.querySelector('[data-viz-view-reset]').hidden = true;
+      root.querySelector('.viewport-hint').hidden = true;
+      const legend = root.querySelector('.viewport-legend');
+      legend.hidden = false;
+      legend.setAttribute('aria-label', d.title + '图例');
+      legend.innerHTML = '<span><b class="legend-right">橙</b> 当前探测</span><span><b class="legend-related">紫</b> 已探测</span><span><b class="legend-left">蓝</b> 起点或新写入</span><span><b class="legend-mid">绿</b> 命中</span>';
+      if (quadratic) legend.insertAdjacentHTML('beforeend', '<span><b class="legend-current-activity">红</b> 耗尽时仍未探到的空槽</span>');
+    } else if (algorithm === 'hash-chaining') {
+      root.dataset.traceCanvas = 'true';
+      root.dataset.traceSplit = 'true';
+      root.querySelector('.vh-title').textContent = '哈希桶与链表';
+      root.querySelector('[data-viz-body]').setAttribute('aria-label', '左侧哈希计算与桶数组，右侧选中桶的完整链表');
+      root.querySelector('[data-viz-view-reset]').hidden = true;
+      root.querySelector('.viewport-hint').hidden = true;
+      const legend = root.querySelector('.viewport-legend');
+      legend.hidden = false;
+      legend.setAttribute('aria-label', '哈希拉链法图例');
+      legend.innerHTML = '<span><b class="legend-right">橙</b> 当前比较</span><span><b class="legend-related">紫</b> 已比较</span><span><b class="legend-left">蓝</b> 新接入</span><span><b class="legend-mid">绿</b> 命中</span>';
+    } else if (d?.tree) {
+      const redBlack = algorithm === 'red-black-tree';
+      root.dataset.traceCanvas = 'true';
+      root.dataset.traceSplit = 'true';
+      root.querySelector('.vh-title').textContent = redBlack ? '插入修复与红黑树' : '平衡因子、旋转与 AVL 树';
+      root.querySelector('[data-viz-body]').setAttribute('aria-label', redBlack
+        ? '左侧修复结点与操作步骤，右侧红黑树整图' : '左侧平衡因子与旋转步骤，右侧 AVL 树整图');
+      root.querySelector('[data-viz-view-reset]').hidden = true;
+      root.querySelector('.viewport-hint').hidden = true;
+      const legend = root.querySelector('.viewport-legend');
+      legend.hidden = false;
+      legend.setAttribute('aria-label', d.title + '图例');
+      legend.innerHTML = '<span><b class="legend-right">橙</b> 当前结点或旋转支点</span><span><b class="legend-related">紫</b> 路径或相关结点</span><span><b class="legend-left">蓝</b> 新结点或上升结点</span><span><b class="legend-mid">绿</b> 查找命中</span>';
+      if (redBlack) legend.insertAdjacentHTML('afterbegin', '<span>结点底色表示红黑，描边表示本步角色</span>');
+    } else if (algorithm === 'binary-search-tree' || c?.tree) {
+      const bPlus = algorithm === 'b-plus-tree';
+      const bTree = Boolean(c?.tree);
+      const treeName = bPlus ? 'B+ 树' : 'B 树';
+      root.dataset.traceCanvas = 'true';
+      root.dataset.traceSplit = 'true';
+      root.querySelector('.vh-title').textContent = bTree ? `结点键、分裂与 ${treeName}` : '比较路径与二叉排序树';
+      const regions = bPlus ? '左侧当前步骤，右侧 B+ 树与叶链' : '左侧结点键与分裂过程，右侧 B 树';
+      root.querySelector('[data-viz-body]').setAttribute('aria-label', bTree ? regions : '左侧比较路径与中序结果，右侧二叉排序树');
+      root.querySelector('[data-viz-view-reset]').hidden = true;
+      root.querySelector('.viewport-hint').hidden = true;
+      const legend = root.querySelector('.viewport-legend');
+      legend.hidden = false;
+      legend.setAttribute('aria-label', bTree ? `${treeName}图例` : '二叉排序树图例');
+      legend.innerHTML = bTree ? `<span><b class="legend-right">橙</b> 当前结点或${bPlus ? '分隔键' : '提升键'}</span><span><b class="legend-related">紫</b> 选中分支或右半</span><span><b class="legend-left">蓝</b> 分裂后的左半</span><span><b class="legend-mid">绿</b> 命中结点</span>`
+        : '<span><b class="legend-right">橙</b> 当前比较</span><span><b class="legend-related">紫</b> 比较路径</span><span><b class="legend-left">蓝</b> 新结点</span><span><b class="legend-mid">绿</b> 找到键</span>';
     } else if (algorithm === 'expression-dag' || algorithm === 'critical-path') {
       const dag = algorithm === 'expression-dag';
       root.dataset.traceCanvas = 'true';
@@ -215,7 +269,8 @@ export function createVizWindow(host, {
     root.querySelector('[data-viz-body]').setAttribute('aria-label', '左侧父节点表，右侧父指针森林');
   }
   if (graph) {
-    const stateViewTitle = stateLabel ? '图与' + stateLabel : null;
+    const traversal = algorithm === 'bfs' || algorithm === 'dfs' || algorithm === 'topological-sort';
+    const stateViewTitle = stateLabel ? (traversal ? '图、' : '图与') + stateLabel : null;
     root.querySelector('.win-sub').textContent = graph.name + ' · ' + (stateViewTitle ?? '图视图');
     root.querySelector('.vh-title').textContent = stateViewTitle ?? '图结构';
     root.querySelector('.vh-sub').textContent = graph.title;

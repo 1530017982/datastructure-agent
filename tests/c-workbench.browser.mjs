@@ -10,6 +10,93 @@ const server = spawn(process.execPath, ['backend/src/server.js'], {
   env: { ...process.env, PORT: '0', HOST: '127.0.0.1', AGENT_MOCK: 'true', RATE_LIMIT: 'false' },
   windowsHide: true
 });
+
+async function assertBTreeStep(page, step) {
+  const v = step.variables;
+  const bPlus = step.algorithm === 'b-plus-tree';
+  const leafSplit = step.event === 'split-leaf';
+  const prefix = bPlus ? 'c-b-plus-tree' : 'c-b-tree';
+  const graph = page.locator('[data-avc-svg="c-search-tree"]');
+  const values = id => page.locator(`[data-avc-svg="${prefix}-${id}"] [data-avc-key^="gv-"]`).allTextContents();
+  const state = page.locator('.c-b-tree-operation p');
+  const leafChain = page.getByRole('region', { name: '叶链（从左到右）', exact: true });
+  assert.doesNotMatch(await state.textContent(), /undefined|NaN/);
+  assert.equal(await graph.locator('[data-avc-key^="n-"]').count(), v.nodes.length);
+  if (bPlus) {
+    assert.deepEqual(await leafChain.locator('.c-b-plus-leaf-keys span').allTextContents(), v.leafKeys.map(String));
+    const links = v.nodes.filter(node => node.leaf && node.next != null).length;
+    assert.equal(await leafChain.locator('.c-b-plus-leaf-arrow').count(), links);
+  }
+  const node = v.nodes.find(item => item.id === (v.currentNode ?? v.path.at(-1)));
+  if (v.split) {
+    const left = v.nodes.find(item => item.id === v.split.left);
+    const right = v.nodes.find(item => item.id === v.split.right);
+    const parent = v.nodes.find(item => item.id === v.split.parent);
+    const previousKeys = leafSplit ? [...left.keys, ...right.keys] : [...left.keys, v.split.promoted, ...right.keys];
+    assert.deepEqual(await values('keys'), previousKeys.map(String));
+    assert.deepEqual(await values('left'), left.keys.map(String));
+    assert.deepEqual(await values('right'), right.keys.map(String));
+    assert.deepEqual(await values('parent'), parent.keys.map(String));
+    const lifted = page.locator(`[data-avc-svg="${prefix}-keys"] [data-avc-key="g-${left.keys.length}"] rect`);
+    assert.equal(await lifted.getAttribute('fill'), '#fdf1e0');
+    assert.match(await state.textContent(), new RegExp(`${v.split.promoted} ${leafSplit ? '复制' : '提升'}到(?:新根|父结点)`));
+    if (leafSplit) {
+      const copied = leafChain.locator(`[data-node="${right.id}"] span[data-state="copied"]`);
+      assert.equal(await copied.textContent(), String(v.split.promoted));
+      for (const [part, index] of [['right', right.keys.indexOf(v.split.promoted)], ['parent', parent.keys.indexOf(v.split.promoted)]]) {
+        const cell = page.locator(`[data-avc-svg="${prefix}-${part}"] [data-avc-key="g-${index}"] rect`);
+        assert.equal(await cell.getAttribute('fill'), '#fdf1e0');
+      }
+    }
+    return;
+  }
+  assert.deepEqual(await values('keys'), (node?.keys ?? []).map(String));
+  if (step.event === 'insert' || step.event === 'insert-overflow') {
+    const index = node.keys.indexOf(v.key);
+    assert.ok(index >= 0);
+    assert.match(await state.textContent(), new RegExp(`下标 ${index} 插入`));
+    const cell = page.locator(`[data-avc-svg="${prefix}-keys"] [data-avc-key="g-${index}"] rect`);
+    assert.equal(await cell.getAttribute('fill'), '#e7f1fd');
+    if (step.event === 'insert-overflow') assert.match(await state.textContent(), /下一步分裂/);
+    if (bPlus) assert.equal(await leafChain.locator('span[data-state="inserted"]').textContent(), String(v.key));
+  }
+  if (step.event === 'descend') {
+    const child = node.children[v.childIndex];
+    assert.match(await state.textContent(), new RegExp(`第 ${v.childIndex} 个孩子`));
+    assert.equal(await graph.locator(`[data-avc-key="e-${node.id}-${child}"] line`).getAttribute('stroke'), '#6650cf');
+    const separators = [v.childIndex - 1, v.childIndex].filter(index => index >= 0 && index < node.keys.length);
+    for (const index of separators) {
+      const cell = page.locator(`[data-avc-svg="${prefix}-keys"] [data-avc-key="g-${index}"] rect`);
+      const equal = bPlus && index === v.childIndex - 1 && node.keys[index] === v.key;
+      assert.equal(await cell.getAttribute('fill'), equal ? '#fdf1e0' : '#fdeff8');
+      if (equal) assert.match(await state.textContent(), /等于索引键.*走右侧/);
+    }
+  }
+  if (step.event === 'compare') {
+    const cell = page.locator(`[data-avc-svg="${prefix}-keys"] [data-avc-key="g-${v.index}"] rect`);
+    assert.equal(await cell.getAttribute('fill'), '#fdf1e0');
+  }
+  if (bPlus && step.event === 'found') {
+    assert.ok(node.leaf);
+    assert.equal(await leafChain.locator('span[data-state="found"]').textContent(), String(v.key));
+  }
+}
+
+async function assertBTreeLayout(page, bPlus) {
+  const name = bPlus ? 'B+ 树' : 'B 树';
+  const state = await page.getByRole('region', { name: `${name}操作与结点键`, exact: true }).boundingBox();
+  const tree = await page.getByRole('region', { name: `${name}整图`, exact: true }).boundingBox();
+  const right = bPlus ? await page.locator('.c-b-plus-pane').boundingBox() : tree;
+  const body = await page.locator('[data-viz-body]').boundingBox();
+  assert.ok(tree.width > state.width && Math.abs(state.x + state.width - tree.x) <= 1);
+  assert.ok(Math.abs(right.height - body.height) <= 1 && Math.abs(state.height - body.height) <= 1);
+  if (bPlus) {
+    const chain = await page.locator('.c-b-plus-leaves').boundingBox();
+    assert.ok(Math.abs(chain.x - tree.x) <= 1 && Math.abs(tree.y + tree.height - chain.y) <= 1);
+  }
+  assert.equal(await page.locator('.trace-animation-viewport .canvas-card').count(), 0);
+}
+
 let browser;
 try {
   const base = await new Promise((resolve, reject) => {
@@ -53,6 +140,19 @@ try {
     assert.equal(await page.locator('#c-fields').isHidden(),true);
     await page.click('#nextBtn');
     assert.equal(await page.locator('#code-lines .active').count(),1);
+    if (tree) {
+      const bPlus = algorithm === 'b-plus-tree';
+      await assertBTreeLayout(page, bPlus);
+      await page.locator('[data-viz-full]').click();
+      await assertBTreeLayout(page, bPlus);
+      await page.keyboard.press('Escape');
+      const ruler = page.locator('[data-tl-ruler]');
+      await ruler.press('Home');
+      for (const step of run.steps.slice(0, -1)) {
+        if (step.stepIndex) await ruler.press('ArrowRight');
+        await assertBTreeStep(page, step);
+      }
+    }
     if (algorithm === 'optimal-merge-tree') {
       const [left, right] = await Promise.all(['.c-optimal-sidebar', '.c-optimal-tree-pane'].map(selector =>
         animated.locator(selector).boundingBox()));
@@ -95,22 +195,20 @@ try {
     if (tree || algorithm === 'optimal-merge-tree') {
       assert.equal(await animated.locator('[data-avc-key^="n-"]').count(), last.variables.nodes.length);
     }
-    if (algorithm === 'b-plus-tree') {
-      assert.equal(await animated.locator('[data-avc-key^="x-"] [data-role="arrow"]').count(),
-        last.variables.nodes.filter(node => node.leaf && node.next != null).length);
-    }
+    if (algorithm === 'b-plus-tree') await assertBTreeStep(page, last);
     if (algorithm === 'multiway-merge') {
       assert.deepEqual(await animated.locator('[data-layer="c-output"] [data-avc-key^="gv-"]').allTextContents(),
         run.result.map(String));
     }
     const tables = animated.locator('.c-state-tables');
-    if (!tree) {
+    if (tree) {
+      assert.equal(await tables.count(), 0);
+      const results = await animated.locator('.c-b-tree-queries').innerText();
+      assert.match(results, /查询结果.*查询键/s);
+      assert.doesNotMatch(results, /undefined|NaN/);
+    } else {
       assert.equal(await tables.count(), 0);
       if (algorithm === 'optimal-merge-tree') assert.match(await page.locator('[data-explain-host]').innerText(), /总代价 17/);
-    } else {
-      const tableText = await tables.innerText();
-      assert.doesNotMatch(tableText, /undefined|NaN/);
-      if (tree) assert.match(tableText, /查询结果.*查询键/s);
     }
     await page.click('#prevBtn');
     assert.equal(await page.locator('#code-lines .active').count(),1);
@@ -128,6 +226,21 @@ try {
     await page.click('#c-edit');
     assert.equal(await page.inputValue('#c-data'), inputBeforeRun);
   }
+  await page.click('#c-back');
+  await page.fill('#c-data', '20, 0, 10, 30');
+  await page.click('#c-next');
+  await page.fill('#c-queries', '');
+  const unorderedPending = page.waitForResponse(response => response.url().endsWith('/api/algorithms/b-plus-tree/runs'));
+  await page.click('#startBtn');
+  const unordered = await (await unorderedPending).json();
+  await page.locator('#c-edit').waitFor();
+  const ruler = page.locator('[data-tl-ruler]');
+  for (const step of unordered.steps) {
+    if (step.stepIndex) await ruler.press('ArrowRight');
+    await assertBTreeStep(page, step);
+  }
+  assert.deepEqual(unordered.result.keys, [0, 10, 20, 30]);
+
   await selectWorkbenchAlgorithm(page,'multiway-merge');
   await page.fill('#c-data','3, 1\n2, 4');
   await page.click('#startBtn');
@@ -163,11 +276,14 @@ try {
   const large = await largeResponse.json();
   await page.locator('#c-edit').waitFor();
   await page.locator('[data-tl-ruler]').press('End');
-  const treeSvg = page.locator('[data-layer="c-search-tree"] svg');
+  const treeSvg = page.locator('[data-avc-svg="c-search-tree"]');
   assert.equal(await treeSvg.locator('[data-avc-key^="n-"]').count(), large.result.nodes.length);
-  assert.equal(await treeSvg.locator('[data-avc-key^="x-"] [data-role="arrow"]').count(),
+  assert.equal(await page.locator('.c-b-plus-leaf-arrow').count(),
     large.result.nodes.filter(node => node.leaf && node.next != null).length);
-  assert.ok(await page.locator('[data-viz-body]').evaluate(body => body.scrollWidth > body.clientWidth));
+  for (const name of ['B+ 树整图', '叶链（从左到右）']) {
+    const pane = page.getByRole('region', { name, exact: true });
+    assert.ok(await pane.evaluate(element => element.scrollWidth > element.clientWidth));
+  }
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
   await page.setViewportSize({ width: 1280, height: 800 });

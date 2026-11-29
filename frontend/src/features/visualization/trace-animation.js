@@ -96,7 +96,7 @@ export function createTraceAnimation(host, explainHost, stateView, frameFor, pac
   let current = null;
 
   function render(step, options) {
-    const layers = frameFor(step);
+    const layers = frameFor(step, viewport);
     if (split) {
       const { canvasWidth, canvasHeight } = layers[0].props;
       canvas.style.minWidth = canvasWidth + 'px';

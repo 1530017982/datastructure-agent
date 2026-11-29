@@ -2,14 +2,14 @@ import { createStage } from '../../../vendor/plus/app/svg-stage.js';
 import { graphLayer, treeLayer } from '../../../vendor/plus/vendor/engine/model.js';
 import { createArrayAnimationRow } from './array-animation-row.js';
 import { createExplanationPanel } from './explanation-panel.js';
+import { createBstState } from './g-bst-state.js';
 import { createForestTraversalState } from './g-forest-traversal-state.js';
 import { createHuffmanState } from './g-huffman-state.js';
 import { createGStateTable } from './g-state-table.js';
 import { createReconstructionState } from './g-reconstruction-state.js';
 import { createLevelOrderState } from './level-order-state.js';
 import { describeStructuredStep } from './structured-explanation.js';
-import { compactLabel, createTraceAnimation, renderTraceLayers, sequenceLayer } from './trace-animation.js';
-import { isBinaryTraversal } from '../workbench/g-algorithms.js';
+import { compactLabel, createTraceAnimation, renderTraceLayers } from './trace-animation.js';
 
 function nodeId(value) {
   if (value == null) return null;
@@ -63,7 +63,7 @@ function tree(id, title, records, {
     const fullLabel = String(huffman ? node.weight : node.key ?? key);
     const label = compactLabel(fullLabel, 14);
     return {
-      id, label, left, right, children: node.children ? node.children.map(ref).filter(Boolean) : undefined,
+      id, label, left, right, children: node.children ? node.children.map(ref).filter(Boolean) : undefined, vacant: node.vacant,
       radius: Math.max(enlarged ? 25 : 17, Math.ceil(label.length * 4.5 / 2 + 8)),
       fontSize: label.length > 8 ? 9 : enlarged ? 14 : 11,
       fullLabel: huffman && node.id != null ? node.id : (fitViewport || preserveLabels) && label !== fullLabel ? fullLabel : undefined,
@@ -91,10 +91,6 @@ function tree(id, title, records, {
       highlightedEdges: highlightedEdges.map(ref).filter(Boolean),
     },
   });
-}
-
-function trailingSequence(id, title, values) {
-  return sequenceLayer(id, title, values, {}, { first: Math.max(0, values.length - 10) });
 }
 
 function reconstructionFrames(run) {
@@ -405,26 +401,55 @@ function createHuffmanAnimation(host, explainHost, run, config) {
   };
 }
 
-function treeFrame(step, fitViewport) {
-  const v = step.variables;
-  const current = v.currentNode;
-  const order = v.order ?? [];
-  const forest = step.algorithm === 'tree-forest-traversal';
-  const title = forest ? '有序森林' : '二叉树';
-  const preserveLabels = forest || step.algorithm === 'binary-search-tree';
-  const layers = [tree('g-tree', title, v.nodes, {
-    roots: forest ? v.roots : [v.root], current, visited: order, selected: [v.edge?.to ?? v.childNode ?? v.queuedNode?.id], fitViewport, preserveLabels,
-  })];
-  if (fitViewport) return layers;
-  if (v.queue) layers.push(sequenceLayer('g-queue', '队列（队首在左）', v.queue.map(entry => entry.id)));
-  if (v.stack) layers.push(trailingSequence('g-stack', '递归栈（栈顶在右）', v.stack.map(frame => frame.id)));
-  if (v.order) layers.push(trailingSequence('g-order', '访问顺序', order));
-  if (Array.isArray(v.path)) {
-    const keys = v.path.map(id => v.nodes[id]?.key ?? id);
-    layers.push(trailingSequence('g-path', '比较路径（键）', keys));
+function bstVacancy(run, step) {
+  const { edge, root } = step.variables;
+  if (step.event === 'move' && edge.to == null) return edge;
+  if (step.event === 'missing') return run.steps[step.stepIndex - 1]?.variables.edge ?? { from: null, side: 'root' };
+  if (step.event === 'operation' && root == null) return { from: null, side: 'root' };
+  return null;
+}
+
+function createBstAnimation(host, explainHost, run, config) {
+  function frame(step) {
+    const v = step.variables;
+    const vacancy = bstVacancy(run, step);
+    const slot = vacancy ? v.nodes.length : null;
+    const records = vacancy ? [
+      ...v.nodes.map(node => node.id === vacancy.from ? { ...node, [vacancy.side]: slot } : node),
+      { id: slot, key: '空位', vacant: true },
+    ] : v.nodes;
+    const inserted = step.event === 'insert';
+    const hit = step.event === 'found' || step.event === 'duplicate';
+    const edgeTarget = v.edge?.to ?? slot;
+    return [tree('g-tree', '二叉排序树', records, {
+      roots: [v.root ?? slot], current: inserted || hit ? null : v.currentNode,
+      selected: [...v.path, edgeTarget].filter(id => id != null && id !== v.currentNode && id !== slot),
+      highlightedEdges: [...v.path.slice(1), ...(edgeTarget == null ? [] : [edgeTarget])],
+      added: inserted ? [v.currentNode] : [], visited: hit ? [v.currentNode] : [], fitViewport: true,
+    })];
   }
-  if (v.inorder) layers.push(trailingSequence('g-inorder', '中序结果', v.inorder));
-  return layers;
+  const animation = createTraceAnimation(host, explainHost, createBstState(run), frame, 'g', { run, config, fillViewport: true });
+  const viewport = host.querySelector('.trace-animation-viewport');
+  return {
+    ...animation,
+    showStep(step) {
+      animation.showStep(step);
+      const { currentNode, edge, nodes, root } = step.variables;
+      const vacancy = bstVacancy(run, step);
+      if (!step.stepIndex || step.done) viewport.scrollTo(0, 0);
+      const target = vacancy ? nodes.length : edge?.to ?? currentNode ?? root;
+      if (target != null) revealNode(viewport, target, vacancy?.from ?? edge?.from);
+    },
+  };
+}
+
+function treeFrame(step) {
+  const v = step.variables;
+  const forest = step.algorithm === 'tree-forest-traversal';
+  return [tree('g-tree', forest ? '有序森林' : '二叉树', v.nodes, {
+    roots: forest ? v.roots : [v.root], current: v.currentNode, visited: v.order, selected: [v.edge?.to ?? v.childNode ?? v.queuedNode?.id],
+    fitViewport: true,
+  })];
 }
 
 export function createGAnimation(host, explainHost, run, config) {
@@ -432,14 +457,14 @@ export function createGAnimation(host, explainHost, run, config) {
   if (run.algorithm === 'tree-forest-conversion') return createConversionAnimation(host, explainHost, run, config);
   if (run.algorithm === 'threaded-binary-tree') return createThreadedAnimation(host, explainHost, run, config);
   if (run.algorithm === 'huffman-coding') return createHuffmanAnimation(host, explainHost, run, config);
+  if (run.algorithm === 'binary-search-tree') return createBstAnimation(host, explainHost, run, config);
   const forestTraversal = run.algorithm === 'tree-forest-traversal';
-  const fillViewport = isBinaryTraversal(run.algorithm) || forestTraversal;
   const levelOrder = run.algorithm === 'binary-tree-level-order';
   let state = null;
   if (levelOrder) state = createLevelOrderState();
   else if (forestTraversal) state = createForestTraversalState(run);
-  else state = createGStateTable(run.algorithm, config);
-  const animation = createTraceAnimation(host, explainHost, state, step => treeFrame(step, fillViewport), 'g', { run, config, fillViewport });
+  else state = createGStateTable();
+  const animation = createTraceAnimation(host, explainHost, state, treeFrame, 'g', { run, config, fillViewport: true });
   if (!forestTraversal) return animation;
 
   const viewport = host.querySelector('.trace-animation-viewport');

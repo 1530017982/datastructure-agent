@@ -104,7 +104,13 @@ async function assertAnimation(page, run, step) {
   if (stringMatch) assert.equal(await page.locator('.f-string-match-matches').getAttribute('data-positions'), v.matches.join(','));
   if (step.algorithm === 'naive-string-match') assert.equal(await page.locator('.f-kmp-next').count(), 0);
   if (step.algorithm === 'kmp') {
-    assert.deepEqual(await cells(page, 'kmp-next'), Array.from(run.input.pattern, (_, index) => display(v[v.mode][index])));
+    const buildsPrefix = v.mode === 'nextval' && ['init', 'prefix', 'prefix-fallback'].includes(step.event);
+    const values = buildsPrefix ? v.prefix : v[v.mode];
+    assert.deepEqual(await cells(page, 'kmp-next'), Array.from(run.input.pattern, (_, index) => display(values[index])));
+    if (run.input.pattern.length) {
+      const title = buildsPrefix ? '最长相等真前后缀长度' : v.mode === 'next' ? '改进前 · next 数组' : '改进后 · nextval 数组';
+      assert.equal(await layer(page, 'kmp-next').getAttribute('aria-label'), title);
+    }
   }
   if (step.algorithm === 'expression-dag') {
     const graph = layer(page, 'expression-dag');
@@ -323,15 +329,26 @@ try {
     console.log(id + ' · Plus 动画、状态显示、源码、步骤查询、单步回退、重置和 Mock 问答通过');
   }
   await page.click('#c-edit');
-  await page.fill('#c-data', 'A, B');
-  await page.fill('#f-secondary', 'A, B, 1\nB, A, 1');
+  await page.fill('#c-data', 'A, B, C, D');
+  await page.fill('#f-secondary', 'A, B, 1\nB, A, 1\nB, C, 2');
   const cycleResponse = page.waitForResponse(response => response.url().endsWith('/api/algorithms/critical-path/runs'));
   await page.click('#startBtn');
   const cycle = await (await cycleResponse).json();
   await assertStep(page, cycle, 0);
+  const unemitted = page.locator('.topological-unemitted');
+  assert.ok(await unemitted.isHidden());
   await page.click('[data-t="last"]');
   await assertStep(page, cycle, cycle.steps.length - 1);
   assert.match(await explanation.locator('.bsviz-caption').textContent(), /有向环/);
+  assert.deepEqual(await unemitted.locator('li').allTextContents(), ['A', 'B', 'C']);
+  const activitiesGraph = layer(page, 'activities');
+  assert.match(await activitiesGraph.getAttribute('aria-label'), /红色顶点尚未输出/);
+  for (const [index, vertex] of cycle.input.nodes.entries()) {
+    const expected = vertex === 'D' ? '#e9f8ef' : '#fdeaea';
+    assert.equal(await activitiesGraph.locator('[data-avc-key="n-f' + index + '"] circle').getAttribute('fill'), expected);
+  }
+  await page.locator('[data-tl-ruler]').press('ArrowLeft');
+  assert.ok(await unemitted.isHidden());
   const invalid = await page.request.post(base + '/api/algorithms/critical-path/runs', {
     data: { nodes: ['A'], edges: [['A', 'B', 1]], directed: true },
   });
@@ -455,6 +472,22 @@ try {
       await ruler.press('ArrowRight');
       await assertStep(page, direct, expected.length + 1);
       assert.equal(direct.steps[expected.length + 1].event, 'compare');
+      await page.click('#c-edit');
+    } else {
+      const built = await startStringMatch(page, 'kmp', 'abababaca', 'ababaca');
+      const firstJump = built.steps.find(step => step.event === 'table-init');
+      for (const step of built.steps.slice(0, firstJump.stepIndex + 1)) {
+        if (step.stepIndex) await ruler.press('ArrowRight');
+        await assertStep(page, built, step.stepIndex);
+        if (step.event === 'prefix-fallback') {
+          const source = step.variables.j - 1;
+          assert.equal(await preprocessing.locator('[data-avc-key="g-' + source + '"] rect').getAttribute('fill'), '#fdeff8');
+        }
+      }
+      assert.deepEqual(await cells(page, 'kmp-next'), ['-1', '—', '—', '—', '—', '—', '—']);
+      await ruler.press('ArrowLeft');
+      await assertStep(page, built, firstJump.stepIndex - 1);
+      assert.deepEqual(await cells(page, 'kmp-next'), ['0','0','1','2','3','0','1']);
       await page.click('#c-edit');
     }
     const run = await startStringMatch(page, 'kmp', 'aab', 'aaa');

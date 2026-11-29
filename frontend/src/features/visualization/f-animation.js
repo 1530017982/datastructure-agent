@@ -3,6 +3,7 @@ import { createStringMatchAnimation } from './f-string-match-animation.js';
 import { createBracketAnimation, createExpressionEvaluationAnimation, createInfixToPostfixAnimation } from './f-sequence-animation.js';
 import { createCriticalPathState, createExpressionDagState } from './f-state-table.js';
 import { compactLabel, createTraceAnimation } from './trace-animation.js';
+import { unemittedAfterCycle } from './topological-cycle-state.js';
 
 const charLabels = { ' ': '空格', '\t': '制表符', '\n': '换行', '\r': '回车' };
 const showChar = char => charLabels[char] ?? char;
@@ -141,9 +142,12 @@ function criticalPathFrames({ input, steps }) {
     const activities = edges.map((edge, index) => ({
       ...edge, state: index === v.activityIndex ? 'active' : critical.has(index) ? 'tree' : 'idle',
     }));
+    const unemitted = unemittedAfterCycle(input.nodes, step);
+    const title = unemitted.length ? '活动网络（红色顶点尚未输出）' : '活动网络（红色为当前活动，绿色为关键活动）';
     return [
-      graphScene('f-activities', '活动网络（红色为当前活动，绿色为关键活动）', { ...layout, nodes: timed }, activities, {
+      graphScene('f-activities', title, { ...layout, nodes: timed }, activities, {
         swap: [ids.get(v.currentNode)].filter(Boolean), done: v.order.map(event => ids.get(event)),
+        focus1: unemitted.map(event => ids.get(event)),
       }),
     ];
   };

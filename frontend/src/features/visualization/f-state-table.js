@@ -1,6 +1,7 @@
 import { stateText } from '../workbench/c-algorithms.js';
 import { createArrayAnimationRow } from './array-animation-row.js';
 import { compactLabel } from './trace-animation.js';
+import { createUnemittedVertices, unemittedAfterCycle } from './topological-cycle-state.js';
 
 function table(caption, headers, rows, selected = () => false) {
   const element = document.createElement('table');
@@ -38,12 +39,13 @@ export function createCriticalPathState(input) {
   element.className = 'f-graph-state f-critical-state';
   const queue = createArrayAnimationRow('f-queue');
   const order = createArrayAnimationRow('f-order');
+  const unemitted = createUnemittedVertices();
   const tables = document.createElement('div');
   tables.className = 'c-state-tables f-critical-tables';
   tables.tabIndex = 0;
   tables.setAttribute('role', 'region');
   tables.setAttribute('aria-label', '活动时差与关键路径');
-  element.append(queue.element, order.element, tables);
+  element.append(queue.element, order.element, unemitted.element, tables);
   let pathListVisible = false;
   return {
     element,
@@ -59,6 +61,7 @@ export function createCriticalPathState(input) {
         fullValues: v.queue, roles: { focus2: 0 }, focus: 0, emptyText: '队列为空' });
       order.show({ title: '拓扑序', values: v.order.map(id => compactLabel(id, 8)), fullValues: v.order,
         roles: { added: step.event === 'visit' ? v.order.length - 1 : null }, focus: v.order.length - 1, emptyText: '尚未输出事件' });
+      unemitted.show(unemittedAfterCycle(input.nodes, step));
       tables.replaceChildren(...criticalPathTables(input, v));
       if (!step.stepIndex || Boolean(v.criticalPaths) !== pathListVisible) tables.scrollTop = 0;
       pathListVisible = Boolean(v.criticalPaths);

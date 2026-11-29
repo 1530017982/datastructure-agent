@@ -185,7 +185,7 @@ export function createGraphForm({ message, onChange }) {
       nodes = [...demoNodes];
       edgeList.replaceChildren();
       const edges = config.weighted ? [
-        ['A', 'B', 2], ['A', 'C', 5], ['B', 'C', 1], ['B', 'D', 4], ['C', 'D', 2], ['D', 'E', 3]
+        ['A', 'B', 2], ['A', 'C', config.name === 'Kruskal' ? 2 : 5], ['B', 'C', 1], ['B', 'D', 4], ['C', 'D', 2], ['D', 'E', 3]
       ] : demoEdges;
       edges.forEach(edge => appendEdge(edge));
       setOptions(start, 'A');
