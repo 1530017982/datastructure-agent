@@ -21,7 +21,7 @@ try{
  assert.equal(await page.locator('.course-card').count(),8);
  assert.equal(await page.locator('.course-topics li').count(),71);
  assert.equal(await page.locator('.course-topics a[href^="#knowledge?"]').count(),71);
- assert.equal(await page.locator('.catalog-hero h2').innerText(),'选择算法，查看执行过程');
+ assert.equal(await page.locator('.catalog-hero h2').innerText(),'看懂每一步');
  assert.doesNotMatch(await page.locator('#catalog').textContent(),/从二分查找开始|可演示|已开放|读笔记/);
  const invalidNoteLinks = await page.evaluate(async () => {
    const links = Array.from(document.querySelectorAll('.course-topics a[href^="#knowledge?"]'));
