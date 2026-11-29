@@ -21,7 +21,8 @@ try{
  assert.equal(await page.locator('.course-card').count(),8);
  assert.equal(await page.locator('.course-topics li').count(),71);
  assert.equal(await page.locator('.course-topics a[href^="#knowledge?"]').count(),71);
- await page.locator('.course-card.featured summary').click();assert.equal(await page.locator('.course-topic-ready [data-page-link="workbench"]').innerText(),'二分查找 →');
+ assert.equal(await page.locator('.catalog-hero h2').innerText(),'选择算法，查看执行过程');
+ assert.doesNotMatch(await page.locator('#catalog').textContent(),/从二分查找开始|可演示|已开放|读笔记/);
  const invalidNoteLinks = await page.evaluate(async () => {
    const links = Array.from(document.querySelectorAll('.course-topics a[href^="#knowledge?"]'));
    const destinations = links.map(link => new URLSearchParams(link.hash.split('?')[1]));
@@ -40,7 +41,7 @@ try{
  await page.locator('.course-card details summary').first().click();await page.click('#sidebar-toggle');await shot('catalog-desktop');await page.click('#sidebar-toggle');await page.click('#catalog-enter-workbench');assert.equal(await page.locator('body').getAttribute('data-page'),'workbench');
  await page.click('#fillDemo');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);await page.click('#nextBtn');const run=await page.evaluate(()=>window.__steps.at(-1));
  await page.click('#tutor-toggle');await page.fill('#question-input','为什么这一轮要更新左边界？');await page.click('#send-btn');await page.waitForFunction(()=>!document.querySelector('#send-btn').disabled);assert.ok(await page.locator('.message.assistant').count()>0);await page.fill('#question-input','切换页面后保留的草稿');
- await nav('catalog');await page.locator('.course-footer [data-page-link="workbench"]').click();assert.equal(await page.evaluate(()=>window.__steps.at(-1).runId),run.runId);assert.equal(await page.inputValue('#question-input'),'切换页面后保留的草稿');
+ await nav('catalog');await page.click('#catalog-enter-workbench');assert.equal(await page.evaluate(()=>window.__steps.at(-1).runId),run.runId);assert.equal(await page.inputValue('#question-input'),'切换页面后保留的草稿');
  await nav('knowledge');
  assert.equal(await page.locator('#tutor-window').isVisible(),false);assert.equal(await page.locator('#tutor-toggle').isVisible(),false);
  assert.equal(await page.locator('#page-breadcrumb').innerText(),'学习笔记');
@@ -90,7 +91,8 @@ try{
  await page.waitForFunction(()=>document.activeElement?.id==='tree-5');
  assert.equal(await page.inputValue('#note-unit'),'search');
  await nav('catalog');
- await page.getByRole('link',{name:'阅读二分查找笔记',exact:true}).click();
+ await page.locator('.course-card').nth(6).locator('summary').click();
+ await page.getByRole('link',{name:'二分查找',exact:true}).click();
  await page.waitForFunction(()=>document.activeElement?.id==='search-2');
  await page.getByRole('link',{name:'进入二分查找工作台 →',exact:true}).click();
  await page.waitForFunction(()=>document.body.dataset.page==='workbench');
