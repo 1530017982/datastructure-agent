@@ -88,8 +88,10 @@ function layoutAsCanvas(data, rect, roles, props) {
     prims.push(P.text('empty', rect.x + rect.w / 2, rect.y + rect.h / 2, '空树 / 空森林', { size: 12, fill: UI.textMuted }));
     return { prims, nodes };
   }
-  const levelGap = Math.min(96, Math.max(56, (rect.h - 70) / Math.max(1, Math.max(...order.map((o) => o.depth)) + 1)));
   const maxDepth = Math.max(...order.map((o) => o.depth));
+  const levelGap = props.centerLevels
+    ? Math.min(150, Math.max(66, (rect.h - 108) / Math.max(1, maxDepth)))
+    : Math.min(96, Math.max(56, (rect.h - 70) / Math.max(1, maxDepth + 1)));
 
   // 叶子按出现顺序分配 x，父节点取孩子的中点（tidy layout 的最小实现）
   const xs = new Map();
@@ -113,7 +115,7 @@ function layoutAsCanvas(data, rect, roles, props) {
   const gapX = props.leafGap ?? Math.min(70, Math.max(24, usableW / Math.max(1, leaves * 1.15)));
   const totalW = (leaves - 1) * gapX;
   const x0 = rect.x + rect.w / 2 - totalW / 2;
-  const y0 = rect.y + (props.fitViewport && order.length === 1 ? rect.h / 2 : 62);
+  const y0 = rect.y + (props.centerLevels ? (rect.h - maxDepth * levelGap) / 2 : props.fitViewport && order.length === 1 ? rect.h / 2 : 62);
   const px = (id) => x0 + (xs.get(id) ?? 0) * gapX;
   const py = (id) => y0 + (order.find((o) => o.node.id === id)?.depth ?? 0) * levelGap;
 
@@ -130,7 +132,9 @@ function layoutAsCanvas(data, rect, roles, props) {
       const y2 = py(cid);
       const tag = data.edgeTags ? data.edgeTags[cid] : null;
       const active = highlighted.has(cid);
-      prims.push(P.line(`e-${node.id}-${cid}`, x1, y1 + 16, x2, y2 - 16, { stroke: active ? '#6650cf' : '#b9c3d6', sw: active ? 2.8 : 1.4, z: 1 }));
+      prims.push(P.line(`e-${node.id}-${cid}`, x1, y1 + 16, x2, y2 - 16, {
+        stroke: active ? '#6650cf' : '#b9c3d6', sw: active ? 2.8 : 1.4, dash: map.get(cid).vacant ? [5, 4] : undefined, z: 1,
+      }));
       if (tag) prims.push(P.text(`et-${cid}`, (x1 + x2) / 2 + (tag === 'L' ? -8 : 8), (y1 + y2) / 2, tag, { size: active ? 12 : 10, fill: active ? '#6650cf' : UI.textMuted }));
     }
   }
@@ -165,14 +169,15 @@ function layoutAsCanvas(data, rect, roles, props) {
     const s = styleOf(st);
     const isRed = node.color === 'red';
     const showColor = st === 'idle' || (props.keepNodeColors && node.color);
-    const fill = showColor ? (isRed ? '#fdeaea' : '#ffffff') : s.fill;
-    const stroke = st !== 'idle' ? s.stroke : isRed ? '#c0392b' : node.color === 'black' ? '#172033' : LINK.LinkNodeFrame;
+    const fill = node.vacant ? '#f7f8fc' : showColor ? (node.colorFill ?? (isRed ? '#fdeaea' : '#ffffff')) : s.fill;
+    const stroke = node.vacant ? '#8796ab' : st !== 'idle' ? s.stroke : isRed ? '#c0392b' : node.color === 'black' ? '#172033' : LINK.LinkNodeFrame;
     const r = node.radius ?? 16;
     const paint = { fill, stroke, sw: borderWidth(st) + (node.color ? 0.6 : 0), opacity: s.opacity, z: 3 };
     prims.push(node.boxWidth
       ? P.rect(`n-${node.id}`, cx - node.boxWidth / 2, cy - 13, node.boxWidth, 26, { ...paint, r: 5 })
       : P.circle(`n-${node.id}`, cx, cy, r, paint));
-    prims.push(P.text(`nv-${node.id}`, cx, cy, String(node.label ?? node.id), { size: node.fontSize ?? 11, fill: showColor ? (isRed ? '#8f2020' : UI.text) : s.text, z: 4, opacity: s.opacity }));
+    const text = showColor ? (node.colorText ?? (isRed ? '#8f2020' : UI.text)) : s.text;
+    prims.push(P.text(`nv-${node.id}`, cx, cy, String(node.label ?? node.id), { size: node.fontSize ?? 11, fill: text, z: 4, opacity: s.opacity }));
     if (node.value != null) prims.push(P.text(`nval-${node.id}`, cx, cy + r + 11, String(node.value), { size: 9, fill: UI.textMuted, z: 4 }));
     if (node.badge) prims.push(P.chip(`nb-${node.id}`, cx, cy - r - 12, node.badge, toneFor(depth)));
     nodes.set(`node:${node.id}`, { x: cx, y: cy });

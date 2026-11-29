@@ -250,11 +250,21 @@ export function passTidy(c, rect, layer) {
 
   const xs = new Map();
   const depth = new Map();
+  const inorder = layer?.props?.inorderLayout;
   let cursor = 0;
   const assign = (id, d) => {
     if (depth.has(id)) return xs.get(id) ?? 0;
     depth.set(id, d);
     const ks = (kids.get(id) || []).filter((k) => ids.has(k.to));
+    if (inorder) {
+      // AVL 旋转保留中序顺序，因此结点换层时仍使用同一列。
+      const left = ks.find(k => k.side === 'L');
+      const right = ks.find(k => k.side === 'R');
+      if (left) assign(left.to, d + 1);
+      xs.set(id, cursor++);
+      if (right) assign(right.to, d + 1);
+      return xs.get(id);
+    }
     if (!ks.length) { xs.set(id, cursor); cursor += 1; return xs.get(id); }
     const cxs = ks.map((k) => assign(k.to, d + 1));
     let x = (Math.min(...cxs) + Math.max(...cxs)) / 2;
@@ -278,7 +288,8 @@ export function passTidy(c, rect, layer) {
   const y0 = fitViewport ? rect.y + (rect.h - maxDepth * levelGap) / 2 : rect.y + T.top;
   const availW = rect.w - 2 * (maxR + T.sideRoom);
   const gapLimit = fitViewport ? Math.max(T.gapX.max, Math.min(230, levelGap * 1.55)) : T.gapX.max;
-  const gapX = Math.min(gapLimit, Math.max(T.gapX.min, span > 0 ? availW / span : gapLimit));
+  const gapX = (inorder ? layer.props.leafGap : undefined) ??
+    Math.min(gapLimit, Math.max(T.gapX.min, span > 0 ? availW / span : gapLimit));
 
   const pos = new Map();
   for (const id of ids) pos.set(id, { x: xs.get(id) * gapX, y: y0 + (depth.get(id) || 0) * levelGap });

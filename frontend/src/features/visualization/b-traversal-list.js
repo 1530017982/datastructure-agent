@@ -3,9 +3,10 @@ const slideTiming = { duration: 240, easing: 'cubic-bezier(.22,.68,.32,1)' };
 
 export function createTraversalList(algorithm) {
   const levelOrder = algorithm === 'binary-tree-level-order';
-  const queue = algorithm === 'bfs' || levelOrder;
+  const topological = algorithm === 'topological-sort';
+  const queue = algorithm === 'bfs' || levelOrder || topological;
   const key = queue ? 'queue' : 'stack';
-  const title = queue ? '队列' : '栈';
+  const title = topological ? '零入度队列' : queue ? '队列' : '栈';
   const element = document.createElement('div');
   element.className = 'b-traversal-list';
 
@@ -24,11 +25,9 @@ export function createTraversalList(algorithm) {
   lane.className = 'b-traversal-lane';
   const scroll = document.createElement('div');
   scroll.className = 'b-traversal-scroll';
-  if (levelOrder) {
-    scroll.tabIndex = 0;
-    scroll.setAttribute('role', 'region');
-    scroll.setAttribute('aria-label', '层序遍历队列');
-  }
+  scroll.tabIndex = 0;
+  scroll.setAttribute('role', 'region');
+  scroll.setAttribute('aria-label', levelOrder ? '层序遍历队列' : title);
   const cells = document.createElement('ol');
   cells.className = 'b-traversal-cells';
   cells.setAttribute('role', 'list');
@@ -86,7 +85,7 @@ export function createTraversalList(algorithm) {
     const laneBounds = animate ? lane.getBoundingClientRect() : null;
     const oldBounds = animate ? new Map([...oldCells].map(([value, cell]) => [value, cell.getBoundingClientRect()])) : null;
     const offscreen = box => head ? laneBounds.left - box.right - 8 : laneBounds.right - box.left + 8;
-    if (animate && removed !== undefined) {
+    if (animate && removed !== undefined && !(topological && direction > 0)) {
       const box = oldBounds.get(removed);
       const ghost = document.createElement('div');
       ghost.className = 'b-traversal-cell';

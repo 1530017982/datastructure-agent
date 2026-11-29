@@ -3,15 +3,18 @@ import { graphLayer } from '../../../vendor/plus/vendor/engine/model.js';
 import { createExplanationPanel } from './explanation-panel.js';
 import { describeGraphStep } from './graph-explanation.js';
 import { createUnionFindTable } from './union-find-table.js';
-import { createTraversalList } from './b-traversal-list.js';
+import { createDiscoveryState, createKruskalState, createTopologicalState, isKruskalRejection } from './b-graph-state.js';
+import { unemittedAfterCycle } from './topological-cycle-state.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const GRAPH_STATE_LABELS = new Map([
-  ['bfs', '队列'],
-  ['dfs', '栈'],
+  ['bfs', '队列与发现顺序'],
+  ['dfs', '栈与发现顺序'],
   ['union-find', '父节点与秩'],
   ['floyd', '距离矩阵'],
   ['dijkstra', '最短路径状态表'],
+  ['topological-sort', '零入度队列与拓扑序'],
+  ['kruskal', '候选边与集合根'],
 ]);
 
 export function graphStateLabel(algorithm) {
@@ -104,8 +107,7 @@ function graphFrame(run, graph, step, viewportSize) {
   const done = new Set(v.visited ?? v.inMST ?? v.resultOrder ?? []);
   const active = v.currentEdge ? keyOf(...v.currentEdge) : null;
   const previous = run.steps[step.stepIndex - 1];
-  const rejected = run.algorithm === 'kruskal' && step.event === 'check-root' && previous?.event === 'check-root' &&
-    previous.variables.currentEdge && keyOf(...previous.variables.currentEdge) === active;
+  const rejected = run.algorithm === 'kruskal' && isKruskalRejection(step, previous);
   const states = new Map();
   if (run.algorithm === 'prim') {
     for (const { id } of graph.vertices) {
@@ -138,7 +140,7 @@ function graphFrame(run, graph, step, viewportSize) {
     props: { routedEdges: true, ...layout.style },
     roles: {
       done: [...done],
-      focus1: [v.currentNode, v.currentK].filter(id => id != null),
+      focus1: [v.currentNode, v.currentK, ...unemittedAfterCycle(run.graph.nodes, step)].filter(id => id != null),
       focus2: [v.currentI, v.currentJ, ...(v.currentEdge?.slice(0, 2) ?? []), ...(v.queue ?? [])].filter(id => id != null),
     },
   });
@@ -179,7 +181,8 @@ function createGraphTable(caption, columns) {
 }
 
 function createDistanceMatrix(nodes) {
-  const table = createGraphTable('距离矩阵（行是起点，列是终点）', ['起点', ...nodes]);
+  const title = '距离矩阵（行是起点，列是终点）';
+  const table = createGraphTable(title, ['起点', ...nodes]);
   const body = table.createTBody();
   const cells = nodes.map(from => {
     const row = body.insertRow();
@@ -191,14 +194,19 @@ function createDistanceMatrix(nodes) {
   });
   return {
     element: table,
-    showStep({ variables: { matrix, currentI, currentJ, currentK } }) {
+    showStep({ done, result, variables: { matrix, currentI, currentJ, currentK } }) {
+      const negativeCycle = done && result === 'Has Negative Cycle';
+      table.caption.textContent = negativeCycle ? `${title} · 红色为负数对角格` : title;
       matrix.forEach((line, row) => line.split(', ').forEach((distance, col) => {
         const cell = cells[row][col];
         cell.textContent = distance;
         const from = nodes[row], to = nodes[col];
-        cell.dataset.active = from === currentI && to === currentJ ? 'target'
+        const negativeDiagonal = negativeCycle && row === col && distance.startsWith('-');
+        cell.dataset.active = negativeDiagonal ? 'negative-cycle' : from === currentI && to === currentJ ? 'target'
           : currentI !== null && currentJ !== null &&
             ((from === currentI && to === currentK) || (from === currentK && to === currentJ)) ? 'via' : '';
+        if (negativeDiagonal) cell.title = `从 ${from} 回到自身的距离为 ${distance}，小于 0。`;
+        else cell.removeAttribute('title');
       }));
     },
   };
@@ -252,8 +260,11 @@ export function createBAnimation(host, run, explainHost) {
   const graph = run.graph ? prepareGraph(run) : null;
   const vertices = graph?.vertices ?? graphVertices(run.input.elements);
   const traversal = run.algorithm === 'bfs' || run.algorithm === 'dfs';
+  const topological = run.algorithm === 'topological-sort';
   let stateView;
-  if (traversal) stateView = createTraversalList(run.algorithm);
+  if (traversal) stateView = createDiscoveryState(run.algorithm);
+  else if (topological) stateView = createTopologicalState(run.graph.nodes);
+  else if (run.algorithm === 'kruskal') stateView = createKruskalState(run);
   else if (!graph) stateView = createUnionFindTable(run.input);
   else if (run.algorithm === 'floyd') stateView = createDistanceMatrix(run.graph.nodes);
   else if (run.algorithm === 'dijkstra') stateView = createDijkstraTable(run.graph);
@@ -264,8 +275,8 @@ export function createBAnimation(host, run, explainHost) {
   canvas.className = 'plus-viz b-animation-stage';
   if (stateView) {
     element.classList.add('b-animation-split');
-    element.classList.toggle('b-animation-paths', Boolean(graph) && !traversal);
-    element.classList.toggle('b-animation-traversal', traversal);
+    element.classList.toggle('b-animation-paths', Boolean(graph) && !traversal && !topological);
+    element.classList.toggle('b-animation-traversal', traversal || topological);
     element.classList.toggle('b-animation-matrix', run.algorithm === 'floyd');
     const data = document.createElement('div');
     data.className = 'b-animation-data';

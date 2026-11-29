@@ -61,12 +61,13 @@ async function assertSplitCanvas(page, tablePane) {
   '状态表和图应左右并排铺满画布');
   const style = await tablePane.evaluate(element => {
     const pane = getComputedStyle(element);
-    const header = getComputedStyle(element.querySelector('thead th'));
+    const headerCell = element.querySelector('thead th');
+    const header = headerCell && getComputedStyle(headerCell);
     const viewport = getComputedStyle(element.closest('[data-viz-body]'));
     const bar = getComputedStyle(element.closest('.vizwin').querySelector('.win-bar'));
     return {
-      colors: [pane.backgroundColor, header.backgroundColor, header.borderBottomColor],
-      theme: [viewport.backgroundColor, viewport.backgroundColor, bar.borderBottomColor],
+      colors: [pane.backgroundColor, ...(header ? [header.backgroundColor, header.borderBottomColor] : [])],
+      theme: [viewport.backgroundColor, ...(header ? [viewport.backgroundColor, bar.borderBottomColor] : [])],
       divider: pane.borderRightWidth
     };
   });
@@ -87,7 +88,7 @@ async function assertSplitCanvas(page, tablePane) {
 async function assertTraversalSlides(page, run) {
   const queue = run.algorithm === 'bfs';
   const key = queue ? 'queue' : 'stack';
-  const pane = page.getByRole('region', { name: queue ? '队列' : '栈', exact: true });
+  const pane = page.getByRole('region', { name: queue ? '队列与发现顺序' : '栈与发现顺序', exact: true });
   assert.match(await pane.locator('.b-traversal-ends').innerText(), queue ? /队首.*出队\s+队尾.*入队/ : /栈底\s+栈顶.*入栈.*出栈/);
   const drawer = await pane.boundingBox();
   const graph = await page.locator('.b-graph-viewport').boundingBox();
@@ -129,6 +130,29 @@ async function assertTraversalSlides(page, run) {
   });
   assert.equal(await exits.count(), 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  const order = pane.getByRole('region', { name: '发现顺序', exact: true });
+  const values = order.locator('[data-avc-key^="gv-"]');
+  const positions = order.locator('[data-avc-key^="idx-"]');
+  assert.ok((await order.boundingBox()).y > (await pane.locator('.b-traversal-lane').boundingBox()).y);
+  await ruler.press('Home');
+  for (const [index, step] of run.steps.entries()) {
+    if (index) await ruler.press('ArrowRight');
+    const discovered = step.variables.discoveryOrder;
+    assert.deepEqual(await values.allTextContents(), discovered, run.algorithm);
+    assert.deepEqual(await positions.allTextContents(), discovered.map((_, offset) => String(offset + 1)));
+    const added = discovered.length > (run.steps[index - 1]?.variables.discoveryOrder.length ?? 0);
+    if (added) {
+      const tile = order.locator('[data-avc-key="g-' + (discovered.length - 1) + '"] rect');
+      assert.equal(await tile.getAttribute('fill'), '#e7f1fd');
+    }
+  }
+  assert.deepEqual(await pane.locator('.b-traversal-cells > li').allTextContents(), []);
+  assert.deepEqual(await values.allTextContents(), run.result);
+  await ruler.press('ArrowLeft');
+  assert.deepEqual(await values.allTextContents(), run.steps.at(-2).variables.discoveryOrder);
+  await ruler.press('Home');
+  assert.equal(await values.count(), 0);
 }
 
 let browser;
@@ -308,6 +332,66 @@ try {
     if (algorithm === 'kruskal') {
       const selected = page.locator('[data-layer="b-graph"] [data-avc-key^="e-"] line[stroke="#0a6b4a"]');
       assert.equal(await selected.count(), graphRun.result.selectedEdges.length);
+      const state = page.getByRole('region', { name: '候选边与集合根', exact: true });
+      await assertSplitCanvas(page, state);
+      const rows = state.locator('tbody tr');
+      const values = () => rows.evaluateAll(items => items.map(row => [...row.cells].slice(0, 2).map(cell => cell.textContent)));
+      const roots = () => state.locator('dd').allTextContents();
+      const ruler = page.locator('[data-tl-ruler]');
+      const skipped = graphRun.steps.find(step => step.event === 'check-root' &&
+        graphRun.steps[step.stepIndex - 1]?.event === 'check-root');
+      assert.ok(skipped, 'the demo exercises a skipped edge');
+      for (const id of [0, 1, skipped.stepIndex - 1, skipped.stepIndex, graphRun.steps.length - 1]) {
+        await ruler.press('Home');
+        for (let i = 0; i < id; i++) await ruler.press('ArrowRight');
+        assert.deepEqual(await values(), graphRun.steps[id].variables.sortedEdges.map(([from, to, weight]) =>
+          [from + ' — ' + to, String(weight)]));
+        if (id === skipped.stepIndex - 1) {
+          assert.match(await state.locator('.b-kruskal-decision p').innerText(), /两个根相同/);
+          assert.equal(await state.locator('[data-edge-status="跳过"]').count(), 0);
+        }
+        if (id === skipped.stepIndex) {
+          const [first, second] = await roots();
+          assert.equal(first, second);
+          assert.notEqual(first, '待查找');
+          assert.equal(await state.locator('tr[data-current][data-edge-status="跳过"]').count(), 1);
+        }
+      }
+      assert.equal(await state.locator('[data-edge-status="已选"]').count(), graphRun.result.selectedEdges.length);
+      assert.equal(await state.locator('[data-edge-status="跳过"]').count(), 1);
+      const union = graphRun.steps.find(step => step.event === 'union');
+      await ruler.press('Home');
+      for (let i = 0; i < union.stepIndex; i++) await ruler.press('ArrowRight');
+      assert.deepEqual(await roots(), union.variables.currentEdge.slice(0, 2));
+      assert.match(await state.locator('[data-decision="selected"] p').innerText(), /已选入.*合并后根/);
+    }
+    if (algorithm === 'topological-sort') {
+      const state = page.getByRole('region', { name: '零入度队列与拓扑序', exact: true });
+      await assertSplitCanvas(page, state);
+      const queue = state.locator('.b-traversal-cells > li');
+      const order = state.locator('[data-avc-svg="b-topo-order"] [data-avc-key^="gv-"]');
+      const ruler = page.locator('[data-tl-ruler]');
+      await ruler.press('Home');
+      for (const step of graphRun.steps) {
+        if (step.stepIndex) await ruler.press('ArrowRight');
+        assert.deepEqual(await queue.allTextContents(), step.variables.queue);
+        assert.deepEqual(await order.allTextContents(), step.variables.resultOrder);
+      }
+      const pop = graphRun.steps.find(step => step.event === 'pop');
+      await ruler.press('Home');
+      for (let i = 1; i < pop.stepIndex; i++) await ruler.press('ArrowRight');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const transferred = await ruler.evaluate(control => {
+        control.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        const tile = document.querySelector('.b-topo-state .array-animation-moving-value');
+        return tile?.getAnimations().length > 0 ? tile.textContent : null;
+      });
+      assert.equal(transferred, pop.variables.currentNode);
+      await ruler.press('ArrowLeft');
+      assert.deepEqual(await queue.allTextContents(), graphRun.steps[pop.stepIndex - 1].variables.queue);
+      assert.deepEqual(await order.allTextContents(), []);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await ruler.press('End');
     }
     if (algorithm === 'dijkstra') {
       const status = page.getByRole('region', { name: '最短路径状态表' });
@@ -359,6 +443,32 @@ try {
         return element.scrollLeft > 0;
       }), '较宽的 Floyd 距离矩阵可独立横向滚动');
       assert.deepEqual(await graphPane.boundingBox(), beforeScroll);
+
+      await page.click('#bfs-edit');
+      await page.locator('.graph-weight input').first().fill('-1');
+      const negativePending = page.waitForResponse(response => response.url().endsWith('/api/algorithms/floyd/runs'));
+      await page.click('#startBtn');
+      const negativeResponse = await negativePending;
+      assert.equal(negativeResponse.status(), 200);
+      const negativeRun = await negativeResponse.json();
+      assert.equal(negativeRun.result, 'Has Negative Cycle');
+      const terminalRows = negativeRun.steps.at(-1).variables.matrix.map(row => row.split(', '));
+      const expectedHighlights = terminalRows.flatMap((row, index) =>
+        Number(row[index]) < 0 ? [[index, index, row[index]]] : []);
+      assert.ok(expectedHighlights.length > 0 && expectedHighlights.length < terminalRows.length);
+      assert.ok(terminalRows.some((row, i) => row.some((value, j) => i !== j && Number(value) < 0)));
+      await page.locator('#bfs-edit').waitFor();
+      const highlights = table.locator('td[data-active="negative-cycle"]');
+      const ruler = page.locator('[data-tl-ruler]');
+      await ruler.press('End');
+      assert.deepEqual(await highlights.evaluateAll(cells => cells.map(cell => [
+        cell.parentElement.sectionRowIndex, cell.cellIndex - 1, cell.textContent
+      ])), expectedHighlights);
+      assert.equal(await highlights.first().evaluate(cell => getComputedStyle(cell).backgroundColor), 'rgb(253, 234, 234)');
+      assert.match(await table.locator('caption').innerText(), /红色为负数对角格/);
+      await ruler.press('ArrowLeft');
+      assert.equal(await highlights.count(), 0);
+      assert.doesNotMatch(await table.locator('caption').innerText(), /红色为负数对角格/);
     }
     const agent = await page.request.post(base + '/api/agent/explain', {
       data: { runId: graphRun.runId, stepIndex: 1, question: '这一步发生了什么？', hintLevel: 2 }
@@ -375,8 +485,19 @@ try {
   await page.click('#startBtn');
   assert.equal((await (await cyclePending).json()).result, 'Has Cycle');
   await page.locator('#bfs-edit').waitFor();
+  const unemitted = page.locator('.topological-unemitted');
+  assert.ok(await unemitted.isHidden());
   await page.click('[data-t="last"]');
   assert.match(await page.locator('[data-explain-host]').innerText(), /存在环/);
+  assert.deepEqual(await unemitted.locator('li').allTextContents(), ['A', 'B', 'C', 'D']);
+  assert.match(await unemitted.innerText(), /可能被环阻塞/);
+  const colored = fill => page.locator('.b-animation-stage [data-graph-node] circle[fill="' + fill + '"]')
+    .evaluateAll(nodes => nodes.map(node => node.closest('[data-graph-node]').dataset.graphNode));
+  assert.deepEqual(await colored('#fdeaea'), ['A', 'B', 'C', 'D']);
+  assert.deepEqual(await colored('#e9f8ef'), ['E']);
+  await page.locator('[data-tl-ruler]').press('ArrowLeft');
+  assert.ok(await unemitted.isHidden());
+  await page.locator('[data-tl-ruler]').press('End');
   await page.locator('[data-viz-full]').click();
   await assertFullCanvas(page);
   await page.keyboard.press('Escape');
@@ -461,7 +582,7 @@ try {
   await page.locator('#nextBtn').evaluate((button, count) => {
     for (let i = 0; i < count; i++) button.click();
   }, widest.stepIndex);
-  const queuePane = page.getByRole('region', { name: '队列', exact: true });
+  const queuePane = page.getByRole('region', { name: '队列与发现顺序', exact: true });
   assert.deepEqual(await queuePane.locator('.b-traversal-cells > li').allTextContents(), widest.variables.queue);
   const scroll = queuePane.locator('.b-traversal-scroll');
   assert.ok(await scroll.evaluate(element => element.scrollLeft > 0), '长队列入队时露出队尾');
@@ -471,6 +592,11 @@ try {
   }, dequeue.stepIndex - widest.stepIndex);
   assert.deepEqual(await queuePane.locator('.b-traversal-cells > li').allTextContents(), dequeue.variables.queue);
   assert.equal(await scroll.evaluate(element => element.scrollLeft), 0, '出队时回到队首');
+  await page.locator('[data-tl-ruler]').press('End');
+  const discoveries = queuePane.getByRole('region', { name: '发现顺序', exact: true });
+  assert.deepEqual(await discoveries.locator('[data-avc-key^="gv-"]').allTextContents(),
+    denseRun.result.map(node => node.length > 8 ? node.slice(0, 7) + '…' : node));
+  assert.ok(await discoveries.evaluate(element => element.scrollLeft > 0));
   await page.setViewportSize({ width: 1280, height: 900 });
 
   await selectWorkbenchAlgorithm(page, 'binary-search');

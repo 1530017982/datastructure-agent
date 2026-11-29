@@ -6,6 +6,7 @@ import { describeStructuredStep } from './structured-explanation.js';
 import { windowStart } from './trace-animation.js';
 
 const digitNames = ['个位', '十位', '百位', '千位', '万位', '十万位', '百万位', '千万位', '亿位', '十亿位'];
+const COUNT_WINDOW = 21;
 
 function backfillSource(length, output) {
   // Each placement fills one previously empty slot, including when duplicate values are placed.
@@ -77,11 +78,10 @@ function createRadixFrame(run) {
   };
 }
 
-function createCountingFrame(run) {
-  const init = run.steps.find(step => step.event === 'count_init');
+function createCountingFrame(run, init) {
   const emptySlots = run.input.list.map(() => null);
 
-  return function countingFrame(step) {
+  return function countingFrame(step, selectedStart) {
     const { countDiff, output } = step.variables;
     const { event, array, done } = step;
     const summing = event === 'prefix_sum';
@@ -91,20 +91,22 @@ function createCountingFrame(run) {
     const destination = writing ? countDiff.new : null;
     const snapshot = countingSnapshot(run, step, init);
     const countTitle = writing || (done && snapshot) ? '回填游标' : summing ? '累计计数' : '数值频次';
-    const size = 21;
-    const first = snapshot ? windowStart(snapshot.counts.length, size, snapshot.current) : 0;
-    const shown = snapshot?.counts.slice(first, first + size) ?? [];
+    const first = snapshot ? (selectedStart ?? windowStart(snapshot.counts.length, COUNT_WINDOW, snapshot.current)) : 0;
+    const shown = snapshot?.counts.slice(first, first + COUNT_WINDOW) ?? [];
     const labels = shown.map((_, offset) => snapshot.min + first + offset);
-    const focus = snapshot ? snapshot.current - first : null;
-    const largeRange = snapshot?.counts.length > size;
+    const visibleIndex = index => index >= first && index < first + shown.length ? index - first : null;
+    const focus = snapshot ? visibleIndex(snapshot.current) : null;
+    const related = summing ? visibleIndex(snapshot.current - 1) : null;
+    const largeRange = snapshot?.counts.length > COUNT_WINDOW;
     const range = largeRange ? `下标 ${first}–${first + shown.length - 1}，共 ${snapshot.counts.length} 项` : '';
     const detail = countDiff ? `数值 ${snapshot.min + countDiff.index} · ${countDiff.old} → ${countDiff.new}` : '格下为数值';
 
     return [
       inputRow(step, '输入数组', source, source == null ? '' : `读取 A[${source}]`),
       {
-        title: [countTitle, range].filter(Boolean).join(' · '), detail, values: shown, labels, focus,
-        roles: countDiff ? { swap: [focus], focus2: summing ? [focus - 1] : [] } : {},
+        title: [countTitle, range].filter(Boolean).join(' · '), detail, values: shown, labels,
+        focus: selectedStart == null ? focus : null,
+        roles: countDiff ? { swap: focus, focus2: related } : {},
         emptyText: done ? '没有可统计的数值' : '等待确定最小值和最大值',
       },
       outputRow(done ? '排序结果' : '输出数组', output ?? emptySlots, destination,
@@ -113,10 +115,26 @@ function createCountingFrame(run) {
   };
 }
 
+function createCountingRange(row, { min, countLength }) {
+  const select = document.createElement('select');
+  select.className = 'e-count-range';
+  select.setAttribute('aria-label', '查看计数范围');
+  select.hidden = true;
+  select.add(new Option('跟随本步', ''));
+  for (let first = 0; first < countLength; first += COUNT_WINDOW) {
+    const last = Math.min(first + COUNT_WINDOW, countLength) - 1;
+    select.add(new Option(`${min + first} 至 ${min + last}`, String(first)));
+  }
+  row.element.querySelector('.array-animation-label').append(select);
+  return select;
+}
+
 export function createESortAnimation(host, explainHost, run, config) {
   const radix = run.algorithm === 'radix-sort';
-  const frameFor = radix ? createRadixFrame(run) : createCountingFrame(run);
+  const init = radix ? null : run.steps.find(step => step.event === 'count_init');
+  const frameFor = radix ? createRadixFrame(run) : createCountingFrame(run, init);
   const middle = radix ? createRadixBuckets() : createArrayAnimationRow('e-counts');
+  const ranges = init?.variables.countLength > COUNT_WINDOW ? createCountingRange(middle, init.variables) : null;
   const rows = [createArrayAnimationRow('e-array'), middle, createArrayAnimationRow('e-output')];
   const element = document.createElement('div');
   element.className = 'e-sort-animation';
@@ -130,8 +148,16 @@ export function createESortAnimation(host, explainHost, run, config) {
   let current = null;
   let cancelMove;
 
+  const selectedStart = () => ranges?.value ? Number(ranges.value) : null;
+  ranges?.addEventListener('change', () => {
+    if (!current || ranges.hidden) return;
+    middle.rewind();
+    middle.show(frameFor(current, selectedStart())[1]);
+  });
+
   function draw(step) {
-    const frames = frameFor(step);
+    if (ranges) ranges.hidden = step.stepIndex < init.stepIndex;
+    const frames = frameFor(step, selectedStart());
     frames.forEach((frame, index) => rows[index].show(frame));
     if (step.stepIndex === 0) rows.forEach(row => row.rewind());
     return frames;
@@ -154,6 +180,7 @@ export function createESortAnimation(host, explainHost, run, config) {
     showStep(step) {
       cancelMove?.();
       const animate = radix && current?.stepIndex + 1 === step.stepIndex && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (ranges && current?.stepIndex !== step.stepIndex) ranges.value = '';
       current = step;
       const frames = draw(step);
       if (animate) slideValue(step, frames);

@@ -23,11 +23,8 @@ const examples = [
   ['tree-forest-conversion', { root: 'A', nodes: [{ id: 'A', left: 'B', right: 'D' }, { id: 'B', left: null, right: 'C' }, { id: 'C', left: null, right: null }, { id: 'D', left: null, right: null }] }],
   ['tree-forest-traversal', ['A', 'B', 'C', 'D']],
   ['huffman-coding', ['00', '01', '1']],
-  ['binary-search-tree', [3, 4, 5, 7], /中序结果/],
+  ['binary-search-tree', [3, 4, 5, 7]],
 ];
-const retainedCaptions = {
-  'binary-search-tree': ['本次操作', '中序结果'],
-};
 
 async function startRun(page, id, expectedStatus = 200) {
   const responsePromise = page.waitForResponse(response => response.url().endsWith('/api/algorithms/' + id + '/runs'));
@@ -168,6 +165,39 @@ async function assertHuffmanStep(page, step) {
   assert.deepEqual((await highlighted.evaluateAll(edges => edges.map(edge => edge.dataset.avcKey))).sort(), expectedEdges.sort());
 }
 
+async function assertBstStep(page, run, step) {
+  const v = step.variables;
+  const gap = step.event === 'move' && v.edge.to == null ? v.edge
+    : step.event === 'missing' ? run.steps[step.stepIndex - 1]?.variables.edge ?? { from: null }
+      : step.event === 'operation' && v.root == null ? { from: null } : null;
+  const slot = v.nodes.length;
+  const tree = layer(page, 'g-tree');
+  const records = gap ? [...v.nodes.map(node => node.id === gap.from ? { ...node, [gap.side]: slot } : node), { id: slot }] : v.nodes;
+  await assertTree(page, 'g-tree', records);
+  assert.deepEqual(await layer(page, 'g-bst-path').locator('[data-avc-key^="gv-"]').allTextContents(), v.path.map(id => String(v.nodes[id].key)));
+  assert.deepEqual(await layer(page, 'g-bst-inorder').locator('[data-avc-key^="gv-"]').allTextContents(),
+    v.nodes.map(node => node.key).sort((a, b) => a - b).map(String));
+  if (gap) {
+    assert.equal(await tree.locator(`[data-avc-key="nv-${primitiveKey(slot)}"]`).textContent(), '空位');
+    if (gap.from != null) assert.equal(await tree.locator(`[data-avc-key="e-${primitiveKey(gap.from)}-${primitiveKey(slot)}"] line`).getAttribute('stroke-dasharray'), '5 4');
+  }
+  for (let index = 1; index < v.path.length; index++) {
+    const [from, to] = v.path.slice(index - 1, index + 1).map(primitiveKey);
+    assert.equal(await tree.locator(`[data-avc-key="e-${from}-${to}"] line`).getAttribute('stroke'), '#6650cf');
+  }
+  if (step.event === 'compare' || step.event === 'move') {
+    const current = v.nodes[v.currentNode].key;
+    const key = v.operation.key;
+    const comparison = await page.locator('.g-bst-operation p').textContent();
+    if (key < current) assert.ok(comparison.includes(`${key} < ${current}，往左`));
+    if (key > current) assert.ok(comparison.includes(`${key} > ${current}，往右`));
+  }
+  if (step.event === 'insert' || step.event === 'found') {
+    assert.equal(await tree.locator(`[data-avc-key="n-${primitiveKey(v.currentNode)}"] circle`).getAttribute('fill'),
+      step.event === 'insert' ? '#e7f1fd' : '#e9f8ef');
+  }
+}
+
 async function assertThreadedStep(page, run, step) {
   const { order, edge } = step.variables;
   const currentThread = step.lineId === 'thread-output' ? { from: order.at(-2), to: order.at(-1), kind: 'successor' } : edge;
@@ -247,6 +277,8 @@ async function assertStep(page, run, index) {
   } else if (step.algorithm === 'huffman-coding') {
     await assertTree(page, 'g-huffman', v.nodes, { huffman: true });
     await assertHuffmanStep(page, step);
+  } else if (step.algorithm === 'binary-search-tree') {
+    await assertBstStep(page, run, step);
   } else {
     await assertTree(page, 'g-tree', v.nodes, {
       threaded: step.algorithm === 'threaded-binary-tree', reconstruction: step.algorithm === 'binary-tree-reconstruction',
@@ -306,6 +338,19 @@ try {
       await assertArrayAndTreeLayout(page, ...labels);
     }
     if (id === 'tree-forest-traversal') await assertForestTraversalSteps(page, run);
+    if (id === 'binary-search-tree') {
+      const labels = ['二叉排序树操作与比较路径', '二叉排序树画布'];
+      await assertArrayAndTreeLayout(page, ...labels);
+      await page.locator('[data-viz-full]').click();
+      await assertArrayAndTreeLayout(page, ...labels);
+      await page.keyboard.press('Escape');
+      const ruler = page.locator('[data-tl-ruler]');
+      for (const step of run.steps.slice(1)) {
+        await ruler.press('ArrowRight');
+        await assertStep(page, run, step.stepIndex);
+      }
+      await ruler.press('Home');
+    }
     if (id === 'huffman-coding') {
       await assertHuffmanLayout(page);
       await page.locator('[data-viz-full]').click();
@@ -348,9 +393,6 @@ try {
       const state = id === 'binary-tree-level-order' ? '.g-level-order-state' : '.level-order-tables';
       assert.match(await page.locator(state).innerText(), caption, id);
     } else assert.equal(await page.locator('.g-state-tables').count(), 0, id);
-    if (retainedCaptions[id]) {
-      assert.deepEqual(await page.locator('.g-state-tables caption').allTextContents(), retainedCaptions[id]);
-    }
     await page.click('#prevBtn');
     const currentIndex = run.steps.length - 2;
     await assertStep(page, run, currentIndex);
@@ -488,11 +530,12 @@ try {
   await assertStep(page, worst, missing.stepIndex);
   assert.equal(missing.variables.path.length, 64);
   assert.match(await page.locator('#varValue').innerText(), /查找 64 · 未找到/);
-  const tableViewport = page.locator('[data-viz-body]');
-  assert.ok(await tableViewport.evaluate(element => {
+  const bstViewport = page.getByRole('region', { name: '二叉排序树画布', exact: true });
+  assert.ok(await bstViewport.evaluate(element => {
     element.scrollTop = element.scrollHeight;
     return element.scrollTop > 0;
-  }), 'Large state tables can be scrolled');
+  }), 'Deep tree can be scrolled');
+  assert.ok(await page.getByRole('region', { name: '比较路径', exact: true }).evaluate(element => element.scrollLeft > 0), 'Long comparison path follows its last key');
   const stepLookup = await page.request.get(base + '/api/runs/' + worst.runId + '/steps/' + missing.stepIndex);
   assert.deepEqual((await stepLookup.json()).step, missing);
   await page.click('#tutor-toggle');
@@ -512,7 +555,7 @@ try {
     const { width, height } = element.viewBox.baseVal;
     return box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1;
   }), '64-node deep tree fits its canvas');
-  assert.ok(await tableViewport.evaluate(element => {
+  assert.ok(await bstViewport.evaluate(element => {
     element.scrollLeft = element.scrollWidth;
     return element.scrollLeft > 0 && document.documentElement.scrollWidth <= innerWidth;
   }), 'deep tree scrolls inside the workbench at mobile width');
