@@ -14,15 +14,16 @@ const server = spawn(process.execPath, ['backend/src/server.js'], {
 const panel = page => page.locator('[data-explain-host]');
 const status = page => panel(page).locator('.bsviz-status');
 
-function sourceVisible(page) {
+function sourcePositioned(page) {
   return page.waitForFunction(() => {
     const list = document.querySelector('#code-lines');
     const current = list.querySelector('[aria-current="step"]');
     if (!current || list.clientHeight === 0) return false;
-    const top = list.getBoundingClientRect().top + list.clientTop;
+    const center = list.getBoundingClientRect().top + list.clientTop + list.clientHeight / 2;
     const line = current.getBoundingClientRect();
-    return line.height > list.clientHeight ? Math.abs(line.top - top) <= 1
-      : line.top >= top - 1 && line.bottom <= top + list.clientHeight + 1;
+    const offset = (line.top + line.bottom) / 2 - center;
+    return Math.abs(offset) <= 1 || (list.scrollTop <= 1 && offset < 0) ||
+      (list.scrollTop >= list.scrollHeight - list.clientHeight - 1 && offset > 0);
   }, null, { timeout: 2000 });
 }
 
@@ -36,7 +37,7 @@ async function assertStep(page, position) {
   assert.match(detail, new RegExp('^第 ' + position + ' 步'));
   assert.ok(detail.length > ('第 ' + position + ' 步').length, await page.locator('#algorithm-trigger').getAttribute('data-algorithm'));
   assert.doesNotMatch(action + detail, /undefined|NaN/);
-  await sourceVisible(page);
+  await sourcePositioned(page);
   return detail;
 }
 
@@ -153,7 +154,7 @@ try {
   }
   await page.locator('[data-tl-ruler]').press('End');
   await page.setViewportSize({ width: 320, height: 720 });
-  await sourceVisible(page);
+  await sourcePositioned(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, base, 'heap-sort');
   await page.fill('#arrInput', Array.from({ length: 24 }, (_, i) => Number.MAX_SAFE_INTEGER - i).join(', '));
