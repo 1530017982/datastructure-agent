@@ -88,7 +88,7 @@ const sourceNodes = new Map();
 let sourceScrollTarget = null;
 sourceList.addEventListener('scrollend', () => { sourceScrollTarget = null; });
 const sourceResize = new ResizeObserver(() => {
-  revealSourceLine(sourceList.querySelector('[aria-current="step"]'));
+  centerSourceLine(sourceList.querySelector('[aria-current="step"]'));
 });
 sourceResize.observe(sourceList);
 const agent = createAgentChat($('agent-panel'), {embedded:true,onBeforeSend:()=>playback?.pause()});
@@ -129,22 +129,19 @@ function publish(context) {
   document.dispatchEvent(new CustomEvent('workbench:step',{detail:context}));
 }
 function message(text, error=false) { $('msgBox').textContent=text;$('msgBox').className=error?'error':''; }
-function revealSourceLine(node) {
+function centerSourceLine(node) {
   const height = sourceList.clientHeight;
   if (!node || !height) return;
 
   const scrollTop = sourceList.scrollTop;
   const viewportTop = sourceList.getBoundingClientRect().top + sourceList.clientTop;
   const line = node.getBoundingClientRect();
-  const lineTop = scrollTop + line.top - viewportTop;
-  const lineBottom = lineTop + line.height;
-  const alignTop = line.height > height;
-  const visibleAt = top => lineTop >= top - 1 &&
-    (alignTop ? lineTop <= top + 1 : lineBottom <= top + height + 1);
+  const center = scrollTop + line.top - viewportTop + (line.height - height) / 2;
+  const next = Math.min(sourceList.scrollHeight - height, Math.max(0, Math.round(center)));
+  if (next === sourceScrollTarget) return;
 
   // A repeated step can keep its scroll, but a rapid seek must override an older target.
-  if (sourceScrollTarget !== null && visibleAt(sourceScrollTarget)) return;
-  if (visibleAt(scrollTop)) {
+  if (Math.abs(next - scrollTop) < 1) {
     if (sourceScrollTarget !== null) {
       sourceList.scrollTo({ top: scrollTop, behavior: 'instant' });
       sourceScrollTarget = null;
@@ -152,9 +149,6 @@ function revealSourceLine(node) {
     return;
   }
 
-  const top = alignTop || lineTop < scrollTop ? lineTop : lineBottom - height;
-  const next = Math.min(sourceList.scrollHeight - height, Math.max(0, Math.round(top)));
-  if (next === sourceScrollTarget) return;
   sourceList.scrollTo({ top: next });
   sourceScrollTarget = sourceList.scrollTop === next ? null : next;
 }
@@ -266,7 +260,7 @@ function render(state) {
     if(active)node.setAttribute('aria-current','step');
     else node.removeAttribute('aria-current');
   }
-  revealSourceLine(sourceNodes.get(activeId));
+  centerSourceLine(sourceNodes.get(activeId));
   publish({runId:run.runId,algorithm:run.algorithm,stepIndex:state.stepIndex,step,total:state.total,playing:state.playing,sourceVersion:run.sourceVersion});
 }
 

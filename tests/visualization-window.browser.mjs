@@ -202,53 +202,71 @@ try {
 
  await page.emulateMedia({ reducedMotion: 'no-preference' });
  await selectWorkbenchAlgorithm(page, 'merge-sort');
- await page.click('#fillDemo');
+ await page.fill('#arrInput', '3,1,2');
  await page.click('#startBtn');
  await page.waitForFunction(() => window.__steps.at(-1)?.algorithm === 'merge-sort');
+ const mergeId = await page.evaluate(() => window.__steps.at(-1).runId);
+ const mergeRun = await (await page.request.get(base + '/api/runs/' + mergeId)).json();
+ const middleStep = mergeRun.steps.find(step => step.event === 'merge-start');
+ assert.ok(middleStep);
  const source = page.locator('#code-lines');
- const waitForSourceLine = lineId => page.waitForFunction(id => {
+ const waitForSourcePosition = (lineId, position) => page.waitForFunction(({ lineId, position }) => {
   const list = document.querySelector('#code-lines');
   const active = list.querySelector('[aria-current="step"]');
-  if (active?.dataset.lineId !== id) return false;
+  if (active?.dataset.lineId !== lineId) return false;
+  if (position === 'start') return list.scrollTop === 0;
+  if (position === 'end') return list.scrollTop === list.scrollHeight - list.clientHeight;
   const { top, bottom } = active.getBoundingClientRect();
-  const viewportTop = list.getBoundingClientRect().top + list.clientTop;
-  return top >= viewportTop - 1 && bottom <= viewportTop + list.clientHeight + 1;
- }, lineId);
- const seekSource = async keys => source.evaluate((list, names) => {
+  const center = list.getBoundingClientRect().top + list.clientTop + list.clientHeight / 2;
+  return list.scrollTop > 0 && list.scrollTop < list.scrollHeight - list.clientHeight &&
+   Math.abs((top + bottom) / 2 - center) <= 1;
+ }, { lineId, position });
+ const seekSource = keys => source.evaluate((list, names) => {
+  const before = list.scrollTop;
   const control = document.querySelector('[data-tl-ruler]');
   for (const key of names) control.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-  return list.scrollTop;
+  return { before, after: list.scrollTop };
  }, keys);
- await waitForSourceLine('init');
+ await waitForSourcePosition('init', 'start');
+ assert.ok(await source.evaluate((list, id) => {
+  const line = list.querySelector('[data-line-id="' + id + '"]').getBoundingClientRect();
+  const top = list.getBoundingClientRect().top + list.clientTop;
+  return line.top >= top && line.bottom <= top + list.clientHeight;
+ }, middleStep.lineId));
  const startScroll = await source.evaluate(list => {
   window.__sourceScrolls = [];
   list.addEventListener('scroll', () => window.__sourceScrolls.push(list.scrollTop));
   return { top: list.scrollTop, page: window.scrollY };
  });
- assert.equal(await seekSource(['End']), startScroll.top);
- await waitForSourceLine('done');
+ const toCenter = await seekSource(Array(middleStep.stepIndex).fill('ArrowRight'));
+ assert.equal(toCenter.after, toCenter.before);
+ await waitForSourcePosition(middleStep.lineId, 'center');
+ const toEnd = await seekSource(['End']);
+ assert.equal(toEnd.after, toEnd.before);
+ await waitForSourcePosition('done', 'end');
  const endScroll = await source.evaluate(list => ({
   top: list.scrollTop, page: window.scrollY, positions: window.__sourceScrolls,
  }));
  assert.ok(endScroll.top > startScroll.top);
  assert.ok(endScroll.positions.some(top => top > startScroll.top && top < endScroll.top));
  assert.equal(endScroll.page, startScroll.page);
- assert.equal(await seekSource(['Home']), endScroll.top);
- await waitForSourceLine('init');
- // Let the return motion settle before checking a seek that supersedes its target immediately.
- await page.waitForFunction(() => document.querySelector('#code-lines').scrollTop <= 10);
- const afterRapidSeek = await seekSource(['End', 'Home']);
+ const toStart = await seekSource(['Home']);
+ assert.equal(toStart.after, toStart.before);
+ await waitForSourcePosition('init', 'start');
+ const rapidSeek = await seekSource(['End', 'Home']);
+ assert.equal(rapidSeek.after, 0);
  await page.evaluate(async () => {
   for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
  });
- assert.ok(await source.evaluate((list, before) => list.scrollTop <= before + 1, afterRapidSeek));
- await waitForSourceLine('init');
+ assert.ok(await source.evaluate(list => list.scrollTop <= 1));
+ await waitForSourcePosition('init', 'start');
 
  await page.emulateMedia({ reducedMotion: 'reduce' });
- assert.ok(await seekSource(['End']) > afterRapidSeek);
- await waitForSourceLine('done');
+ const reducedSeek = await seekSource(['End']);
+ assert.ok(reducedSeek.after > reducedSeek.before);
+ await waitForSourcePosition('done', 'end');
  await page.emulateMedia({ reducedMotion: 'no-preference' });
- passed.push('code follows the active step with smooth panel-only scrolling and respects reduced motion');
+ passed.push('code smoothly centers active rows even when visible, clamps at both edges, and respects reduced motion');
 
  if (await compilerAvailable()) {
   await selectWorkbenchAlgorithm(page, 'custom-array');

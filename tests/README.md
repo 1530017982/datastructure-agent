@@ -26,10 +26,12 @@ npm run check:content
 | agent-real-mode.test.mjs | 本地模型桩下的直接模型调用、失败、预算、完整页面上下文及知识库故障隔离 |
 | knowledge-retrieval.test.mjs | 问题匹配、空匹配、来源、排名、HTTP与prompt |
 | exercises-records.test.mjs | 题型、版本进度、提示、存储恢复/损坏/配额及清除 |
+| agent-*-prompts.test.mjs | 核对排序、查找、线性表、栈与矩阵等步骤提示和实际变量对应 |
+| sorting-highlights.test.mjs | 核对排序回放的比较、写入、已就位区间及其解释 |
 | fixtures/deepseek-fetch.mjs | Agent真实模式测试使用的本地桩，不是生产模型或效果证据 |
 | *.browser.mjs | 正式入口、动画/代码/变量、聊天、三级提示、错题记录、旧请求隔离及手机布局 |
 
-`npm test` 运行所有 `.test.mjs`，PR #42 在本机通过 49 项。缺少 Windows 工具链时跳过实际编译用例，仍检查自定义代码请求和语法。独立后端验收使用 `npm run test:backend`。可用 `TEST_REPORT_PATH` 将输出保存到 `artifacts/local/`。
+`npm test` 运行 `tests/` 下的 `.test.mjs`。PR #82 的验收记录为 286 项自动化测试和 26 组后端验收通过。缺少 Windows 工具链时跳过实际编译用例，仍检查自定义代码请求和语法。后端验收可用 `TEST_REPORT_PATH` 将输出保存到 `artifacts/local/`。 [PR #82 验收说明](https://github.com/tw1l1ghtcc/datastructure-agent/pull/82)
 
 ## 浏览器检查
 
@@ -42,6 +44,11 @@ node tests/agent-chat.browser.mjs
 node tests/agent-conversation.browser.mjs
 node tests/exercises.browser.mjs
 node tests/visualization-window.browser.mjs
+node tests/a-workbench.browser.mjs
+node tests/bfs-workbench.browser.mjs
+node tests/union-find-workbench.browser.mjs
+node tests/c-workbench.browser.mjs
+node tests/d-workbench.browser.mjs
 node tests/g-workbench.browser.mjs
 node tests/e-workbench.browser.mjs
 node tests/f-workbench.browser.mjs
@@ -51,6 +58,8 @@ node tests/learning-pages.browser.mjs
 ```
 
 分页面检查覆盖五页导航、71 个笔记入口、57 个内置算法入口的笔记跳转、练习记录、前进后退与窄屏布局。动画窗口检查覆盖二分查找新旧视图、冒泡排序交换和回退、步骤问答、三级提示和错题重练。有本机编译器时也会验证修改代码后的实际回放。
+
+`workbench-explanation.browser.mjs` 逐项检查 57 个内置入口的「本步解释」、单步和首末步源码可见性。`visualization-window.browser.mjs` 核对代码面板双向平滑滚动、快速切步和系统减少动态效果设置。
 
 布局检查覆盖侧栏、330px源码/四变量、白底、自适应同排时间轴、浮窗保留草稿/回答/步骤归属、知识卡及320px适配。恢复窗口检查覆盖真实run、时间轴/源码及05/07同步、平移缩放、窗口拖动/全屏/销毁、100项取景与手机布局；截图输出包括工作区、全屏和手机视口。
 

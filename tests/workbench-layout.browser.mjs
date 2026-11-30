@@ -15,12 +15,15 @@ try {
  await page.goto(base);await page.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('10'));
  const menu = page.locator('#algorithm-chapters');
  assert.equal(await menu.locator('[data-algorithm-choice^="plus:"]').count(), 0);
- assert.equal(await menu.locator('[data-algorithm-choice]').count(), 57);
+ assert.equal(await menu.locator('[data-algorithm-choice]:not([data-algorithm-choice="custom-array"])').count(), 57);
+ assert.equal(await menu.locator('[data-algorithm-choice="custom-array"]').count(), 1);
  assert.equal(await page.locator('#tutor-window').isVisible(),false);
  await page.click('#fillDemo');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);
  await page.click('#nextBtn');await page.waitForTimeout(350);
  const code=await page.locator('#code-panel').boundingBox(),canvas=await page.locator('#visualization-panel').boundingBox();
  assert.equal(code.width,330);assert.ok(canvas.width>code.width*2);assert.ok(Math.abs(code.y-canvas.y)<1);assert.ok(code.x+code.width<canvas.x);
+ assert.ok(Math.abs(code.height-canvas.height)<1);
+ const compactSourceHeight = await page.locator('#code-lines').evaluate(node => node.clientHeight);
  const vars=await page.locator('.variables dd').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));assert.ok(vars.every(y=>Math.abs(y-vars[0])<1));
  assert.equal(await page.locator('#varMid').innerText(),'2');assert.equal(await page.locator('#varValue').innerText(),'5');
  assert.equal(await page.locator('[data-viz-body]').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(255, 255, 255)');
@@ -60,6 +63,11 @@ try {
  for(const width of [1000,390,320]) {
    await page.setViewportSize({width,height:844});await page.waitForTimeout(200);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
+   if(width<760) {
+     const [stackedCode, stackedCanvas] = await Promise.all([page.locator('#code-panel').boundingBox(), page.locator('.vizwin').boundingBox()]);
+     assert.ok(stackedCode.y >= stackedCanvas.y + stackedCanvas.height);
+     assert.equal(stackedCode.height, 500);
+   }
    const a=await page.locator('[data-tl-transport]').boundingBox(),b=await page.locator('[data-tl-ruler]').boundingBox();assert.ok(b.x>a.x+a.width+5);assert.ok(Math.abs(b.y+b.height/2-a.y-a.height/2)<2);
    if(width===320)assert.ok(await page.locator('.tl-label').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).visibility==='visible').length)<total);
    await page.locator('[data-tl-ruler]').focus();await page.keyboard.press('End');assert.equal(await page.locator('[data-tl-ruler]').getAttribute('aria-valuenow'),String(total));
@@ -70,7 +78,33 @@ try {
  await page.fill('#arrInput','-9007199254740991,9007199254740991');await page.fill('#targetInput','9007199254740991');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);await page.click('#nextBtn');
  assert.equal(await page.locator('#varMid').innerText(),'0');assert.equal(await page.locator('#varValue').innerText(),'-9007199254740991');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  if(process.env.TEST_SCREENSHOT_DIR){await page.click('#fillDemo');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);await page.click('#nextBtn');await page.waitForTimeout(300);await page.screenshot({path:process.env.TEST_SCREENSHOT_DIR+'/layout-mobile.png',fullPage:true});}
+ await page.setViewportSize({width:1440,height:1050});
+ await page.goto(base + '/#workbench?algorithm=counting-sort');
+ await page.click('#fillDemo');
+ await page.click('#startBtn');
+ await page.waitForFunction(() => window.__steps.at(-1)?.algorithm === 'counting-sort');
+ const expanded = await page.locator('.workspace').evaluate(workspace => {
+   const code = workspace.querySelector('#code-panel').getBoundingClientRect();
+   const animation = workspace.querySelector('.vizwin').getBoundingClientRect();
+   const list = workspace.querySelector('#code-lines');
+   return {
+     height: code.height,
+     animationHeight: animation.height,
+     sourceHeight: list.clientHeight,
+     sourceScrollHeight: list.scrollHeight,
+   };
+ });
+ assert.ok(Math.abs(expanded.height - expanded.animationHeight) < 1);
+ assert.ok(expanded.height > code.height);
+ assert.ok(expanded.sourceHeight > compactSourceHeight);
+ assert.ok(expanded.sourceScrollHeight > expanded.sourceHeight);
+ await page.goto(base + '/#workbench?algorithm=floyd');
+ await page.locator('.vizwin[data-graph-view="split"]').waitFor();
+ const [graphCode, graphCanvas] = await Promise.all([page.locator('#code-panel').boundingBox(), page.locator('.vizwin').boundingBox()]);
+ assert.ok(graphCanvas.height > expanded.animationHeight);
+ assert.ok(Math.abs(graphCode.height - graphCanvas.height) < 1);
  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
  passed.push('100 elements and longer timeline fit tablet/390/320px layouts; sparse labels retain all keyboard steps; moved tutor stays inside resized viewport; no page/resource errors');
+ passed.push('desktop code panels match array, sorting and split graph animation heights, with a larger scroll area for long source');
  console.log(JSON.stringify({passed:passed.length,checks:passed},null,2));
 } finally {await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}
