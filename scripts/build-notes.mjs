@@ -116,6 +116,7 @@ function mathExtension(name, level, pattern) {
 function renderChapter(markdown, sections) {
   const sectionIds = new Map(Object.entries(sections).map(([id, title]) => [title, id]));
   const foundSections = new Set();
+  let unnumberedHeadings = 0;
   const parser = new Marked({
     extensions: [
       mathExtension('displayMath', 'block', /^\$\$[ \t]*\n([\s\S]*?)\n\$\$[ \t]*(?:\n|$)/),
@@ -123,21 +124,25 @@ function renderChapter(markdown, sections) {
     ],
     renderer: {
       heading({ depth, text, tokens }) {
-        const id = sectionIds.get(text);
+        let id = sectionIds.get(text);
+        if (!id && (depth === 2 || depth === 3)) {
+          const number = text.match(/^\d+(?:\.\d+)+(?=\s)/)?.[0];
+          id = number ? 'section-' + number.replaceAll('.', '-') : 'section-topic-' + ++unnumberedHeadings;
+        }
         if (id) {
           if (foundSections.has(id)) throw new Error('笔记标题重复：' + text);
           foundSections.add(id);
         }
         const level = Math.min(depth + 1, 6);
         const anchor = id ? ` id="${id}" tabindex="-1"` : '';
-        const heading = `<h${level}${anchor}>${this.parser.parseInline(tokens)}</h${level}>\n`;
-        if (id === 'search-2') return heading + '<a class="secondary page-link" href="#workbench?algorithm=binary-search">进入二分查找工作台 →</a>\n';
-        if (id === 'sort-2') return heading + '<a class="secondary page-link" href="#workbench?algorithm=bubble-sort">进入冒泡排序工作台 →</a>\n';
-        return heading;
+        return `<h${level}${anchor}>${this.parser.parseInline(tokens)}</h${level}>\n`;
       },
       html({ text }) { return escapeHTML(text); },
       link({ href, tokens }) {
         const label = this.parser.parseInline(tokens);
+        if (/^#workbench\?algorithm=[a-z0-9-]+$/.test(href)) {
+          return `<a class="secondary page-link" href="${escapeHTML(href)}">${label}</a>`;
+        }
         if (href !== '#catalog' && !/^https?:\/\//i.test(href)) return label;
         return `<a href="${escapeHTML(href)}">${label}</a>`;
       }

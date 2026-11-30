@@ -361,6 +361,11 @@ bool DeleteBiChildSubtree(BiTree parent, bool leftSide) {
 
 ### 5.3.1 二叉树的遍历
 
+[进入二叉树前序遍历工作台 →](#workbench?algorithm=binary-tree-preorder)
+[进入二叉树中序遍历工作台 →](#workbench?algorithm=binary-tree-inorder)
+[进入二叉树后序遍历工作台 →](#workbench?algorithm=binary-tree-postorder)
+[进入二叉树层序遍历工作台 →](#workbench?algorithm=binary-tree-level-order)
+
 #### 四种遍历顺序与统一例子
 
 设 D 表示访问根，L、R 表示遍历左右子树：先序 DLR，中序 LDR，后序 LRD。层序从根开始，按层从左到右。
@@ -750,6 +755,8 @@ size 是输入标记数量，不包括 C 字符串末尾的 `\0`。单个 `#` �
 
 #### 用遍历序列重建二叉树的条件
 
+[进入二叉树重建工作台 →](#workbench?algorithm=binary-tree-reconstruction)
+
 在结点标识各不相同的前提下：
 
 | 已知序列 | 一般二叉树能否唯一重建 | 原因 |
@@ -845,6 +852,8 @@ void PrintInfixExpression(BiTree T) {
 输出 `((a+b)*c)`，外层括号可以另行省略。表达式求值通常用后序思想，先求左右操作数再计算当前运算符。
 
 ### 5.3.2 线索二叉树
+
+[进入二叉树线索化工作台 →](#workbench?algorithm=threaded-binary-tree)
 
 #### 线索的目的、标志与限制
 
@@ -1410,6 +1419,8 @@ CSTree FindCSNode(CSTree F, char value) {
 
 ### 5.4.2 树、森林与二叉树的转换
 
+[进入树与森林转换工作台 →](#workbench?algorithm=tree-forest-conversion)
+
 #### 左孩子右兄弟的转换规则
 
 把孩子兄弟结构中的 firstchild 当作二叉树左孩子，把 nextsibling 当作二叉树右孩子：
@@ -1492,6 +1503,8 @@ int CountForestRootsFromBinary(BiTree T) {
 本例原森林最大树高 3，原叶 C、D、E、G 共 4；二叉树叶 C、E、G 共 3，二叉高度为 4（A→B→D→E）。不能直接调用 CountBiLeaves 或 BiHeight 得到原森林的叶数、高度。
 
 ### 5.4.3 树和森林的遍历
+
+[进入树与森林遍历工作台 →](#workbench?algorithm=tree-forest-traversal)
 
 #### 树的先根与后根遍历
 
@@ -1587,6 +1600,8 @@ int CSDegree(CSTree p) {
 ## 5.5 树与二叉树的应用
 
 ### 5.5.1 哈夫曼树和哈夫曼编码
+
+[进入哈夫曼编码工作台 →](#workbench?algorithm=huffman-coding)
 
 #### 权、带权路径长度与最优二叉树
 
@@ -1870,6 +1885,8 @@ bool DecodeHuffman(const Huffman *H, const char bits[],
 给定已构造的哈夫曼树，修改叶权或增加、删除符号可能改变最优结构。本章采用重新 BuildHuffman，而不是局部改权后声称原编码仍最优。
 
 ### 5.5.2 并查集
+
+[进入并查集工作台 →](#workbench?algorithm=union-find)
 
 #### 不相交集合与双亲森林
 

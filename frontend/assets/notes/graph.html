@@ -4,7 +4,7 @@
 <p>面向 408 复习，按王道 2027 版及用户提供的目录组织。知识说明、例子和代码为独立整理，不摘录教材试题与答案。</p>
 <p><a href="#catalog">返回课程目录</a></p>
 </blockquote>
-<h3>本章约定与代码使用</h3>
+<h3 id="section-topic-1" tabindex="-1">本章约定与代码使用</h3>
 <ul>
 <li>顶点编号为 <strong>0..n-1</strong>，顶点标签只是显示值；即使标签重复，仍按编号区分顶点。</li>
 <li>基础存储代码表示简单图：不允许自环和重边；有向图中 u→v 与 v→u 是不同弧，无向边只算一条逻辑边。</li>
@@ -40,7 +40,7 @@ long long AddDistance(long long a, long long b) {
 }
 </code></pre>
 <h3 id="graph-1" tabindex="-1">6.1 图的基本概念</h3>
-<h4>6.1.1 图的定义</h4>
+<h4 id="section-6-1-1" tabindex="-1">6.1.1 图的定义</h4>
 <h5>顶点、边、有向图与无向图</h5>
 <p>图 G=(V,E) 由顶点集合 V 和边集合 E 组成。常见教材定义要求 V 非空；程序可额外用 n=0 表示尚未建立或已清空的图，不要把接口空状态当作题目的默认数学定义。</p>
 <ul>
@@ -139,7 +139,7 @@ long long AddDistance(long long a, long long b) {
 </tbody></table>
 <p>最后一行：不连通图最多把 n-1 个顶点做成完全图，另留一个孤立点，达到 (n-1)(n-2)/2 条边。</p>
 <p>有向生成树需要另说明根及方向，不直接套无向生成树定义。割点和桥分别指删除后增加无向连通分量数的顶点、边；并非每条生成树边都是原图的桥。</p>
-<h3>6.2 图的存储及基本操作</h3>
+<h3 id="section-6-2" tabindex="-1">6.2 图的存储及基本操作</h3>
 <h4 id="adjacency-matrix" tabindex="-1">6.2.1 邻接矩阵法</h4>
 <h5>矩阵含义、权与度的计算</h5>
 <p>邻接矩阵按顶点对记录边是否存在；无向图矩阵对称。有向图行对应出边，列对应入边。</p>
@@ -463,7 +463,7 @@ bool DeleteALVertex(ALGraph *G, int v) {
 }
 </code></pre>
 <p>清空 O(n+m)，删除顶点扫描并修改所有表项也为 O(n+m)。无向邻接表的两表项是<strong>两块独立内存</strong>，都要释放；这与后面的邻接多重表共享一个边结点不同。</p>
-<h4>6.2.3 十字链表</h4>
+<h4 id="section-6-2-3" tabindex="-1">6.2.3 十字链表</h4>
 <h5>一条有向弧同时属于出边链和入边链</h5>
 <p>十字链表用于有向图，每条弧只建一个结点，保存：tailvex（弧尾）、headvex（弧头）、tlink（同弧尾下一条出弧）、hlink（同弧头下一条入弧）。顶点记录 firstout 与 firstin。</p>
 <p>查顶点出度沿 tlink，查入度沿 hlink；不能从 firstin 出发却一直用 tlink。空间 O(n+m)，入出边查询均方便。</p>
@@ -551,7 +551,7 @@ void ClearOLGraph(OLGraph *G) {
 </code></pre>
 <p>删除前分别定位两条链中指向该弧的链接槽，再摘链并释放一次。代码以结构合法为前提，同一弧必须同时出现在对应的入链和出链中。</p>
 <p><strong>易错点：</strong> 清空时若把所有入链和出链各释放一遍，一条弧会释放两次。查到 OArc 后改 weight，会自然反映在入出两条链，因为它们共享同一个弧对象。</p>
-<h4>6.2.4 邻接多重表</h4>
+<h4 id="section-6-2-4" tabindex="-1">6.2.4 邻接多重表</h4>
 <h5>无向边结点由两个端点共享</h5>
 <p>邻接多重表用于无向图，一条边一个结点，保存两端 ivex、jvex，以及各端点关联链中的下一条边 ilink、jlink；可另设 mark 表示是否已处理。</p>
 <p>沿顶点 v 的边链前进时：若 v==ivex 就走 ilink，否则走 jlink。另一个端点也是按这条条件确定，不能永远只读 jvex。</p>
@@ -661,7 +661,7 @@ void ClearAMLGraph(AMLGraph *G) {
 </code></pre>
 <p>清空先收集、再释放，避免另一端点的链仍指向已释放边；时间 O(n+m)，额外暂存 O(m) 个指针，代码预留简单无向图的最大边容量。</p>
 <p><strong>易错点：</strong> m 个边结点会在顶点关联链中被访问 2m 次，但只有 m 块边内存；不能按链出现次数释放。</p>
-<h4>6.2.5 图的基本操作</h4>
+<h4 id="section-6-2-5" tabindex="-1">6.2.5 图的基本操作</h4>
 <h5>操作接口与存储结构的关系</h5>
 <table>
 <thead>
@@ -810,6 +810,7 @@ bool ALToMatrix(const ALGraph *G, MGraph *out) {
 <p>两个共享结构删除前都要摘除两处链接；修改共享对象权值只改一次。各结构能表示的图类型取决于字段与约定，而不是“链式结构都一样”。</p>
 <h3 id="graph-2" tabindex="-1">6.3 图的遍历</h3>
 <h4 id="graph-bfs" tabindex="-1">6.3.1 广度优先搜索</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=bfs">进入广度优先搜索（BFS）工作台 →</a></p>
 <h5>BFS的队列、访问标记与最短层次</h5>
 <p>BFS 从起点出发，先访问距起点一条边的顶点，再访问两条边的顶点，按最少边数逐层扩展，使用先进先出队列。</p>
 <p><strong>关键规则：</strong> 顶点第一次发现、准备入队时就标记已访问，不能等出队才标记；否则多个前驱可能重复把它入队，破坏队列容量和单次处理保证。</p>
@@ -961,6 +962,7 @@ bool BuildParentPath(int n, int s, int t, const int parent[],
 </code></pre>
 <p>parent[t]=-1 不一定表示不可达：t 就是源时也为 -1，要结合源编号或 distance。不同最短路径可能具有相同距离而不同 parent。</p>
 <h4 id="graph-dfs" tabindex="-1">6.3.2 深度优先搜索</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=dfs">进入深度优先搜索（DFS）工作台 →</a></p>
 <h5>DFS的递归、回溯与全图遍历</h5>
 <p>DFS 沿一个未访问邻居深入，直到没有可继续的顶点，再回溯寻找其他分支。进入顶点时立即标记 visited，避免沿环无限递归。</p>
 <pre><code class="language-cpp">void DFSVisitAL(const ALGraph *G, int u, bool visited[],
@@ -1038,7 +1040,7 @@ bool DFSFromIterAL(const ALGraph *G, int s, int parent[],
 </code></pre>
 <p>访问 ABDFEC；到 C 的发现路径 A→B→D→F→E→C 长 5，而真正最短边数是 1（AC）。DFS 能找可达路径，<strong>一般不能保证最短</strong>。</p>
 <p>邻接表全图 DFS O(n+m)，邻接矩阵 O(n²)；visited 与递归/显式栈最坏 O(n)。递归栈深是 DFS 树深，不能统一假设为 O(log n)。</p>
-<h4>6.3.3 图的遍历与图的连通性</h4>
+<h4 id="section-6-3-3" tabindex="-1">6.3.3 图的遍历与图的连通性</h4>
 <h5>遍历树、遍历森林与无向连通分量</h5>
 <p>每个新发现顶点记录一条父边，就得到 BFS 或 DFS 的生成树/森林。</p>
 <ul>
@@ -1093,7 +1095,7 @@ bool CheckDirectedCycle(const ALGraph *G, bool *hasCycle) {
 }
 </code></pre>
 <p><strong>易错点：</strong> “遇到 visited 顶点就有环”对有向图不成立；“有向 DFS 根数就是连通分量数”也不成立。</p>
-<h3>6.4 图的应用</h3>
+<h3 id="section-6-4" tabindex="-1">6.4 图的应用</h3>
 <h4 id="graph-3" tabindex="-1">6.4.1 最小生成树</h4>
 <h5>最小生成树的任务与适用条件</h5>
 <p>连通无向带权图中，找一棵包含全部顶点、总边权最小的生成树，称最小生成树 MST。它有 n-1 条边，目标是整棵树的总权最小。</p>
@@ -1110,6 +1112,7 @@ bool CheckDirectedCycle(const ALGraph *G, bool *hasCycle) {
 <p>一个回路中，若某边是唯一最重边，它不属于任何 MST；若最重权有并列，不能说所有并列最重边都必然不在 MST。</p>
 <p>Prim 每次跨“已加入顶点 / 未加入顶点”的割选最轻边；Kruskal 逐边把不同连通集合合并。都不允许选边后产生环。</p>
 <h5>Prim的数组含义与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=prim">进入Prim 最小生成树工作台 →</a></p>
 <p>key[v] 表示把未选顶点 v 接到当前树上的最小<strong>单条边权</strong>；parent[v] 是对应已选端点。它不是从起点到 v 的累计距离。</p>
 <pre><code class="language-cpp">// -1 参数无效；0 不连通（输出只含当前可达部分）；1 成功。
 int PrimMST(const MGraph *G, int start, int parent[],
@@ -1146,6 +1149,7 @@ int PrimMST(const MGraph *G, int start, int parent[],
 </code></pre>
 <p>独立 inTree 标记能正确处理零权和负权；不能用 key[v]==0 代替“已加入”。选择顶点和更新各扫描 n，矩阵版 O(n²)，辅助数组 O(n)。邻接表配最小堆可做 O((n+m)log n)。</p>
 <h5>Kruskal的边排序、并查集与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=kruskal">进入Kruskal 最小生成树工作台 →</a></p>
 <p>边按权非降序检查：两端根不同才接受，根相同则会形成环，跳过。接受 n-1 条边后完成。</p>
 <pre><code class="language-cpp">typedef struct {
     int u;
@@ -1330,6 +1334,7 @@ int KruskalMST(const MGraph *G, GraphEdge selected[],
 <p>一般单源负权图可使用 Bellman-Ford 等方法，作为扩展认识；本章主体实现 BFS、Dijkstra、Floyd，并用 DAG 说明拓扑应用。</p>
 <p><strong>松弛：</strong> 若已经知道 s→u 的距离估计，把 u→v 接上，比较 <code>dist[u]+w(u,v)</code> 是否比 dist[v] 更小；只有 dist[u] 可达时才能计算。</p>
 <h5 id="dijkstra" tabindex="-1">Dijkstra的确定集合与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=dijkstra">进入Dijkstra 最短路径工作台 →</a></p>
 <p>每轮从未确定顶点中选 dist 最小者，将其最短距离确定，再松弛其出边。非负边保证以后经过更远的未确定点，不能反而使它更短。</p>
 <pre><code class="language-cpp">bool DijkstraMatrix(const MGraph *G, int s, long long dist[], int parent[]) {
     if (!MatrixVertexValid(G, s) || dist == NULL || parent == NULL) {
@@ -1434,6 +1439,7 @@ int KruskalMST(const MGraph *G, GraphEdge selected[],
 <p>到 F 为 A→C→B→D→E→F，总权 <code>2+1+5+2+3=13</code>。表格是每轮完成松弛后的估计，已确定者不再变化。</p>
 <p><strong>负权反例：</strong> 有向弧 S→A=2、S→B=5、B→A=-4。先确定 A=2 后，真正更短的 S→B→A=1 尚未发现，普通 Dijkstra 会错。负边不必组成负环，也足以破坏算法的一般保证。</p>
 <h5 id="floyd" tabindex="-1">Floyd的动态规划与函数</h5>
+<p><a class="secondary page-link" href="#workbench?algorithm=floyd">进入Floyd 最短路径工作台 →</a></p>
 <p>令 D^(k)[i][j] 表示中间顶点只允许取编号 0..k 时的最短距离，D^(-1) 为初始距离矩阵：</p>
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo>=</mo><mi>min</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mtext> </mtext><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>+</mo><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">D^{(k)}[i][j]=\min\bigl(D^{(k-1)}[i][j],\ D^{(k-1)}[i][k]+D^{(k-1)}[k][j]\bigr)</annotation></semantics></math></span></div>
 <p>具体代码编号从 0 开始，把 k 放在最外层；内层 i、j 可交换，但不能随意把 k 移到内层仍声称一轮得到同一结果。</p>
@@ -1566,6 +1572,7 @@ bool BuildFloydPath(int n, int s, int t, const int nextHop[][MAX_GRAPH_V],
 </tbody></table>
 <p>都可能出现“取最小/更新”的语句，但选取对象、累计含义和正确条件不同。Prim 可有负权，Dijkstra 不具备这一一般保证；Floyd 不是最小生成树算法。</p>
 <h4 id="dag-expressions" tabindex="-1">6.4.3 有向无环图描述表达式</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=expression-dag">进入表达式有向无环图工作台 →</a></p>
 <h5>表达式树到DAG的公共子表达式共享</h5>
 <p>表达式树重复展开每次出现的操作数和子表达式；DAG 可让多个使用位置指向同一子表达式结点，减少存储和重复计算。</p>
 <p>例：<code>(a+b)*(a+b)+(a+b)*c</code>。</p>
@@ -1697,6 +1704,7 @@ bool EvaluateExprDAG(const ExprDAG *D, int root,
 <p>没有记忆的递归即使在共享 DAG 上，也可能重复计算 P。state=2 才表示缓存可用；每次求值重新清状态，变量改变后不会错误复用上次缓存。只处理 root 可达依赖，未参与表达式的其他结点不影响结果。</p>
 <p>线性扫描查重每次 O(n)，逐个建立最坏 O(n²)；记忆求值只访问相关结点及依赖一次，O(n_r+m_r)，状态、缓存和递归最坏 O(n_r)。此演示不负责把任意表达式文本解析成 DAG。</p>
 <h4 id="graph-5" tabindex="-1">6.4.4 拓扑排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=topological-sort">进入拓扑排序工作台 →</a></p>
 <h5>AOV网、拓扑序与存在条件</h5>
 <p>AOV 网用顶点表示活动，弧 u→v 表示 u 必须先于 v。拓扑序是顶点的一种线性排列，使每条弧的弧尾都在弧头之前。</p>
 <ul>
@@ -1810,6 +1818,7 @@ bool DAGPathsAL(const ALGraph *G, int s, bool longest,
 </code></pre>
 <p>最短与最长结果都能用 BuildParentPath 恢复，但先检查 best[t] 是否为对应不可达值。</p>
 <h4 id="graph-6" tabindex="-1">6.4.5 关键路径</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=critical-path">进入关键路径工作台 →</a></p>
 <h5>AOE网、事件、活动与工期</h5>
 <p>AOE 网是有向无环带权图：顶点表示事件，弧表示活动，弧权表示活动持续时间。事件发生要求其入弧活动全部完成；从事件出发的活动只有该事件发生后才能开始。</p>
 <table>
@@ -2068,8 +2077,8 @@ void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
 </ul>
 <p>本例把 D→T 从 2 改为 1，S→A→D→T 变 8，但另一条 S→B→C→T 仍为 9，工期不变。A→C 的余量 1，时长从 2 增至 3 时不延长工期，并形成新的长度 9 路径。</p>
 <p>“关键路径”按工程持续时间取最长，不是边数最多的路径，也不是最短路；活动有不同权时，三者可能完全不同。</p>
-<h3>本章综合回顾</h3>
-<h4>图的计数与存储速查</h4>
+<h3 id="section-topic-2" tabindex="-1">本章综合回顾</h3>
+<h4 id="section-topic-3" tabindex="-1">图的计数与存储速查</h4>
 <table>
 <thead>
 <tr>
@@ -2118,7 +2127,7 @@ void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
 <td>m 个共享边对象，在关联链中出现 2m 次</td>
 </tr>
 </tbody></table>
-<h4>应用算法与复杂度速查</h4>
+<h4 id="section-topic-4" tabindex="-1">应用算法与复杂度速查</h4>
 <table>
 <thead>
 <tr>
@@ -2196,7 +2205,7 @@ void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
 </tr>
 </tbody></table>
 <p>存储图本身的空间与算法额外空间分开；固定上限数组的实际预留量按上限计，不能把预留大数组说成只占当前实际链长。</p>
-<h4>常用函数结果与失败处理</h4>
+<h4 id="section-topic-5" tabindex="-1">常用函数结果与失败处理</h4>
 <table>
 <thead>
 <tr>
@@ -2237,7 +2246,7 @@ void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
 <td>成功后才使用 ve/vl、活动和路径结果</td>
 </tr>
 </tbody></table>
-<h4>高频易错点检查清单</h4>
+<h4 id="section-topic-6" tabindex="-1">高频易错点检查清单</h4>
 <ol>
 <li>弧尾、弧头与矩阵行列是否用对？无向边是否只算一次 m？</li>
 <li>度数和是 2m、入度/出度和是 m，是否混用？</li>
@@ -2258,7 +2267,7 @@ void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
 <li>关键事件之间的弧是否直接被误认关键活动？</li>
 <li>多条关键路径时，缩短一个关键活动是否真的缩短全部最长链？</li>
 </ol>
-<h4>八个代表性回顾问题</h4>
+<h4 id="section-topic-7" tabindex="-1">八个代表性回顾问题</h4>
 <p><strong>一：</strong> 无向简单图 8 个顶点，各度和为 18，边数多少？最大可能边数多少？</p>
 <p>边数 9，最大 28。若说的是有向出度和 18，弧数就是 18。</p>
 <p><strong>二：</strong> 6 个顶点、5 条边一定是树吗？</p>
@@ -2275,7 +2284,7 @@ void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
 <p>不一定。本章例子 ve[A]=3、vl[C]=6，AC 时长 2，e=3、l=4，有余量 1。</p>
 <p><strong>八：</strong> 关键路径有两条，缩短其中一条上的活动一定缩短工期吗？</p>
 <p>不一定；如果另一条原最长路径不受影响，它仍决定原工期。本章把 DT 从 2 减到 1，工期仍是 9。</p>
-<h3>资料与使用说明</h3>
+<h3 id="section-topic-8" tabindex="-1">资料与使用说明</h3>
 <ul>
 <li>章节目录与<a href="https://phei.com.cn/module/goods/wssd_content.jsp?bookid=68851">电子工业出版社《2027年数据结构考研复习指导》书目</a>对应，按用户指定的小节整理。</li>
 <li><a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/b1e5ac3c8f7d60db9b8d5b66c40bc55e_MIT6_046JS12_Notes.pdf">MIT 算法课程讲义</a>可用于扩展核对最短路算法条件；<a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/CPM.html">Princeton 关键路径文档</a>说明关键路径与 DAG 最长路的联系，具体工程建模与本页 AOE 表示可不同。</li>

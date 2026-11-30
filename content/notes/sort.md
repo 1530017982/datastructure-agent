@@ -69,6 +69,8 @@ void SwapRecord(SortRecord *a, SortRecord *b) {
 
 ### 8.2.1 直接插入排序
 
+[进入直接插入排序工作台 →](#workbench?algorithm=insertion-sort)
+
 #### 有序前缀、移动插入与稳定性
 
 第 i 趟前，`a[0..i-1]` 已有序；暂存 `a[i]`，把比它**严格大**的记录向右移，再放入空位。共 n−1 个待插入记录，不等于每趟只做一次比较。
@@ -114,6 +116,8 @@ void InsertionSort(SortRecord a[], int n) {
 
 ### 8.2.2 折半插入排序
 
+[进入折半插入排序工作台 →](#workbench?algorithm=binary-insertion-sort)
+
 #### 用折半定位稳定插入位置
 
 仍维护有序前缀，只把“找插入位置”改为折半。为了稳定，应找**第一个严格大于 temp.key 的位置**，使新记录位于已有相等记录之后。
@@ -143,6 +147,8 @@ void BinaryInsertionSort(SortRecord a[], int n) {
 在已排序输入上，没有右移，但仍每趟折半，因此本版本最好 Θ(n log n)。若先判断 `a[i-1].key<=a[i].key` 然后跳过，该优化版最好可 O(n)。**不要把不同版本的最好复杂度混成一个固定答案。**
 
 ### 8.2.3 希尔排序
+
+[进入希尔排序工作台 →](#workbench?algorithm=shell-sort)
 
 #### 增量分组与逐步缩小间隔
 
@@ -193,6 +199,8 @@ gap=1 后： [1,2,3,4,5,6,7,8]
 
 ### 8.3.1 冒泡排序
 
+[进入冒泡排序工作台 →](#workbench?algorithm=bubble-sort)
+
 #### 相邻交换、提前停止与函数
 
 本版每趟从左到右，相邻逆序就交换；第一趟最大记录到末尾，第 t 趟后最后 t 个位置固定。相等不交换，稳定。
@@ -229,6 +237,8 @@ void BubbleSort(SortRecord a[], int n) {
 每次相邻逆序交换减少恰好一个逆序对，所以交换次数等于初始逆序对数 I；但比较次数未必 O(n+I)。例如 `[2,3,...,n,1]` 中 I=n−1，本版 1 每趟只向左移一个位置，仍需 Θ(n²) 比较。不能把插入排序的 O(n+I) 直接套到普通冒泡。
 
 ### 8.3.2 快速排序
+
+[进入快速排序工作台 →](#workbench?algorithm=quick-sort)
 
 #### 一次划分、枢轴最终位置与函数
 
@@ -327,6 +337,8 @@ void QuickSortThreeWay(SortRecord a[], int low, int high) {
 
 ### 8.4.1 简单选择排序
 
+[进入简单选择排序工作台 →](#workbench?algorithm=selection-sort)
+
 #### 选最小值、交换与函数
 
 第 i 趟从 `a[i..n-1]` 找最小记录，与 a[i] 交换；第 i 趟后前 i+1 个位置固定。与插入的“前缀暂有序、记录仍可能后移”不同，这些前缀位置已是最终位置。
@@ -352,6 +364,8 @@ void SelectionSort(SortRecord a[], int n) {
 若改为取出最小记录、把中间记录依次右移、插到前端，可以实现稳定的选择版本，但移动复杂度改变；考试默认的简单选择通常指交换版。
 
 ### 8.4.2 堆排序
+
+[进入堆排序工作台 →](#workbench?algorithm=heap-sort)
 
 #### 完全二叉树与大小根堆
 
@@ -494,6 +508,8 @@ $$\sum_{h\ge0}O\left(\frac{n}{2^{h+1}}h\right)=O(n)$$
 
 ### 8.5.1 归并排序
 
+[进入归并排序工作台 →](#workbench?algorithm=merge-sort)
+
 #### 两路归并与稳定的相等处理
 
 归并把两个已经有序的段合成一个有序段。各维护首个未取位置，每次取较小 key；若相等优先取**来自原序列左段**的记录，才能保留跨段的同 key 相对次序。
@@ -582,6 +598,8 @@ bool MergeSortBottomUp(SortRecord a[], int n) {
 
 ### 8.5.2 基数排序
 
+[进入基数排序工作台 →](#workbench?algorithm=radix-sort)
+
 #### 数字关键字、LSD与MSD
 
 将 key 看成 d 个“位”或子关键字，每位的可能值数称基数 radix=ρ。
@@ -643,6 +661,8 @@ bool RadixSortLSD(SortRecord a[], int n) {
 链式分配可移动链接避免完整数组复制，但需桶首尾指针及链接存储；若记录本来就带 next，新增桶空间为 O(ρ)，与本页数组实现 O(n+ρ) 的口径不同。
 
 ### 8.5.3 计数排序
+
+[进入计数排序工作台 →](#workbench?algorithm=counting-sort)
 
 #### 关键字范围、计数与稳定定位
 
@@ -921,6 +941,8 @@ k 与 r 改变后趟数未必立刻减少，ceil 有台阶。例如 k=4，r 从 
 
 ### 8.7.3 多路平衡归并与败者树
 
+[进入多路平衡归并工作台 →](#workbench?algorithm=multiway-merge)
+
 #### 多路归并、缓冲与比较成本
 
 k 路归并每次从 k 个段的当前首记录中取最小，输出后**只从获胜段补读下一条**。每段本身有序，这是只比较当前首记录即可保证全局正确的前提。
@@ -1078,6 +1100,8 @@ bool MergeRunFiles(FILE *input[], int ways, FILE *output) {
 
 ### 8.7.4 置换-选择排序（生成初始归并段）
 
+[进入置换选择工作台 →](#workbench?algorithm=replacement-selection)
+
 #### 工作区、当前段与冻结记录
 
 固定每 w 条记录内部排序，只能生成长度至多 w 的初始段。置换选择在输出一条记录后马上读入一条新的记录，利用腾出的槽继续延长当前段。
@@ -1195,6 +1219,8 @@ bool GenerateReplacementRuns(const SortRecord a[], int n, int workCapacity,
 因此初始段不等长，不能再无条件用 `r=ceil(N/w)`；知道实际生成段数才能计算精确归并趟数。更长段通常有利，但减少 r 未必跨过 log 向上取整的门槛，也不必然减少一趟。
 
 ### 8.7.5 最佳归并树
+
+[进入最佳归并树工作台 →](#workbench?algorithm=optimal-merge-tree)
 
 #### 不等长段、加权路径长度与读写量
 

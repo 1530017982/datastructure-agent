@@ -21,7 +21,8 @@ try{
  assert.equal(await page.locator('.course-card').count(),8);
  assert.equal(await page.locator('.course-topics li').count(),71);
  assert.equal(await page.locator('.course-topics a[href^="#knowledge?"]').count(),71);
- await page.locator('.course-card.featured summary').click();assert.equal(await page.locator('.course-topic-ready [data-page-link="workbench"]').innerText(),'二分查找 →');
+ assert.equal(await page.locator('.catalog-hero h2').innerText(),'看懂每一步');
+ assert.doesNotMatch(await page.locator('#catalog').textContent(),/从二分查找开始|可演示|已开放|读笔记/);
  const invalidNoteLinks = await page.evaluate(async () => {
    const links = Array.from(document.querySelectorAll('.course-topics a[href^="#knowledge?"]'));
    const destinations = links.map(link => new URLSearchParams(link.hash.split('?')[1]));
@@ -40,7 +41,7 @@ try{
  await page.locator('.course-card details summary').first().click();await page.click('#sidebar-toggle');await shot('catalog-desktop');await page.click('#sidebar-toggle');await page.click('#catalog-enter-workbench');assert.equal(await page.locator('body').getAttribute('data-page'),'workbench');
  await page.click('#fillDemo');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);await page.click('#nextBtn');const run=await page.evaluate(()=>window.__steps.at(-1));
  await page.click('#tutor-toggle');await page.fill('#question-input','为什么这一轮要更新左边界？');await page.click('#send-btn');await page.waitForFunction(()=>!document.querySelector('#send-btn').disabled);assert.ok(await page.locator('.message.assistant').count()>0);await page.fill('#question-input','切换页面后保留的草稿');
- await nav('catalog');await page.locator('.course-footer [data-page-link="workbench"]').click();assert.equal(await page.evaluate(()=>window.__steps.at(-1).runId),run.runId);assert.equal(await page.inputValue('#question-input'),'切换页面后保留的草稿');
+ await nav('catalog');await page.click('#catalog-enter-workbench');assert.equal(await page.evaluate(()=>window.__steps.at(-1).runId),run.runId);assert.equal(await page.inputValue('#question-input'),'切换页面后保留的草稿');
  await nav('knowledge');
  assert.equal(await page.locator('#tutor-window').isVisible(),false);assert.equal(await page.locator('#tutor-toggle').isVisible(),false);
  assert.equal(await page.locator('#page-breadcrumb').innerText(),'学习笔记');
@@ -90,7 +91,8 @@ try{
  await page.waitForFunction(()=>document.activeElement?.id==='tree-5');
  assert.equal(await page.inputValue('#note-unit'),'search');
  await nav('catalog');
- await page.getByRole('link',{name:'阅读二分查找笔记',exact:true}).click();
+ await page.locator('.course-card').nth(6).locator('summary').click();
+ await page.getByRole('link',{name:'二分查找',exact:true}).click();
  await page.waitForFunction(()=>document.activeElement?.id==='search-2');
  await page.getByRole('link',{name:'进入二分查找工作台 →',exact:true}).click();
  await page.waitForFunction(()=>document.body.dataset.page==='workbench');
@@ -128,7 +130,80 @@ try{
  await page.getByRole('link',{name:'进入二分查找工作台 →',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#algorithm-trigger').dataset.algorithm==='binary-search');
  assert.equal(await page.locator('#workbench-heading').innerText(),'二分查找');
- passed.push('both note shortcuts select the right algorithm, including after a workbench reload');
+
+ const menuIds = await page.locator('[data-algorithm-choice]').evaluateAll(
+   nodes => nodes.map(node => node.dataset.algorithmChoice).filter(id => id !== 'custom-array'));
+ const units = await page.locator('#note-unit option').evaluateAll(options => options.map(option => option.value).filter(Boolean));
+ const linkedIds = [];
+ const shortcutPrefix = '#workbench?algorithm=';
+ for (const unit of units) {
+   await page.goto(base + '/#knowledge?unit=' + unit);
+   await page.waitForFunction(unit => document.body.dataset.page === 'knowledge' &&
+     document.querySelector('#note-unit').value === unit, unit);
+   await page.locator('#note-content h2').waitFor();
+   const brokenOutlineLinks = await page.locator('#note-outline a').evaluateAll(anchors => anchors
+     .map(anchor => anchor.dataset.noteSection)
+     .filter(section => !document.querySelector('#note-content').contains(document.getElementById(section))));
+   assert.deepEqual(brokenOutlineLinks, [], unit);
+   assert.ok(await page.locator('#note-outline > ul > li').count(), unit);
+   const links = await page.locator('#note-content a[href^="' + shortcutPrefix + '"]').evaluateAll(
+     anchors => anchors.map(anchor => anchor.getAttribute('href')));
+   for (const href of links) {
+     const id = href.slice(shortcutPrefix.length);
+     assert.ok(menuIds.includes(id), unit + ' links to an unknown algorithm: ' + id);
+     await page.locator('#note-content a[href="' + href + '"]').click();
+     await page.waitForFunction(id => document.body.dataset.page === 'workbench' &&
+       document.querySelector('#algorithm-trigger').dataset.algorithm === id, id);
+     assert.equal(new URL(page.url()).hash, href);
+     linkedIds.push(id);
+     await page.goBack();
+     await page.waitForFunction(unit => document.body.dataset.page === 'knowledge' &&
+       document.querySelector('#note-unit').value === unit, unit);
+   }
+ }
+ assert.deepEqual(linkedIds.sort(), menuIds.sort());
+ passed.push('all ' + linkedIds.length + ' built-in algorithm entries have a note link that selects the corresponding workbench');
+
+ await page.setViewportSize({width:1440,height:1050});
+ await page.goto(base + '/#knowledge?unit=graph');
+ const outline = page.getByRole('navigation', { name: '本章目录' });
+ const basicsLink = outline.getByRole('link', { name: '6.1 图的基本概念', exact: true });
+ await basicsLink.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'graph-1');
+ assert.equal(await basicsLink.getAttribute('aria-current'), 'location');
+ assert.equal(await outline.getByRole('button', { name: /6\.1 图的基本概念/ }).count(), 0);
+
+ const storage = outline.getByRole('link', { name: '6.2 图的存储及基本操作', exact: true });
+ const toggleStorage = outline.getByRole('button', { name: /6\.2 图的存储及基本操作/ });
+ const storageChild = outline.getByRole('link', { name: '6.2.3 十字链表', exact: true });
+ assert.equal(await storageChild.isVisible(), false);
+ await toggleStorage.click();
+ assert.equal(await toggleStorage.getAttribute('aria-expanded'), 'true');
+ await toggleStorage.click();
+ assert.equal(await storageChild.isVisible(), false);
+ await storage.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2');
+ assert.equal(await storageChild.isVisible(), true);
+ await storageChild.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2-3');
+ assert.equal(await storageChild.getAttribute('aria-current'), 'location');
+ assert.ok(await page.evaluate(() => {
+   const directory = document.querySelector('#note-outline').getBoundingClientRect();
+   const reader = document.querySelector('#note-content').getBoundingClientRect();
+   const heading = document.activeElement.getBoundingClientRect();
+   return directory.right < reader.left && heading.top >= reader.top && heading.bottom <= reader.bottom;
+ }));
+ await shot('notes-outline-desktop');
+ await page.reload();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2-3');
+ assert.equal(await storageChild.getAttribute('aria-current'), 'location');
+ await page.goBack();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2');
+ await page.setViewportSize({width:320,height:844});
+ await storageChild.click();
+ await page.waitForFunction(() => document.activeElement?.id === 'section-6-2-3');
+ assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+ passed.push('chapter outlines have valid links, open subtopics alongside the notes, flatten single subtopics, and work after reload and on mobile');
  assert.deepEqual(errors,[]);passed.push('direct page URLs/reload preserve records, and 390/320px views fit');
  console.log(JSON.stringify({passed:passed.length,checks:passed},null,2));
 }finally{await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

@@ -508,6 +508,8 @@ $$
 
 ### 4.2.1 简单的模式匹配算法
 
+[进入朴素模式匹配工作台 →](#workbench?algorithm=naive-string-match)
+
 #### 模式匹配的任务与边界
 
 主串 S 长为 $n$，模式串 T 长为 $m$，从主串位序 pos 开始寻找 T 的首次完整出现。本页只返回起始位序，不复制子串。
@@ -572,6 +574,8 @@ $$
 **易错点：** “最好情况”应说明是否要求找到、是否允许模式长于剩余主串及 m 是否视为变量。不能无条件把 BF 的所有成功匹配都说成 $O(n)$ 或所有最优输入都说成 $O(1)$。
 
 ### 4.2.2 串的模式匹配算法——KMP算法
+
+[进入KMP（next）工作台 →](#workbench?algorithm=kmp)
 
 #### 为什么失配后主串不必回退
 
@@ -831,6 +835,8 @@ int CountOverlappingKMP(const SString *S, const SString *T) {
 若要统计不重叠出现，在每次完整匹配后把 j 置为 0。本函数是 $O(n+m)$ 时间、$O(m)$ 辅助空间；不要与本章前面的“非重叠替换”接口混淆。
 
 ### 4.2.3 KMP算法的进一步优化
+
+[进入KMP（nextval）工作台 →](#workbench?algorithm=kmp-nextval)
 
 #### 普通next为什么会重复比较
 

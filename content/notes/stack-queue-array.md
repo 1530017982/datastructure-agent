@@ -655,6 +655,8 @@ bool DequePopBack(CircularQueue *Q, ElemType *value) {
 
 ### 3.3.1 栈在括号匹配中的应用
 
+[进入括号匹配工作台 →](#workbench?algorithm=bracket-matching)
+
 #### 括号匹配的规则与函数
 
 遇左括号入栈，遇右括号必须与当前栈顶匹配，然后弹出。结束时栈必须为空。
@@ -729,6 +731,8 @@ bool MatchBrackets(const char *text) {
 - 代码使用整数运算，`/` 按 C++ 整数除法向零截断；数学实数表达式不能直接用该函数解释。
 
 #### 中缀转后缀的操作规则
+
+[进入中缀转后缀工作台 →](#workbench?algorithm=infix-to-postfix)
 
 从左到右扫描：
 
@@ -892,6 +896,8 @@ fail:
 每个符号进入、离开运算符栈至多一次，时间 $O(n)$；运算符工作栈和输出 token 数组都是 $O(n)$ 规模。
 
 #### 后缀求值与操作数次序
+
+[进入表达式求值工作台 →](#workbench?algorithm=expression-evaluation)
 
 从左到右扫描后缀：数字入操作数栈；遇二元运算符，先弹出**右操作数** $b$，再弹出**左操作数** $a$，计算 $a\mathbin{op}b$ 后入栈。结束时应恰有一个结果。
 
@@ -1513,6 +1519,8 @@ bool SparseSet(SparseMatrix *M, int i, int j, ElemType value) {
 本实现线性定位，最坏 $O(t)$；插入或删除还可能移动三元组。稀疏压缩不是普通二维数组的直接下标访问，不能把这些操作一概写成 $O(1)$。
 
 #### 稀疏矩阵转置与快速转置
+
+[进入稀疏矩阵转置工作台 →](#workbench?algorithm=sparse-matrix-transpose)
 
 转置将 `(i,j,value)` 改成 `(j,i,value)`，同时交换行列数。仅把每个三元组的行列字段交换，并不保证结果仍按行列次序排好。
 

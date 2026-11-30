@@ -792,6 +792,8 @@ bool ALToMatrix(const ALGraph *G, MGraph *out) {
 
 ### 6.3.1 广度优先搜索
 
+[进入广度优先搜索（BFS）工作台 →](#workbench?algorithm=bfs)
+
 #### BFS的队列、访问标记与最短层次
 
 BFS 从起点出发，先访问距起点一条边的顶点，再访问两条边的顶点，按最少边数逐层扩展，使用先进先出队列。
@@ -932,6 +934,8 @@ bool BuildParentPath(int n, int s, int t, const int parent[],
 parent[t]=-1 不一定表示不可达：t 就是源时也为 -1，要结合源编号或 distance。不同最短路径可能具有相同距离而不同 parent。
 
 ### 6.3.2 深度优先搜索
+
+[进入深度优先搜索（DFS）工作台 →](#workbench?algorithm=dfs)
 
 #### DFS的递归、回溯与全图遍历
 
@@ -1122,6 +1126,8 @@ Prim 每次跨“已加入顶点 / 未加入顶点”的割选最轻边；Kruska
 
 #### Prim的数组含义与函数
 
+[进入Prim 最小生成树工作台 →](#workbench?algorithm=prim)
+
 key[v] 表示把未选顶点 v 接到当前树上的最小**单条边权**；parent[v] 是对应已选端点。它不是从起点到 v 的累计距离。
 
 ```cpp
@@ -1162,6 +1168,8 @@ int PrimMST(const MGraph *G, int start, int parent[],
 独立 inTree 标记能正确处理零权和负权；不能用 key[v]==0 代替“已加入”。选择顶点和更新各扫描 n，矩阵版 O(n²)，辅助数组 O(n)。邻接表配最小堆可做 O((n+m)log n)。
 
 #### Kruskal的边排序、并查集与函数
+
+[进入Kruskal 最小生成树工作台 →](#workbench?algorithm=kruskal)
 
 边按权非降序检查：两端根不同才接受，根相同则会形成环，跳过。接受 n-1 条边后完成。
 
@@ -1279,6 +1287,8 @@ Prim 的下一次边权可以小于上一次，因为新顶点会带来新的跨
 
 #### Dijkstra的确定集合与函数
 
+[进入Dijkstra 最短路径工作台 →](#workbench?algorithm=dijkstra)
+
 每轮从未确定顶点中选 dist 最小者，将其最短距离确定，再松弛其出边。非负边保证以后经过更远的未确定点，不能反而使它更短。
 
 ```cpp
@@ -1334,6 +1344,8 @@ bool DijkstraMatrix(const MGraph *G, int s, long long dist[], int parent[]) {
 **负权反例：** 有向弧 S→A=2、S→B=5、B→A=-4。先确定 A=2 后，真正更短的 S→B→A=1 尚未发现，普通 Dijkstra 会错。负边不必组成负环，也足以破坏算法的一般保证。
 
 #### Floyd的动态规划与函数
+
+[进入Floyd 最短路径工作台 →](#workbench?algorithm=floyd)
 
 令 D^(k)[i][j] 表示中间顶点只允许取编号 0..k 时的最短距离，D^(-1) 为初始距离矩阵：
 
@@ -1431,6 +1443,8 @@ A 到 D 为 A→B→C→D，权和 3；该图无环，负边没有造成负环�
 都可能出现“取最小/更新”的语句，但选取对象、累计含义和正确条件不同。Prim 可有负权，Dijkstra 不具备这一一般保证；Floyd 不是最小生成树算法。
 
 ### 6.4.3 有向无环图描述表达式
+
+[进入表达式有向无环图工作台 →](#workbench?algorithm=expression-dag)
 
 #### 表达式树到DAG的公共子表达式共享
 
@@ -1549,6 +1563,8 @@ bool EvaluateExprDAG(const ExprDAG *D, int root,
 线性扫描查重每次 O(n)，逐个建立最坏 O(n²)；记忆求值只访问相关结点及依赖一次，O(n_r+m_r)，状态、缓存和递归最坏 O(n_r)。此演示不负责把任意表达式文本解析成 DAG。
 
 ### 6.4.4 拓扑排序
+
+[进入拓扑排序工作台 →](#workbench?algorithm=topological-sort)
 
 #### AOV网、拓扑序与存在条件
 
@@ -1685,6 +1701,8 @@ bool DAGPathsAL(const ALGraph *G, int s, bool longest,
 最短与最长结果都能用 BuildParentPath 恢复，但先检查 best[t] 是否为对应不可达值。
 
 ### 6.4.5 关键路径
+
+[进入关键路径工作台 →](#workbench?algorithm=critical-path)
 
 #### AOE网、事件、活动与工期
 

@@ -4,7 +4,7 @@
 <p>面向 408 复习，按用户提供的王道 2027 版目录组织。定义、函数与算例为独立整理，不摘录教材试题或答案。</p>
 <p><a href="#catalog">返回课程目录</a></p>
 </blockquote>
-<h3>本章约定与代码使用</h3>
+<h3 id="section-topic-1" tabindex="-1">本章约定与代码使用</h3>
 <ul>
 <li>默认将记录按整数 <code>key</code> <strong>非递减排序</strong>，允许重复。<code>value</code> 表示随记录移动的数据，可记录原始编号来观察稳定性。交换、搬移、复制必须操作整条记录。</li>
 <li>内部数组采用 0 基下标，常用有效范围 <code>a[0..n-1]</code>。快速排序、归并排序的辅助函数使用闭区间 <code>[low,high]</code>；堆中的孩子为 <code>2i+1</code>、<code>2i+2</code>。</li>
@@ -31,8 +31,8 @@ void SwapRecord(SortRecord *a, SortRecord *b) {
     *b = temp;
 }
 </code></pre>
-<h3>8.1 排序的基本概念</h3>
-<h4>8.1.1 排序的定义</h4>
+<h3 id="section-8-1" tabindex="-1">8.1 排序的基本概念</h3>
+<h4 id="section-8-1-1" tabindex="-1">8.1.1 排序的定义</h4>
 <h5>排序、稳定性与多关键字</h5>
 <p>排序是把记录重新排列，使关键字满足指定的大小关系。非递减允许相等；降序改变比较方向。排序对象是<strong>记录</strong>，关键字只是确定其顺序的依据。</p>
 <p>稳定性例子，A/B 是原始身份，不参与 key 大小比较：</p>
@@ -55,7 +55,8 @@ void SwapRecord(SortRecord *a, SortRecord *b) {
 比较时间、移动时间、额外内存、稳定性、输入特征、记录大小、是否链式、是否外存都可能决定选择。只有“平均快”不足以说明一种算法全面优于另一种。</p>
 </blockquote>
 <h3 id="sort-1" tabindex="-1">8.2 插入排序</h3>
-<h4>8.2.1 直接插入排序</h4>
+<h4 id="section-8-2-1" tabindex="-1">8.2.1 直接插入排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=insertion-sort">进入直接插入排序工作台 →</a></p>
 <h5>有序前缀、移动插入与稳定性</h5>
 <p>第 i 趟前，<code>a[0..i-1]</code> 已有序；暂存 <code>a[i]</code>，把比它<strong>严格大</strong>的记录向右移，再放入空位。共 n−1 个待插入记录，不等于每趟只做一次比较。</p>
 <pre><code class="language-cpp">void InsertionSort(SortRecord a[], int n) {
@@ -85,6 +86,7 @@ void SwapRecord(SortRecord *a, SortRecord *b) {
 <p>逆序对是 i&lt;j 且 a[i].key&gt;a[j].key 的一对记录；相等不算。上面的移动式插入中，每右移一次消去一个逆序对，所以右移次数等于初始逆序对数 I，时间可写 O(n+I)。</p>
 <p>“接近有序”应具体看逆序对或移位距离，不是仅有少量位置错就一定线性。例如一个很大的 key 在首位，也可能产生 n−1 个逆序对；n−1 仍线性，但错误记录之间的规模可使 I 更大。</p>
 <h4 id="binary-insertion-sort" tabindex="-1">8.2.2 折半插入排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=binary-insertion-sort">进入折半插入排序工作台 →</a></p>
 <h5>用折半定位稳定插入位置</h5>
 <p>仍维护有序前缀，只把“找插入位置”改为折半。为了稳定，应找<strong>第一个严格大于 temp.key 的位置</strong>，使新记录位于已有相等记录之后。</p>
 <pre><code class="language-cpp">void BinaryInsertionSort(SortRecord a[], int n) {
@@ -106,6 +108,7 @@ void SwapRecord(SortRecord *a, SortRecord *b) {
 <p>每趟定位 O(log i)，总 key 比较 Θ(n log n)，此无提前跳过版本最好也如此；移动次数仍取决于插入位置，最坏 Θ(n²)，总体平均/最坏 O(n²)，辅助 O(1)，稳定。</p>
 <p>在已排序输入上，没有右移，但仍每趟折半，因此本版本最好 Θ(n log n)。若先判断 <code>a[i-1].key&lt;=a[i].key</code> 然后跳过，该优化版最好可 O(n)。<strong>不要把不同版本的最好复杂度混成一个固定答案。</strong></p>
 <h4 id="shell-sort" tabindex="-1">8.2.3 希尔排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=shell-sort">进入希尔排序工作台 →</a></p>
 <h5>增量分组与逐步缩小间隔</h5>
 <p>希尔排序又称缩小增量排序。给定 gap，把下标同余的记录视为一组，各组做直接插入；逐次减小 gap，最后必须 gap=1，才能保证全表有序。</p>
 <p>不是把相邻 gap 个记录作为一组。例如 n=8、gap=3：组为 <code>[0,3,6]</code>、<code>[1,4,7]</code>、<code>[2,5]</code>。</p>
@@ -140,8 +143,8 @@ gap=1 后： [1,2,3,4,5,6,7,8]
 <li>gap 排序只保证各同余组有序；经过 gap=1 的整表插入才完成最终排序。趟数按增量个数计，不按每次插入计。</li>
 </ul>
 <h3 id="sort-2" tabindex="-1">8.3 交换排序</h3>
-<a class="secondary page-link" href="#workbench?algorithm=bubble-sort">进入冒泡排序工作台 →</a>
-<h4>8.3.1 冒泡排序</h4>
+<h4 id="section-8-3-1" tabindex="-1">8.3.1 冒泡排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=bubble-sort">进入冒泡排序工作台 →</a></p>
 <h5>相邻交换、提前停止与函数</h5>
 <p>本版每趟从左到右，相邻逆序就交换；第一趟最大记录到末尾，第 t 趟后最后 t 个位置固定。相等不交换，稳定。</p>
 <pre><code class="language-cpp">void BubbleSort(SortRecord a[], int n) {
@@ -167,6 +170,7 @@ gap=1 后： [1,2,3,4,5,6,7,8]
 <p>有序输入最好比较 n−1 次、0 次交换，时间 O(n)；严格递减最坏比较 n(n−1)/2 次、交换同样多、记录赋值为 3n(n−1)/2。平均/最坏 O(n²)，辅助 O(1)。若不带提前停止，最好也 Θ(n²)。</p>
 <p>每次相邻逆序交换减少恰好一个逆序对，所以交换次数等于初始逆序对数 I；但比较次数未必 O(n+I)。例如 <code>[2,3,...,n,1]</code> 中 I=n−1，本版 1 每趟只向左移一个位置，仍需 Θ(n²) 比较。不能把插入排序的 O(n+I) 直接套到普通冒泡。</p>
 <h4 id="quick-sort" tabindex="-1">8.3.2 快速排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=quick-sort">进入快速排序工作台 →</a></p>
 <h5>一次划分、枢轴最终位置与函数</h5>
 <p>快速排序选择枢轴 pivot，划分成不大于 pivot 与不小于 pivot 的两侧，再递归处理左右；两侧内部并不因此有序。</p>
 <p>本版采用首记录枢轴与挖坑法，左右扫描方向与等号配合，最终 pivot 放在 low==high 处。这一位置已是该枢轴在完整非递减排列中的一个合法位置。</p>
@@ -237,7 +241,8 @@ void QuickSort(SortRecord a[], int n) {
 </code></pre>
 <p>全相等时三路版一次线性扫描结束，朴素二路挖坑版却可能平方。回答复杂度时先说明实现版本和输入条件。</p>
 <h3 id="sort-3" tabindex="-1">8.4 选择排序</h3>
-<h4>8.4.1 简单选择排序</h4>
+<h4 id="section-8-4-1" tabindex="-1">8.4.1 简单选择排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=selection-sort">进入简单选择排序工作台 →</a></p>
 <h5>选最小值、交换与函数</h5>
 <p>第 i 趟从 <code>a[i..n-1]</code> 找最小记录，与 a[i] 交换；第 i 趟后前 i+1 个位置固定。与插入的“前缀暂有序、记录仍可能后移”不同，这些前缀位置已是最终位置。</p>
 <pre><code class="language-cpp">void SelectionSort(SortRecord a[], int n) {
@@ -255,6 +260,7 @@ void QuickSort(SortRecord a[], int n) {
 <p>反例 <code>[(2,A),(2,B),(1,X)]</code>：第一趟把 X 与 A 交换，得到 <code>X,B,A</code>。即便选择时只在严格小于时更新 minimum，也阻止不了远距离交换造成逆序。</p>
 <p>若改为取出最小记录、把中间记录依次右移、插到前端，可以实现稳定的选择版本，但移动复杂度改变；考试默认的简单选择通常指交换版。</p>
 <h4 id="heap-sort" tabindex="-1">8.4.2 堆排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=heap-sort">进入堆排序工作台 →</a></p>
 <h5>完全二叉树与大小根堆</h5>
 <p>堆是满足局部次序的完全二叉树，数组能紧凑存储。大根堆：每个父 key≥其孩子；小根堆相反。堆不是 BST，兄弟或不同子树没有统一大小关系；数组整体也不有序。</p>
 <p>0 基数组：父 <code>(i-1)/2</code>（仅 i&gt;0），左孩子 <code>2i+1</code>，右孩子 <code>2i+2</code>；n≥2 时最后非叶为 <code>n/2-1</code>。非叶数 ⌊n/2⌋，叶下标从 ⌊n/2⌋ 到 n−1。</p>
@@ -368,8 +374,9 @@ $$</p>
 再取：   [1 | 2,3,4,5]
 </code></pre>
 <p>题目说“第一趟”可能从建堆算起，也可能指建堆后的第一次取堆顶；先确认定义。仅知道某个堆满足父≥子，不足以唯一确定它由哪种建堆代码产生。</p>
-<h3>8.5 归并排序、基数排序和计数排序</h3>
+<h3 id="section-8-5" tabindex="-1">8.5 归并排序、基数排序和计数排序</h3>
 <h4 id="sort-4" tabindex="-1">8.5.1 归并排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=merge-sort">进入归并排序工作台 →</a></p>
 <h5>两路归并与稳定的相等处理</h5>
 <p>归并把两个已经有序的段合成一个有序段。各维护首个未取位置，每次取较小 key；若相等优先取<strong>来自原序列左段</strong>的记录，才能保留跨段的同 key 相对次序。</p>
 <pre><code class="language-cpp">// a[low..mid] 与 a[mid+1..high] 已非递减；temp 与 a 不重叠，容量至少 n。
@@ -441,6 +448,7 @@ bool MergeSort(SortRecord a[], int n) {
 </code></pre>
 <p>此函数去掉递归栈，辅助仍为临时数组 O(n)；不能因为“非递归”就写成原地 O(1)。</p>
 <h4 id="sort-5" tabindex="-1">8.5.2 基数排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=radix-sort">进入基数排序工作台 →</a></p>
 <h5>数字关键字、LSD与MSD</h5>
 <p>将 key 看成 d 个“位”或子关键字，每位的可能值数称基数 radix=ρ。</p>
 <ul>
@@ -489,6 +497,7 @@ bool MergeSort(SortRecord a[], int n) {
 <p>每位分配遍历 n、整理 ρ 个桶或计数，总时间 O(d(n+ρ))；数组实现辅助 O(n+ρ)，稳定，通常不靠 key 间大小比较。d、ρ 都视为固定常数时才可简写 O(n)，不能把大位数或大基数忽略。</p>
 <p>链式分配可移动链接避免完整数组复制，但需桶首尾指针及链接存储；若记录本来就带 next，新增桶空间为 O(ρ)，与本页数组实现 O(n+ρ) 的口径不同。</p>
 <h4 id="counting-sort" tabindex="-1">8.5.3 计数排序</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=counting-sort">进入计数排序工作台 →</a></p>
 <h5>关键字范围、计数与稳定定位</h5>
 <p>已知整数 key 位于 <code>[minimum,maximum]</code>，范围宽度 R=maximum−minimum+1。先数每种 key 的记录数，再累积成各 key 在结果中占据的位置范围。</p>
 <p>只“按计数重复输出 key”会丢失 value，也无法证明相等记录稳定。要排序完整记录，应给每条记录分配位置；本版从右往左遍历，递减该 key 的累积末端，保持相等记录次序。</p>
@@ -539,7 +548,7 @@ bool CountingSort(SortRecord a[], int n, int minimum, int maximum) {
 <p>本版时间 O(n+R)，辅助 O(n+R)，稳定，不属于一般比较排序。若只排序纯整数而不带记录身份，可只按次数写回，用 O(R) 空间，但那不能作为“完整记录稳定排序”的同一个实现。</p>
 <p>R 很大而 n 小时内存与清桶成本高，例如十条记录分布于十亿范围，计数不划算。重复很多但范围极宽也未必适合；要看<strong>范围宽度</strong>，不是只看不同 key 数量。</p>
 <h3 id="sort-6" tabindex="-1">8.6 各种内部排序算法的比较及应用</h3>
-<h4>8.6.1 内部排序算法的比较</h4>
+<h4 id="section-8-6-1" tabindex="-1">8.6.1 内部排序算法的比较</h4>
 <h5>时间、空间与稳定性总表</h5>
 <p>下表对应本页主要实现；无特殊说明时采用常见教材分析条件，希尔不强行统一平均界。</p>
 <table>
@@ -690,7 +699,7 @@ bool CountingSort(SortRecord a[], int n, int minimum, int maximum) {
 <li>基数/计数主要操作是取位、计数、定位与搬移，不能因为“不做 key 比较”就说时间为 0。</li>
 <li>比较次数少不一定实际更快，移动大记录、随机访存或磁盘访问可能更贵。</li>
 </ul>
-<h4>8.6.2 内部排序算法的应用</h4>
+<h4 id="section-8-6-2" tabindex="-1">8.6.2 内部排序算法的应用</h4>
 <h5>按输入、稳定性与空间选择</h5>
 <table>
 <thead>
@@ -800,7 +809,7 @@ int UniqueSorted(SortRecord a[], int n) {
 </code></pre>
 <p>本函数首枢轴策略并未随机化，“期望线性”需输入随机模型；不能认为这段代码对任意输入都线性。out 不要覆盖仍需使用的 a 中槽位。</p>
 <h3 id="sort-7" tabindex="-1">8.7 外部排序</h3>
-<h4>8.7.1 外部排序的基本概念</h4>
+<h4 id="section-8-7-1" tabindex="-1">8.7.1 外部排序的基本概念</h4>
 <h5>归并段、块I/O与内存容量</h5>
 <p>外部排序的文件无法整体驻留内存。常见处理先生成若干<strong>初始归并段（run）</strong>，每个段内部已经有序；再反复归并这些段，直到得到一个有序文件。</p>
 <p>归并段是逻辑有序序列，不等于一个磁盘块。一个段可跨很多块；一个块也可能在具体布局中包含段边界。内存里只需驻留各段的当前缓冲块和少量工作数据。</p>
@@ -860,7 +869,7 @@ $$</p>
 <p>[!warning] 一个“读写”还是两次传输
 读一块、写一块是两次块传输。教材或题目说“读写一遍”可能表示一对，需要看定义，不能把 2D 与 D 混用。</p>
 </blockquote>
-<h4>8.7.2 外部排序的方法</h4>
+<h4 id="section-8-7-2" tabindex="-1">8.7.2 外部排序的方法</h4>
 <h5>初始段生成与逐趟归并</h5>
 <p>最简单生成法：每次读至多 w 条记录，内部排序后写成一个有序段。固定长度块式生成的段数 r=⌈N/w⌉，最后一段可能较短。</p>
 <p>随后每组取至多 k 个有序段归并，段数由 r 变为 ⌈r/k⌉，直到 1。段数不整除时，末组可少于 k 路；若只有一段也可直接沿用，实际复制策略会影响精确 I/O，前述全量模型假设每趟都统一读写。</p>
@@ -899,7 +908,8 @@ bool EstimateBlockTransfers(long long blocks, int runs, int ways, long long *out
 <li><strong>减少初始段数 r</strong>：增加内存 w，或用置换选择产生超过 w 的段；也需遵守内存预算。</li>
 </ol>
 <p>k 与 r 改变后趟数未必立刻减少，ceil 有台阶。例如 k=4，r 从 10 减到 8，仍是 2 趟；减到 4 才是 1 趟。</p>
-<h4>8.7.3 多路平衡归并与败者树</h4>
+<h4 id="section-8-7-3" tabindex="-1">8.7.3 多路平衡归并与败者树</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=multiway-merge">进入多路平衡归并工作台 →</a></p>
 <h5>多路归并、缓冲与比较成本</h5>
 <p>k 路归并每次从 k 个段的当前首记录中取最小，输出后<strong>只从获胜段补读下一条</strong>。每段本身有序，这是只比较当前首记录即可保证全局正确的前提。</p>
 <p>若简单遍历 k 个首记录找最小，每次最多 k−1 次比较，处理 N 条记录约 O(Nk)。使用堆或败者树，每次更新 O(log k)，总 O(N log k) 加建树成本。</p>
@@ -1029,7 +1039,8 @@ bool MergeRunFiles(FILE *input[], int ways, FILE *output) {
 <h5>增加路数后的I/O与CPU关系</h5>
 <p>若初始段数 r，k 路归并约 s=⌈logₖr⌉ 趟，每趟用败者树选出 N 条记录，CPU 选择成本约 O(N·s·log₂k)。忽略向上取整时 logₖr·log₂k=log₂r，说明增加路数主要减少完整读写轮数，不能简单宣称 key 比较也按同一倍数减少。</p>
 <p>实际缓冲大小、树建造、缓存、段长分布与最后不足 k 路的组都会改变精确开销。考研计算优先按题设模型，不能无限提高 k 而忽略 k+1 个缓冲的空间约束。</p>
-<h4>8.7.4 置换-选择排序（生成初始归并段）</h4>
+<h4 id="section-8-7-4" tabindex="-1">8.7.4 置换-选择排序（生成初始归并段）</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=replacement-selection">进入置换选择工作台 →</a></p>
 <h5>工作区、当前段与冻结记录</h5>
 <p>固定每 w 条记录内部排序，只能生成长度至多 w 的初始段。置换选择在输出一条记录后马上读入一条新的记录，利用腾出的槽继续延长当前段。</p>
 <ol>
@@ -1195,7 +1206,8 @@ bool GenerateReplacementRuns(const SortRecord a[], int n, int workCapacity,
 <li>大量随机输入、常见独立连续 key 模型：平均段长趋近约 2w，是统计结论，不是每段精确长度，也不是任意小样本都满足。</li>
 </ul>
 <p>因此初始段不等长，不能再无条件用 <code>r=ceil(N/w)</code>；知道实际生成段数才能计算精确归并趟数。更长段通常有利，但减少 r 未必跨过 log 向上取整的门槛，也不必然减少一趟。</p>
-<h4>8.7.5 最佳归并树</h4>
+<h4 id="section-8-7-5" tabindex="-1">8.7.5 最佳归并树</h4>
+<p><a class="secondary page-link" href="#workbench?algorithm=optimal-merge-tree">进入最佳归并树工作台 →</a></p>
 <h5>不等长段、加权路径长度与读写量</h5>
 <p>初始段长度不同，合并次序会改变同一记录被反复读写的次数。归并树：叶对应初始段，叶权 wᵢ 为该段长度；内部结点对应一次归并，权为孩子权之和；叶到根的边数 dᵢ 等于该段记录参与归并次数。</p>
 <p>$$WPL=\sum_i w_i d_i=\sum_{\text{内部结点 }v}w(v)
@@ -1400,8 +1412,8 @@ bool MergeReadWriteCost(const MergePlan *T, long long *out) {
 </tr>
 </tbody></table>
 <p>四者可以组合：先置换选择生成不等长段，再按可用 k 选最佳合并计划，每次 k 路合并用败者树，配块缓冲执行读写。</p>
-<h3>本章综合回顾</h3>
-<h4>排序条件与公式速查</h4>
+<h3 id="section-topic-2" tabindex="-1">本章综合回顾</h3>
+<h4 id="section-topic-3" tabindex="-1">排序条件与公式速查</h4>
 <table>
 <thead>
 <tr>
@@ -1496,7 +1508,7 @@ bool MergeReadWriteCost(const MergePlan *T, long long *out) {
 <td>r≥2，q∈[0,k−2]</td>
 </tr>
 </tbody></table>
-<h4>稳定性与实现细节清单</h4>
+<h4 id="section-topic-4" tabindex="-1">稳定性与实现细节清单</h4>
 <ul>
 <li><input disabled="" type="checkbox"> 记录交换完整，value/原编号不能与 key 脱离。</li>
 <li><input disabled="" type="checkbox"> 直接插入只移动严格大于的记录；稳定折半插入找首个严格大的位置。</li>
@@ -1506,7 +1518,7 @@ bool MergeReadWriteCost(const MergePlan *T, long long *out) {
 <li><input disabled="" type="checkbox"> 原输入无重复只能观察这次排列，不能证明算法稳定。</li>
 <li><input disabled="" type="checkbox"> 多字段稳定多趟先次后主；带原编号作次 key 是另一种显式排序规则。</li>
 </ul>
-<h4>复杂度、边界与外部排序清单</h4>
+<h4 id="section-topic-5" tabindex="-1">复杂度、边界与外部排序清单</h4>
 <ul>
 <li><input disabled="" type="checkbox"> 直接插入与带停止冒泡有序时可线性；折半插入仍可能大量移动。</li>
 <li><input disabled="" type="checkbox"> 希尔界依赖增量；本版折半 gap 最后必须 1。</li>
@@ -1525,7 +1537,7 @@ bool MergeReadWriteCost(const MergePlan *T, long long *out) {
 <li><input disabled="" type="checkbox"> 最佳归并先补零权虚叶；最小 WPL 与最少趟数区分。</li>
 <li><input disabled="" type="checkbox"> 本章文件归并函数只处理一次多路合并；完整外排还须段生成、计划和文件管理。</li>
 </ul>
-<h4>典型复习小题与解释</h4>
+<h4 id="section-topic-6" tabindex="-1">典型复习小题与解释</h4>
 <p>以下为自拟回顾题，不对应教材试题精选或官方解析。</p>
 <ol>
 <li>**相等记录从未直接互换，算法就一定稳定吗？**不一定。希尔、简单选择、堆都可通过与第三条记录远距离交换，使相等记录间接逆序。</li>
@@ -1541,7 +1553,7 @@ bool MergeReadWriteCost(const MergePlan *T, long long *out) {
 <li>**6 段做 3 路最佳归并要补多少虚段？**q=1，使 7 个叶满足 (7−1)%2=0；虚段权 0，不产生真实 I/O。</li>
 <li>**Huffman 树更深是否说明外排更慢？**不能只看最大深度；加权总搬运量取决于段长×深度，长段浅、短段深可能减少 WPL。</li>
 </ol>
-<h4>使用说明与参考</h4>
+<h4 id="section-topic-7" tabindex="-1">使用说明与参考</h4>
 <p>本页按用户给定目录独立整理，包含计数排序与全部外部排序小节；没有提供教材书页全文，因此不声称复刻全部题目、逐字表述或官方答案。精确计数与中间状态均注明采用的实现。</p>
 <ul>
 <li><a href="https://wap.phei.com.cn/module/goods/wssd_content.jsp?bookid=68851">电子工业出版社：2027 数据结构考研复习指导</a>：书目与章节目录参考。</li>
