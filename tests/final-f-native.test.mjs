@@ -22,6 +22,7 @@ const matchInput = { text: 'aaaa', pattern: 'aa' };
 const graphInput = { nodes: ['A', 'B', 'C', 'D'], edges: [['A','B',2], ['A','C',2], ['B','D',3], ['C','D',3]] };
 const declaration = 'unsigned long text[]={97,97,97,97}, pat[]={97,97}; int found[121];';
 const printMatches = 'for(int i=0;i<n;++i) printf("%d ",found[i]);';
+const checkEmptyMatch = call => 'found[0] = -1; if (' + call + ' != 1 || found[0] != 0) return 1;';
 
 const fixtures = [
   ['括号匹配', bracket({ text: '([)]' }),
@@ -33,14 +34,17 @@ const fixtures = [
   ['表达式求值', evaluate({ expression: '8 2 3 - /', mode: 'postfix' }),
     'double result; if(!evaluate_expression("8 2 3 - /",true,&result)) return 1; printf("%.8g ",result); if(evaluate_expression("2/0",false,&result))return 2;',
     result => String(result.value)],
-  ['朴素匹配', naive(matchInput), declaration + 'int n=naive_match(text,4,pat,2,found);' + printMatches,
+  ['朴素匹配', naive(matchInput),
+    declaration + 'int n=naive_match(text,4,pat,2,found);' + printMatches + checkEmptyMatch('naive_match(text,4,pat,0,found)'),
     result => result.join(' ')],
-  ['KMP 改进前', kmp({ ...matchInput, mode: 'next' }), declaration + 'int n=kmp(text,4,pat,2,found);' + printMatches,
+  ['KMP 改进前', kmp({ ...matchInput, mode: 'next' }),
+    declaration + 'int n=kmp(text,4,pat,2,found);' + printMatches + checkEmptyMatch('kmp(text,4,pat,0,found)'),
     result => result.join(' ')],
   ['KMP 改进前构表回退', kmp({ text: 'ababaababaca', pattern: 'ababaca', mode: 'next' }),
     'unsigned long text[]={97,98,97,98,97,97,98,97,98,97,99,97}, pat[]={97,98,97,98,97,99,97}; int found[121]; int n=kmp(text,12,pat,7,found);' + printMatches,
     result => result.join(' ')],
-  ['KMP 改进后', kmp({ ...matchInput, mode: 'nextval' }), declaration + 'int n=kmp(text,4,pat,2,true,found);' + printMatches,
+  ['KMP 改进后', kmp({ ...matchInput, mode: 'nextval' }),
+    declaration + 'int n=kmp(text,4,pat,2,true,found);' + printMatches + checkEmptyMatch('kmp(text,4,pat,0,true,found)'),
     result => result.join(' ')],
   ['表达式 DAG', dag({ expression: '(2+3)*(2+3)' }),
     'FNode nodes[64]; double cache[64]; int n,root; if(!expression_dag("(2+3)*(2+3)",nodes,&n,&root,cache))return 1; printf("%.8g %d %d %d",cache[root],n,nodes[root].left,nodes[root].right);',

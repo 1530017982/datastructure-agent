@@ -1,18 +1,38 @@
 import { validateGraphInput } from './validate-util.js';
 
-const SOURCE_VERSION = 'prim-c-v1';
+const SOURCE_VERSION = 'prim-c-v2';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void prim(int graph[][MAX], int start, int n) {' },
-  { lineId: 'init-key', text: '  int key[MAX]; bool inMST[MAX] = {0};' },
-  { lineId: 'set-key', text: '  for (int i = 0; i < n; i++) key[i] = INF;' },
+  { lineId: 'init-key', text: '  int key[MAX];' },
+  { lineId: 'init-parent', text: '  int parent[MAX];' },
+  { lineId: 'init-in-mst', text: '  bool inMST[MAX] = {0};' },
+  { lineId: 'set-key-loop', text: '  for (int i = 0; i < n; i++) {' },
+  { lineId: 'set-key', text: '    key[i] = INF;' },
+  { lineId: 'set-parent', text: '    parent[i] = -1;' },
+  { lineId: 'set-key-end', text: '  }' },
   { lineId: 'start-key', text: '  key[start] = 0;' },
   { lineId: 'loop', text: '  for (int count = 0; count < n; count++) {' },
-  { lineId: 'find-min', text: '    int u = findMinKey(key, inMST);' },
-  { lineId: 'mark-mst', text: '    if (u == -1) break; inMST[u] = 1;' },
+  { lineId: 'min-vertex-init', text: '    int u = -1;' },
+  { lineId: 'scan-vertices', text: '    for (int i = 0; i < n; ++i) {' },
+  { lineId: 'check-key', text: '      if (!inMST[i] && key[i] != INF &&' },
+  { lineId: 'compare-min-key', text: '          (u < 0 || key[i] < key[u])) {' },
+  { lineId: 'find-min', text: '        u = i;' },
+  { lineId: 'check-key-end', text: '      }' },
+  { lineId: 'scan-vertices-end', text: '    }' },
+  { lineId: 'unreachable-check', text: '    if (u == -1) {' },
+  { lineId: 'stop-unreachable', text: '      break;' },
+  { lineId: 'unreachable-end', text: '    }' },
+  { lineId: 'mark-mst', text: '    inMST[u] = 1;' },
   { lineId: 'loop-neighbors', text: '    for (int v = 0; v < n; v++) {' },
-  { lineId: 'check-relax', text: '      if (!inMST[v] && graph[u][v] != INF && graph[u][v] < key[v]) {' },
-  { lineId: 'update-key', text: '        key[v] = graph[u][v]; parent[v] = u;' },
-  { lineId: 'end', text: '      }\n    }\n  }\n}' }
+  { lineId: 'check-relax', text: '      if (!inMST[v] && graph[u][v] != INF) {' },
+  { lineId: 'compare-key', text: '        if (graph[u][v] < key[v]) {' },
+  { lineId: 'update-key', text: '          key[v] = graph[u][v];' },
+  { lineId: 'update-parent', text: '          parent[v] = u;' },
+  { lineId: 'compare-key-end', text: '        }' },
+  { lineId: 'neighbor-check-end', text: '      }' },
+  { lineId: 'neighbor-loop-end', text: '    }' },
+  { lineId: 'mst-loop-end', text: '  }' },
+  { lineId: 'end', text: '}' }
 ];
 
 export function generatePrimSteps(input) {
@@ -67,7 +87,7 @@ export function generatePrimSteps(input) {
 
     if (uIdx === -1) {
       isDisconnected = true;
-      record('mark-mst', 'mark-mst', `图不连通，存在无法到达的顶点，提前结束。`);
+      record('mark-mst', 'stop-unreachable', `图不连通，存在无法到达的顶点，提前结束。`);
       break;
     }
 

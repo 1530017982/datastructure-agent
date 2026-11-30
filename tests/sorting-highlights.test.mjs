@@ -12,6 +12,18 @@ import { generateQuickSortSteps } from '../shared/algorithms/final/a/quick-sort.
 import { generateHeapSortSteps } from '../shared/algorithms/final/a/heap-sort.js';
 import { generateMergeSortSteps } from '../shared/algorithms/final/a/merge-sort.js';
 
+test('sorting explanations identify phase boundaries and explain trivial inputs', () => {
+  const bubble = generateBubbleSteps([2, 2, 1]).steps;
+  assert.match(describeSortAction(bubble[1]), /两值相等，保留原有顺序/);
+  assert.match(describeSortAction(bubble.find(step => step.event === 'pass-end')), /最大值 2.*A\[2\].*下一轮只比较 A\[0…1\]/);
+  assert.match(describeSortAction(generateQuickSortSteps([]).steps[0]), /输入为空，无需比较/);
+  assert.match(describeSortAction(generateMergeSortSteps([5]).steps.at(-1)), /只有一项 5/);
+
+  const quick = generateQuickSortSteps([4, 2, 7, 1, 5]).steps;
+  assert.match(describeSortAction(quick.find(step => step.event === 'init-pointers')), /A\[0\].*A\[4\].*先从右侧/);
+  assert.match(describeSortAction(quick.find(step => step.event === 'place-pivot')), /枢轴 4 写回 A\[2\].*左侧.*右侧/);
+});
+
 // Exercise the actual SVG frame builder without a browser or animation timers.
 function frameCells(step) {
   const previousDocument = globalThis.document;
@@ -189,6 +201,13 @@ test('merge picks and copies use original-array positions, including right runs 
   for (const step of steps.filter(step => step.event === 'compare')) {
     assert.deepEqual(marked(step, 'is-comparing'), [step.variables.i, step.variables.j].sort((a, b) => a - b));
   }
+
+  const leftDrain = steps.find(step => step.lineId === 'pick-remain');
+  assert.match(describeSortAction(leftDrain), /右段已经读完/);
+  const ascending = generateMergeSortSteps([1, 2, 3, 4]);
+  const rightDrain = ascending.steps.find(step => step.lineId === 'pick-remain-right');
+  assert.match(describeSortAction(rightDrain), /左段已经读完/);
+  assert.match(ascending.sourceLines.find(line => line.lineId === rightDrain.lineId).text, /a\[j\+\+\]/);
 });
 
 test('merge explanation shows why an equal element is taken from the left half', () => {
@@ -209,6 +228,15 @@ test('heap construction has no settled suffix; extraction settles it and binary 
   assert.deepEqual(marked(heap.steps.find(step => step.event === 'swap'), 'is-sorted'), [2]);
   const binary = generateSteps([1, 3, 5, 7, 9], 7);
   assert.deepEqual(marked(binary.steps.find(step => step.event === 'move-left'), 'is-excluded'), [0, 1, 2]);
+
+  const rising = generateHeapSortSteps([1, 2, 3]);
+  const updates = rising.steps.filter(step => step.event === 'update-largest').slice(0, 2);
+  assert.deepEqual(updates.map(step => step.lineId), ['update-largest-l', 'update-largest-r']);
+  for (const [index, step] of updates.entries()) {
+    const side = index === 0 ? '左' : '右';
+    assert.match(describeSortAction(step), new RegExp(side + '孩子更大'));
+    assert.deepEqual(new Set(aSortMarks(step).focus), new Set([step.variables.largest]));
+  }
 });
 
 test('heap extraction settles the maximum, shrinks the heap, and follows the sinking node', () => {

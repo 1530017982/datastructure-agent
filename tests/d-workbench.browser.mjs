@@ -2,6 +2,7 @@ import { selectWorkbenchAlgorithm } from './select-workbench-algorithm.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { describeSearchStep } from '../frontend/src/features/workbench/search-step.js';
 
 const { chromium } = await import(process.env.TEST_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -243,6 +244,9 @@ try {
       assert.equal(await page.locator('#code-lines .active').getAttribute('data-line-id'),run.steps[step].lineId,id);
       assert.doesNotMatch(await view.innerText(),/undefined|NaN/);
       assert.equal(await page.locator('.bsviz-caption').textContent(), run.steps[step].description);
+      const guidance = describeSearchStep(run.steps[step], run.steps[step - 1]);
+      assert.equal(await page.locator('#question-input').getAttribute('placeholder'), guidance.question);
+      assert.ok((await page.locator('[data-explain-host] .bsviz-status').textContent()).includes(guidance.detail), id);
       await checkFrame(animation, run.steps[step]);
       const avlReconnect = avl && {
         'LR-1': '15 上升为子树根，接到 20 的左侧。',
@@ -285,7 +289,9 @@ try {
       data:{runId:run.runId,stepIndex:1,question:'解释这一步',hintLevel:2}
     });
     assert.equal(answer.status(),200);
-    assert.deepEqual((await answer.json()).stepRefs[0].variables,run.steps[1].variables);
+    const feedback = await answer.json();
+    assert.deepEqual(feedback.stepRefs[0].variables,run.steps[1].variables);
+    assert.ok(feedback.answer.includes(describeSearchStep(run.steps[1], run.steps[0]).detail), id);
     await page.click('#c-edit');
     if(tree)await page.fill('#c-queries','');else await page.fill('#d-target','');
     const buildPending=page.waitForResponse(response=>response.url().endsWith('/api/algorithms/'+id+'/runs'));

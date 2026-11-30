@@ -25,7 +25,10 @@ try{
 
  await page.click('#nextBtn');assert.equal(await page.locator('#varMid').innerText(),'2');assert.equal(await page.locator('#varValue').innerText(),'5');
  assert.equal(await page.locator('#code-lines li.active').getAttribute('data-line-id'),'calc-mid');
+ assert.match(await page.locator('#question-input').getAttribute('placeholder'),/取哪个下标/);
  await page.locator('#visualization-panel').focus();await page.keyboard.press('ArrowRight');assert.match(await page.locator('#stepText').innerText(),/第 3 步/);assert.equal(await page.locator('#varMid').innerText(),'未计算');
+ assert.match(await page.locator('#question-input').getAttribute('placeholder'),/更新左边界/);
+ assert.match(await page.locator('[data-explain-host] .bsviz-status').textContent(), /A\[2\] = 5 < 7.*\[3, 4\]/);
  await page.click('#resetBtn');assert.match(await page.locator('#stepText').innerText(),/第 1 步/);assert.equal(await page.inputValue('#targetInput'),'7');
  await page.click('#playBtn');await page.waitForFunction(()=>document.querySelector('#stepText').textContent.includes('第 5 步'));
  assert.equal(await page.locator('#nextBtn').isDisabled(),true);assert.equal(await page.locator('#playBtn').isDisabled(),true);assert.match(await page.locator('#step-description').innerText(),/下标 3/);

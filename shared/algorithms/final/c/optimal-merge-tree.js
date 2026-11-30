@@ -1,6 +1,6 @@
 import { integers, objectInput, checkedAdd, recorder, sourceLines, LIMITS } from './util.js';
 import { OPTIMAL_SOURCE } from './sources.js';
-export const SOURCE_VERSION = 'c-optimal-merge-v1';
+export const SOURCE_VERSION = 'c-optimal-merge-v2';
 export const SOURCE_LINES = sourceLines(OPTIMAL_SOURCE, 'optimal');
 export const DEFAULT_INPUT = { weights: [2, 3, 7] };
 

@@ -1,4 +1,5 @@
 import { arraySearch } from '../workbench/array-search.js';
+import { describeSearchStep } from '../workbench/search-step.js';
 import { activeHeapSize, aSortMarks, describeSortAction, isASort } from './a-sort-state.js';
 import { createExplanationPanel } from './explanation-panel.js';
 /**
@@ -126,11 +127,13 @@ export function describeStep(step) {
     return '第 ' + (step.stepIndex + 1) + ' 步 ｜ 目标 ' + step.target + block + position + ' ｜ 已比较 ' + comparisons + ' 次';
   }
   if (step.algorithm === 'bubble-sort') {
+    const position = '第 ' + (step.stepIndex + 1) + ' 步';
+    if (step.done) return position + ' ｜ 升序结果：[' + step.array.join(', ') + ']';
+    if (step.event === 'init') return position + ' ｜ 元素数量 ' + step.array.length;
     const { pass, index, sortedFrom } = step.variables;
-    const round = pass ? '第 ' + pass + ' 趟' : '尚未开始比较';
     const pair = Number.isInteger(index) && index + 1 < step.array.length
       ? ' ｜ A[' + index + ']=' + step.array[index] + '，A[' + (index + 1) + ']=' + step.array[index + 1] : '';
-    return '第 ' + (step.stepIndex + 1) + ' 步 ｜ ' + round + pair + ' ｜ 已就位 ' + (step.array.length - sortedFrom) + ' 项';
+    return position + ' ｜ 第 ' + pass + ' 趟' + pair + ' ｜ 已就位 ' + (step.array.length - sortedFrom) + ' 项';
   }
   if (step.algorithm === 'custom-array') return `第 ${step.stepIndex + 1} 步：${step.description}`;
   const { array = [], target, variables = {}, event, done, result } = step;
@@ -160,9 +163,9 @@ export function describeStep(step) {
  */
 export function describeTransition(previous, current) {
   if (!current) return '';
-  if (isASort(current.algorithm)) return describeSortAction(current);
+  if (isASort(current.algorithm) || current.algorithm === 'bubble-sort') return describeSortAction(current);
   if (arraySearch(current.algorithm)) return current.description;
-  if (current.algorithm === 'bubble-sort' || current.algorithm === 'custom-array') return current.description;
+  if (current.algorithm === 'custom-array') return current.description;
   /* 自定义代码：只说"第几步、哪一行"，不要编 left/right */
   if (current.algorithm === 'custom-engine') {
     const line = (current.variables && current.variables.line) ?? Number(current.lineId) ?? null;
@@ -425,9 +428,11 @@ export function createVisualization(container, {
 
     track.replaceChildren(...frame.cells);
     track.dataset.anim = !step ? 'none' : step.array && step.array.length === 0 ? 'empty' : step.event;
-    caption.textContent = describeTransition(previousStep, step);
+    const tracePrevious = step && steps[step.stepIndex - 1];
+    caption.textContent = describeTransition(step?.algorithm === 'binary-search' ? tracePrevious : previousStep, step);
     caption.dataset.kind = track.dataset.anim;   // 供 CSS 区分命中/未找到/空数组的配色
-    status.textContent = describeStep(step);
+    const search = describeSearchStep(step, tracePrevious);
+    status.textContent = search ? `第 ${step.stepIndex + 1} 步 ｜ ${search.detail}` : describeStep(step);
     updateTimeline(step);
 
     flipPointers(before, frame.pointers, reduced);

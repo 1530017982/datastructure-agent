@@ -1,17 +1,32 @@
-const SOURCE_VERSION = 'merge-c-v3';
+const SOURCE_VERSION = 'merge-c-v4';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void merge_sort(long long a[], int low, int high) {' },
-  { lineId: 'base-check', text: '  if (low >= high) return;' },
+  { lineId: 'base-check', text: '  if (low >= high) {' },
+  { lineId: 'base-return', text: '    return;' },
+  { lineId: 'base-end', text: '  }' },
   { lineId: 'calc-mid', text: '  int mid = low + (high - low) / 2;' },
   { lineId: 'recurse-left', text: '  merge_sort(a, low, mid);' },
   { lineId: 'recurse-right', text: '  merge_sort(a, mid + 1, high);' },
-  { lineId: 'declare', text: '  long long temp[100]; int i = low, j = mid + 1, k = 0;' },
-  { lineId: 'compare', text: '  while (i <= mid && j <= high) {' },
-  { lineId: 'pick-left', text: '    if (a[i] <= a[j]) temp[k++] = a[i++];' },
-  { lineId: 'pick-right', text: '    else temp[k++] = a[j++];' },
+  { lineId: 'declare', text: '  long long temp[100];' },
+  { lineId: 'init-left', text: '  int i = low;' },
+  { lineId: 'init-right', text: '  int j = mid + 1;' },
+  { lineId: 'init-temp-index', text: '  int k = 0;' },
+  { lineId: 'while-merge', text: '  while (i <= mid && j <= high) {' },
+  { lineId: 'compare', text: '    if (a[i] <= a[j]) {' },
+  { lineId: 'pick-left', text: '      temp[k++] = a[i++];' },
+  { lineId: 'else', text: '    } else {' },
+  { lineId: 'pick-right', text: '      temp[k++] = a[j++];' },
+  { lineId: 'branch-end', text: '    }' },
   { lineId: 'while-end', text: '  }' },
-  { lineId: 'pick-remain', text: '  while (i <= mid) temp[k++] = a[i++]; while (j <= high) temp[k++] = a[j++];' },
-  { lineId: 'copy-back', text: '  for (int p = 0; p < k; p++) a[low + p] = temp[p];' },
+  { lineId: 'remain-left-loop', text: '  while (i <= mid) {' },
+  { lineId: 'pick-remain', text: '    temp[k++] = a[i++];' },
+  { lineId: 'remain-left-end', text: '  }' },
+  { lineId: 'remain-right-loop', text: '  while (j <= high) {' },
+  { lineId: 'pick-remain-right', text: '    temp[k++] = a[j++];' },
+  { lineId: 'remain-right-end', text: '  }' },
+  { lineId: 'copy-loop', text: '  for (int p = 0; p < k; p++) {' },
+  { lineId: 'copy-back', text: '    a[low + p] = temp[p];' },
+  { lineId: 'copy-end', text: '  }' },
   { lineId: 'done', text: '}' },
 ];
 
@@ -77,7 +92,7 @@ export function generateMergeSortSteps(input) {
     }
     while (j <= high) { 
       temp.push(array[j]); state.temp = [...temp]; state.j = j + 1; state.k = k + 1;
-      record('pick', 'pick-remain', `右剩余 A[${j}] 放入临时数组。`, { pickedValue: array[j], readIndex: j });
+      record('pick', 'pick-remain-right', `右剩余 A[${j}] 放入临时数组。`, { pickedValue: array[j], readIndex: j });
       j++; k++;
     }
 
@@ -88,7 +103,7 @@ export function generateMergeSortSteps(input) {
       record('copy', 'copy-back', `将 temp[${p}] 写回 A[${low + p}]。`);
     }
     state.p = null;
-    record('merge', 'copy-back', `区间 [${low}, ${high}] 合并完成。`);
+    record('merge', 'copy-end', `区间 [${low}, ${high}] 合并完成。`);
   }
 
   mergeSort(0, array.length - 1);

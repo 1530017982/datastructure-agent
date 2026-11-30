@@ -1,7 +1,7 @@
 import { treeInput, integer, recorder, sourceLines } from './util.js';
 import { treeStore, btreeKeys } from './tree-util.js';
 import { BTREE_SOURCE } from './sources.js';
-export const SOURCE_VERSION = 'c-b-tree-v1';
+export const SOURCE_VERSION = 'c-b-tree-v2';
 export const SOURCE_LINES = sourceLines(BTREE_SOURCE, 'btree');
 export const DEFAULT_INPUT = { keys: [10, 20, 5, 6], queries: [6, 7], t: 2 };
 

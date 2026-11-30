@@ -5,6 +5,7 @@ import { selectWorkbenchAlgorithm } from './select-workbench-algorithm.mjs';
 import { restoreBinarySearchTreeRun } from '../shared/algorithms/final/g/binary-search-tree.js';
 import { isBinaryTraversal } from '../frontend/src/features/workbench/g-algorithms.js';
 import { framePhases } from '../frontend/src/features/workbench/g-state.js';
+import { describeTreeStep, treeStepPrompt } from '../frontend/src/features/workbench/tree-step.js';
 
 const { chromium } = await import(process.env.TEST_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -257,6 +258,15 @@ async function assertStep(page, run, index) {
   { index, lineId: step.lineId });
   assert.equal(await page.locator('#step-description').textContent(), step.description);
   assert.equal(await page.locator('[data-explain-host] .bsviz-caption').textContent(), step.description);
+  const guidance = treeStepPrompt(step);
+  if (guidance) {
+    const { placeholder, detail } = await page.evaluate(() => ({
+      placeholder: document.querySelector('#question-input').placeholder,
+      detail: document.querySelector('[data-explain-host] .bsviz-status').textContent,
+    }));
+    assert.equal(placeholder, guidance.question);
+    assert.ok(detail.includes(describeTreeStep(step).join(' ｜ ')), step.algorithm + ' ' + step.lineId);
+  }
   const visible = page.locator('[data-viz-engine="plus-g"] .avc-svg');
   assert.ok(await visible.count(), step.algorithm);
   assert.doesNotMatch((await visible.allTextContents()).join(' '), /渲染失败|undefined|NaN/);
@@ -352,6 +362,11 @@ try {
       await ruler.press('Home');
     }
     if (id === 'huffman-coding') {
+      const copy = page.locator('#code-lines [data-line-id="copy"]');
+      assert.deepEqual(await copy.evaluate(row => [row.textContent, row.nextElementSibling.textContent]), [
+        '    for (i = 0; i < depth; ++i) {',
+        '      codes[id][i] = path[i];',
+      ]);
       await assertHuffmanLayout(page);
       await page.locator('[data-viz-full]').click();
       await assertHuffmanLayout(page);
@@ -400,10 +415,12 @@ try {
       data: { runId: run.runId, stepIndex: currentIndex, question: '这一步发生了什么？', hintLevel: 2 },
     });
     assert.equal(answer.status(), 200, id);
-    const { stepRefs } = await answer.json();
+    const { stepRefs, answer: text } = await answer.json();
     assert.equal(stepRefs[0].algorithm, id);
     assert.equal(stepRefs[0].stepIndex, currentIndex);
     assert.deepEqual(stepRefs[0].variables, run.steps[currentIndex].variables);
+    const details = describeTreeStep(run.steps[currentIndex]);
+    if (details) assert.ok(text.includes(details[0]));
     await page.click('#resetBtn');
     await assertStep(page, run, 0);
   }

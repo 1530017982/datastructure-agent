@@ -1,4 +1,4 @@
-const SOURCE_VERSION = 'selection-c-v2';
+const SOURCE_VERSION = 'selection-c-v3';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void selection_sort(long long a[], int n) {' },
   { lineId: 'loop-i', text: '  for (int i = 0; i < n - 1; ++i) {' },
@@ -9,7 +9,9 @@ const SOURCE_LINES = [
   { lineId: 'if-end', text: '      }' },
   { lineId: 'loop-end', text: '    }' },
   { lineId: 'check-swap', text: '    if (minIndex != i) {' },
-  { lineId: 'swap', text: '      long long t = a[i]; a[i] = a[minIndex]; a[minIndex] = t;' },
+  { lineId: 'swap-hold', text: '      long long t = a[i];' },
+  { lineId: 'swap-min', text: '      a[i] = a[minIndex];' },
+  { lineId: 'swap', text: '      a[minIndex] = t;' },
   { lineId: 'swap-end', text: '    }' },
   { lineId: 'outer-loop-end', text: '  }' },
   { lineId: 'done', text: '}' },

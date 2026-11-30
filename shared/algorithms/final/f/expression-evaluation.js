@@ -5,21 +5,34 @@ const source = fSource('expression-evaluation', convertSource + arithmeticSource
 bool evaluate_expression(const char *text, bool postfix, double *result) { // @init
   FToken output[64];
   int n = postfix ? f_tokens(text, true, output) : f_postfix(text, output); // @postfix
-  if (n < 0) return false;
-  double stack[64]; int top = 0;
+  if (n < 0) {
+    return false;
+  }
+  double stack[64];
+  int top = 0;
   for (int i = 0; i < n; ++i) {
-    if (output[i].op == 0) stack[top++] = output[i].value; // @value-push
-    else {
-      if (top < 2) return false; // @underflow
-      double right = stack[--top], left = stack[--top], value;
-      if (!f_calculate(output[i].op, left, right, &value)) return false; // @arithmetic
+    if (output[i].op == 0) {
+      stack[top++] = output[i].value; // @value-push
+    } else {
+      if (top < 2) {
+        return false; // @underflow
+      }
+      double right = stack[--top];
+      double left = stack[--top];
+      double value;
+      if (!f_calculate(output[i].op, left, right, &value)) {
+        return false; // @arithmetic
+      }
       stack[top++] = value; // @compute
     }
   }
-  if (top != 1) return false; // @residue
-  *result = stack[0]; return true; // @done
+  if (top != 1) {
+    return false; // @residue
+  }
+  *result = stack[0]; // @done
+  return true;
 }
-`);
+`, 2);
 
 export function generateExpressionEvaluationSteps(input) {
   const text = expressionInput(input);

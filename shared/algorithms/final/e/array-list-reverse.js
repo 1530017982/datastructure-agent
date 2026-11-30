@@ -1,8 +1,13 @@
 // shared/algorithms/final/e/array-list-reverse.js
-const SOURCE_VERSION = 'array-list-reverse-c-v1';
+const SOURCE_VERSION = 'array-list-reverse-c-v2';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void array_reverse(int arr[], int len) {' },
-  { lineId: 'loop-swap', text: '  for(int i=0;i<len/2;i++){ int t=arr[i]; arr[i]=arr[len-1-i]; arr[len-1-i]=t; }' },
+  { lineId: 'swap-loop', text: '  for (int i = 0; i < len / 2; ++i) {' },
+  { lineId: 'right-index', text: '    int j = len - 1 - i;' },
+  { lineId: 'save-left', text: '    int temp = arr[i];' },
+  { lineId: 'assign-left', text: '    arr[i] = arr[j];' },
+  { lineId: 'loop-swap', text: '    arr[j] = temp;' },
+  { lineId: 'swap-loop-end', text: '  }' },
   { lineId: 'done', text: '}' },
 ];
 

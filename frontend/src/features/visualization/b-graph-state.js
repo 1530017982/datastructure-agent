@@ -3,6 +3,7 @@ import { createTraversalList } from './b-traversal-list.js';
 import { createStateTable } from './state-table.js';
 import { compactLabel } from './trace-animation.js';
 import { createUnemittedVertices, unemittedAfterCycle } from './topological-cycle-state.js';
+import { rootOf } from './graph-explanation.js';
 
 function showVertexOrder(row, { title, values, detail, added, finished = false, emptyText }) {
   const last = values.length - 1;
@@ -91,11 +92,6 @@ const edgeKey = edge => JSON.stringify(edge);
 export function isKruskalRejection(step, previous) {
   return step.event === 'check-root' && previous?.event === 'check-root' &&
     edgeKey(step.variables.currentEdge) === edgeKey(previous.variables.currentEdge);
-}
-
-function rootOf(parent, vertex) {
-  while (parent[vertex] !== vertex) vertex = parent[vertex];
-  return vertex;
 }
 
 export function createKruskalState(run) {

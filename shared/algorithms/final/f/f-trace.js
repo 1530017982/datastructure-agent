@@ -1,10 +1,10 @@
 import { defineSource, createTrace } from '../g/g-trace.js';
 
-export function fSource(algorithm, code) {
+export function fSource(algorithm, code, revision = 1) {
   return defineSource(algorithm, code.trim().split('\n').map((line, index) => {
     const match = /^(.*?)\s*\/\/ @([\w-]+)$/.exec(line);
     return match ? [match[2], match[1]] : ['source-' + (index + 1), line];
-  }));
+  }), revision);
 }
 
 export function fTrace(source, state) {

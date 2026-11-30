@@ -1,6 +1,6 @@
 import { objectInput, integers, integer, LIMITS, stableEntryOrder, recorder, sourceLines } from './util.js';
 import { REPLACEMENT_SOURCE } from './sources.js';
-export const SOURCE_VERSION = 'c-replacement-selection-v1';
+export const SOURCE_VERSION = 'c-replacement-selection-v2';
 export const SOURCE_LINES = sourceLines(REPLACEMENT_SOURCE, 'replacement');
 export const DEFAULT_INPUT = { array: [4, 5, 1, 2, 6], capacity: 2 };
 

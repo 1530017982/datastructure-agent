@@ -1,14 +1,30 @@
 // shared/algorithms/final/e/singly-linked-list-delete.js
-const SOURCE_VERSION = 'singly-linked-list-delete-c-v1';
+const SOURCE_VERSION = 'singly-linked-list-delete-c-v2';
 const NO_RESULT = Symbol('no-result');
 
 const SOURCE_LINES = [
   { lineId: 'struct', text: 'struct Node { int value; Node* next; };' },
   { lineId: 'init', text: 'Node* list_delete(Node* head, int pos) {' },
-  { lineId: 'check', text: '  if(pos < 0 || head == 0) return head;   /* pos 必须是非负整数且在表内 */' },
-  { lineId: 'delete-head', text: '  if(pos == 0){ Node* d = head; head = head->next; delete d; return head; }' },
-  { lineId: 'find-prev', text: '  Node* prev = head; for(int i=0;i<pos-1;i++){ if(prev == 0) return head; prev = prev->next; }' },
-  { lineId: 'delete-mid', text: '  if(prev == 0 || prev->next == 0) return head; Node* d = prev->next; prev->next = d->next; delete d;' },
+  { lineId: 'prev-init', text: '  Node* prev = head;' },
+  { lineId: 'find-prev', text: '  for (int i = 1; i < pos; ++i) {' },
+  { lineId: 'prev-empty', text: '    if (prev == 0) {' },
+  { lineId: 'prev-stop', text: '      break;' },
+  { lineId: 'prev-empty-end', text: '    }' },
+  { lineId: 'prev-advance', text: '    prev = prev->next;' },
+  { lineId: 'find-prev-end', text: '  }' },
+  { lineId: 'target-init', text: '  Node* removed = head;' },
+  { lineId: 'has-prev', text: '  if (pos > 0) {' },
+  { lineId: 'target-after-prev', text: '    removed = prev ? prev->next : 0;' },
+  { lineId: 'has-prev-end', text: '  }' },
+  { lineId: 'check', text: '  if (pos < 0 || removed == 0) {' },
+  { lineId: 'invalid-return', text: '    return head;' },
+  { lineId: 'invalid-end', text: '  }' },
+  { lineId: 'is-head', text: '  if (pos == 0) {' },
+  { lineId: 'delete-head', text: '    head = removed->next;' },
+  { lineId: 'is-after-prev', text: '  } else {' },
+  { lineId: 'delete-mid', text: '    prev->next = removed->next;' },
+  { lineId: 'unlink-end', text: '  }' },
+  { lineId: 'release', text: '  delete removed;' },
   { lineId: 'done', text: '  return head;' },
   { lineId: 'close', text: '}' },
 ];

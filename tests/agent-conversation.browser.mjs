@@ -40,6 +40,25 @@ try{
  let held;await page.route('**/api/agent/explain',route=>{held=route;});await page.fill('#question-input','为什么必须有序');await page.click('#send-btn');while(!held)await new Promise(r=>setTimeout(r,5));
  await page.fill('#targetInput','7');await held.fulfill({status:200,contentType:'application/json',body:JSON.stringify({answer:'不该出现的旧回答'})}).catch(()=>{});await page.waitForTimeout(50);
  assert.equal(await page.getByText('不该出现的旧回答',{exact:true}).count(),0);assert.equal(await page.locator('#send-btn').isDisabled(),true);
+ await page.unroute('**/api/agent/explain');
+ await page.goto(base + '/#workbench?algorithm=quick-sort');
+ if (await page.locator('#tutor-window').isVisible()) await page.click('#tutor-close');
+ await page.fill('#arrInput', '4, 2, 7, 1, 5');
+ await page.click('#startBtn');
+ const timeline = page.locator('[data-tl-ruler]');
+ const questionBox = page.locator('#question-input');
+ await page.waitForFunction(() => Number(document.querySelector('[data-tl-ruler]')?.getAttribute('aria-valuemax')) > 1);
+ assert.match(await questionBox.getAttribute('placeholder'), /算法从哪里开始/);
+ await timeline.press('ArrowRight');
+ assert.match(await questionBox.getAttribute('placeholder'), /枢轴/);
+ await page.click('#tutor-toggle');
+ await page.fill('#question-input', '保留这条草稿');
+ await page.click('#tutor-close');
+ await timeline.press('End');
+ assert.match(await questionBox.getAttribute('placeholder'), /运行结束/);
+ await timeline.press('Home');
+ assert.match(await questionBox.getAttribute('placeholder'), /算法从哪里开始/);
+ assert.equal(await questionBox.inputValue(), '保留这条草稿');
  assert.deepEqual(errors,[]);
- console.log('Browser passed: server history follows questions/steps, close preserves conversation, retry keeps IDs, new run isolates history, stale response is ignored, no knowledge citation appears.');
+ console.log('Browser passed: conversation and retry behavior, quick-sort prompts follow step changes, and drafts survive seeking.');
 }finally{await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

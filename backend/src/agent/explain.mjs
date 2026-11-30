@@ -5,6 +5,13 @@ import { gVariableText } from '../../../frontend/src/features/workbench/g-state.
 import { dataAlgorithm as cAlgorithm } from '../../../frontend/src/features/workbench/data-algorithms.js';
 import { arraySearch } from '../../../frontend/src/features/workbench/array-search.js';
 import { graphAlgorithm } from '../../../frontend/src/features/workbench/graph-algorithms.js';
+import { describeStringMatchStep } from '../../../frontend/src/features/workbench/string-match-step.js';
+import { describeSearchStep } from '../../../frontend/src/features/workbench/search-step.js';
+import { describeListStep } from '../../../frontend/src/features/workbench/list-step.js';
+import { describeStackMatrixStep } from '../../../frontend/src/features/workbench/stack-matrix-step.js';
+import { describeTreeStep } from '../../../frontend/src/features/workbench/tree-step.js';
+import { graphStepPrompt } from '../../../frontend/src/features/workbench/graph-step-prompts.js';
+import { describeGraphStep } from '../../../frontend/src/features/visualization/graph-explanation.js';
 import { getRun } from '../runs/store.js';
 import { checkRateLimit, reserveModelCall, finishModelCall, recordMockCall } from './rate-limit.js';
 import { guardOutput } from './output-guard.js';
@@ -135,6 +142,7 @@ async function explain(parsedBody, ctx = {}) {
   }
 
   const prefix = '[Mock开发模式] ';
+  const searchDetail = level >= 2 ? describeSearchStep(step, steps[idx - 1])?.detail : null;
   let answer = '';
 
   if (bst) {
@@ -144,49 +152,49 @@ async function explain(parsedBody, ctx = {}) {
       const keys = path.map(id => nodes[id].key);
       answer += ' 当前比较路径（键）：' + (keys.join(' → ') || '空') + '。';
     }
+    if (searchDetail) answer += ' ' + searchDetail;
     if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
   } else if(tree){
     answer=prefix+'层序遍历第 '+(stepNo+1)+' 步。'+step.description;
-    if(level>=2)answer+=' 当前队列（队首在左）：'+(step.variables.queue.map(entry=>entry.id+'（第'+entry.level+'层）').join('、')||'空')+'。';
+    if (level >= 2) answer += ' ' + describeTreeStep(step).join('。') + '。';
     if(level===3 && steps[idx+1])answer+=' 下一步：'+steps[idx+1].description;
   } else if (e) {
     answer = prefix + e.title + '第 ' + (stepNo + 1) + ' 步。' + step.description;
     if (level >= 2) {
-      const details = e.fields.map(([key, label]) => label + '：' + eVariableText(key, step, run.input, steps[idx - 1]));
-      answer += ' ' + details.join('；') + '。';
+      const detail = describeListStep(run, step) ?? describeStackMatrixStep(run, step);
+      if (detail) answer += ' ' + detail;
+      else {
+        const details = e.fields.map(([key, label]) => label + '：' + eVariableText(key, step, run.input, steps[idx - 1]));
+        answer += ' ' + details.join('；') + '。';
+      }
     }
     if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
   } else if (g) {
     answer = prefix + g.title + '第 ' + (stepNo + 1) + ' 步。' + step.description;
     if (level >= 2) {
-      const details = g.fields.map(([key, label]) => label + '：' + gVariableText(g, key, step.variables));
-      answer += ' ' + details.join('；') + '。';
+      const details = describeTreeStep(step) ?? g.fields.map(([key, label]) => label + '：' + gVariableText(g, key, step.variables));
+      answer += ' ' + details.join('。') + '。';
     }
+    if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
+  } else if (graphStepPrompt(step)) {
+    const { action, detail } = describeGraphStep(run, step);
+    answer = prefix + (graph?.name ?? c?.title ?? '并查集') + ' 第 ' + (stepNo + 1) + ' 步。' + action;
+    if (level >= 2 && detail) answer += ' ' + detail;
+    if (level === 1 && bfs) answer += ' 队列：' + (step.variables.queue.join(' → ') || '空') + '。';
+    if (level === 3 && bfs) answer += ' 发现顺序：' + (step.variables.discoveryOrder.join(' → ') || '暂无') + '。';
     if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
   } else if (c) {
     answer = prefix + c.title + '第 ' + (stepNo + 1) + ' 步。' + step.description;
-    if (level >= 2) answer += ' 当前状态：' + JSON.stringify(step.variables);
-    if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
-  } else if (uf) {
-    answer = prefix + '并查集第 ' + (stepNo + 1) + ' 步。' + step.description;
-    if (level >= 2) answer += ' 当前集合数量为 ' + step.variables.setCount + '，父节点表为 ' + JSON.stringify(step.variables.parent) + '。';
-    if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
-  } else if (bfs) {
-    const { queue, currentNode, currentEdge, discoveryOrder } = step.variables;
-    answer = prefix + 'BFS 第 ' + (stepNo + 1) + ' 步。' + step.description + ' 队列：' + (queue.join(' → ') || '空') + '。';
-    if (level >= 2) answer += ' 当前顶点：' + (currentNode ?? '无') + '；当前检查的边：' + (currentEdge?.join(' → ') ?? '无') + '。';
-    if (level === 3) answer += ' 发现顺序：' + (discoveryOrder.join(' → ') || '暂无') + '。';
-    if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
-  } else if (graph) {
-    answer = prefix + graph.name + ' 第 ' + (stepNo + 1) + ' 步。' + step.description;
     if (level >= 2) {
-      const details = graph.fields.map(([key, label]) => label + '：' + JSON.stringify(step.variables[key]));
-      answer += ' ' + details.join('；') + '。';
+      const details = describeStringMatchStep(run, step);
+      const detail = searchDetail ?? describeStackMatrixStep(run, step);
+      answer += detail ? ' ' + detail
+        : details?.length ? ' ' + details.join('。') + '。' : ' 当前状态：' + JSON.stringify(step.variables);
     }
     if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
   } else if (search) {
     answer = prefix + search.title + '第 ' + (stepNo + 1) + ' 步。' + step.description;
-    if (level >= 2) answer += ' 已比较 ' + step.variables.comparisons + ' 次。';
+    if (level >= 2) answer += ' 已比较 ' + step.variables.comparisons + ' 次。' + (searchDetail ? ' ' + searchDetail : '');
     if (level === 3 && steps[idx + 1]) answer += ' 下一步：' + steps[idx + 1].description;
   } else if (isSorting) {
     // 适配排序
@@ -238,5 +246,6 @@ async function explain(parsedBody, ctx = {}) {
     answer += `。目标 ${target}。${next}`;
   }
 
+  if (run.algorithm === 'binary-search' && searchDetail) answer += ' ' + searchDetail;
   return { status: 200, body: { runId, stepIndex: idx, hintLevel: level, answer, stepRefs, ...metadata, usage: { model: 'mock', cost: 0, mock: true } } };
 }

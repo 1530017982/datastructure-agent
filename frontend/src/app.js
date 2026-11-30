@@ -83,7 +83,14 @@ function mountWindow() {
   });
 }
 const listeners = new Set();
+const sourceList = $('code-lines');
 const sourceNodes = new Map();
+let sourceScrollTarget = null;
+sourceList.addEventListener('scrollend', () => { sourceScrollTarget = null; });
+const sourceResize = new ResizeObserver(() => {
+  revealSourceLine(sourceList.querySelector('[aria-current="step"]'));
+});
+sourceResize.observe(sourceList);
 const agent = createAgentChat($('agent-panel'), {embedded:true,onBeforeSend:()=>playback?.pause()});
 
 export function subscribeStep(listener) {
@@ -122,11 +129,43 @@ function publish(context) {
   document.dispatchEvent(new CustomEvent('workbench:step',{detail:context}));
 }
 function message(text, error=false) { $('msgBox').textContent=text;$('msgBox').className=error?'error':''; }
+function revealSourceLine(node) {
+  const height = sourceList.clientHeight;
+  if (!node || !height) return;
+
+  const scrollTop = sourceList.scrollTop;
+  const viewportTop = sourceList.getBoundingClientRect().top + sourceList.clientTop;
+  const line = node.getBoundingClientRect();
+  const lineTop = scrollTop + line.top - viewportTop;
+  const lineBottom = lineTop + line.height;
+  const alignTop = line.height > height;
+  const visibleAt = top => lineTop >= top - 1 &&
+    (alignTop ? lineTop <= top + 1 : lineBottom <= top + height + 1);
+
+  // A repeated step can keep its scroll, but a rapid seek must override an older target.
+  if (sourceScrollTarget !== null && visibleAt(sourceScrollTarget)) return;
+  if (visibleAt(scrollTop)) {
+    if (sourceScrollTarget !== null) {
+      sourceList.scrollTo({ top: scrollTop, behavior: 'instant' });
+      sourceScrollTarget = null;
+    }
+    return;
+  }
+
+  const top = alignTop || lineTop < scrollTop ? lineTop : lineBottom - height;
+  const next = Math.min(sourceList.scrollHeight - height, Math.max(0, Math.round(top)));
+  if (next === sourceScrollTarget) return;
+  sourceList.scrollTo({ top: next });
+  sourceScrollTarget = sourceList.scrollTop === next ? null : next;
+}
+
 function clearRun({ keepRequest = false } = {}) {
   if (!keepRequest) { generation++; pending?.abort(); pending=null; }
   playback?.destroy(); viz?.destroy(); playback=null;viz=null;run=null;
-  sourceNodes.clear(); $('code-lines').replaceChildren();
-  const placeholder=document.createElement('li');placeholder.textContent='开始分析后显示对应源码。';$('code-lines').append(placeholder);
+  sourceList.scrollTo({ top: 0, behavior: 'instant' });
+  sourceScrollTarget = null;
+  sourceNodes.clear(); sourceList.replaceChildren();
+  const placeholder=document.createElement('li');placeholder.textContent='开始分析后显示对应源码。';sourceList.append(placeholder);
   mountWindow();
   for (const id of variableIds) $(id).textContent = '—';
   if (selectedAlgorithm === 'binary-search') $('varMid').textContent = '未计算';
@@ -227,13 +266,7 @@ function render(state) {
     if(active)node.setAttribute('aria-current','step');
     else node.removeAttribute('aria-current');
   }
-  if (run.algorithm === 'custom-array') {
-    const list = $('code-lines');
-    const activeLine = sourceNodes.get(step.lineId).getBoundingClientRect();
-    const viewport = list.getBoundingClientRect();
-    if (activeLine.top < viewport.top) list.scrollTop += activeLine.top - viewport.top;
-    else if (activeLine.bottom > viewport.bottom) list.scrollTop += activeLine.bottom - viewport.bottom;
-  }
+  revealSourceLine(sourceNodes.get(activeId));
   publish({runId:run.runId,algorithm:run.algorithm,stepIndex:state.stepIndex,step,total:state.total,playing:state.playing,sourceVersion:run.sourceVersion});
 }
 
@@ -304,8 +337,8 @@ async function start(event) {
     }
     if(ticket!==generation)return;
     if (structured) clearRun({ keepRequest: true });
-    run=result;$('code-lines').replaceChildren();
-    for(const line of displaySourceLines(run)){const node=document.createElement('li');node.textContent=line.text;node.dataset.lineId=line.lineId;sourceNodes.set(line.lineId,node);$('code-lines').append(node);}
+    run=result;sourceList.replaceChildren();
+    for(const line of displaySourceLines(run)){const node=document.createElement('li');node.textContent=line.text;node.dataset.lineId=line.lineId;sourceNodes.set(line.lineId,node);sourceList.append(node);}
     $('source-version').textContent=custom ? `${input.language === 'c' ? 'C' : 'C++'} · ${run.sourceVersion || 'Open Watcom'}` : isPlus(algorithm) ? `示例库 · ${run.sourceVersion}` : `C/C++ · ${run.sourceVersion}`;
     viz.setRun(run);
     playback=createPlayback({runId:run.runId,steps:run.steps,intervalMs:speedMs,onStepChange:render});
@@ -512,7 +545,7 @@ $('visualization-panel').addEventListener('keydown',event=>{
   else if(event.key===' '){event.preventDefault();playback.getState().playing?playback.pause():playback.play();}
 });
 requestJSON('/api/health').then(data=>{$('service-status').textContent=data.mode==='mock'?'服务已连接 · 辅导为 Mock 开发模板':data.modelCallsEnabled?'服务已连接 · 辅导使用真实模型':'服务已连接 · 模型未配置，动画仍可使用';}).catch(()=>{$('service-status').textContent='服务未连接，请按启动说明重试。';});
-window.addEventListener('pagehide',()=>{generation++;pending?.abort();playback?.destroy();viz?.destroy();ui.destroy();algorithmMenu.destroy();agent.destroy();unsubscribeExercises();exercises.destroy();detectPanel.destroy();listeners.clear();},{once:true});
+window.addEventListener('pagehide',()=>{generation++;pending?.abort();playback?.destroy();viz?.destroy();sourceResize.disconnect();ui.destroy();algorithmMenu.destroy();agent.destroy();unsubscribeExercises();exercises.destroy();detectPanel.destroy();listeners.clear();},{once:true});
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
 mountWindow();
 publish(null);

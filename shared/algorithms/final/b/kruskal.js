@@ -1,7 +1,7 @@
 import { DSU } from './dsu-util.js';
 import { validateGraphInput } from './validate-util.js';
 
-const SOURCE_VERSION = 'kruskal-c-v1';
+const SOURCE_VERSION = 'kruskal-c-v2';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void kruskal(Edge edges[], int E, int V) {' },
   { lineId: 'sort', text: '  sort(edges, edges + E);' },
@@ -11,7 +11,9 @@ const SOURCE_LINES = [
   { lineId: 'find-v', text: '    int rootV = find(edges[i].v);' },
   { lineId: 'check-root', text: '    if (rootU != rootV) {' },
   { lineId: 'union', text: '      unionSet(rootU, rootV);' },
-  { lineId: 'end', text: '    }\n  }\n}' }
+  { lineId: 'root-check-end', text: '    }' },
+  { lineId: 'edge-loop-end', text: '  }' },
+  { lineId: 'end', text: '}' }
 ];
 
 export function generateKruskalSteps(input) {

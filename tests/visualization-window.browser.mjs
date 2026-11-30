@@ -200,23 +200,85 @@ try {
  assert.equal((await searchAnswer.json()).stepRefs[0].variables.blockIndex,2);
  passed.push('linear and block search share the array workbench, highlight real steps, and support step tutoring');
 
+ await page.emulateMedia({ reducedMotion: 'no-preference' });
+ await selectWorkbenchAlgorithm(page, 'merge-sort');
+ await page.click('#fillDemo');
+ await page.click('#startBtn');
+ await page.waitForFunction(() => window.__steps.at(-1)?.algorithm === 'merge-sort');
+ const source = page.locator('#code-lines');
+ const waitForSourceLine = lineId => page.waitForFunction(id => {
+  const list = document.querySelector('#code-lines');
+  const active = list.querySelector('[aria-current="step"]');
+  if (active?.dataset.lineId !== id) return false;
+  const { top, bottom } = active.getBoundingClientRect();
+  const viewportTop = list.getBoundingClientRect().top + list.clientTop;
+  return top >= viewportTop - 1 && bottom <= viewportTop + list.clientHeight + 1;
+ }, lineId);
+ const seekSource = async keys => source.evaluate((list, names) => {
+  const control = document.querySelector('[data-tl-ruler]');
+  for (const key of names) control.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  return list.scrollTop;
+ }, keys);
+ await waitForSourceLine('init');
+ const startScroll = await source.evaluate(list => {
+  window.__sourceScrolls = [];
+  list.addEventListener('scroll', () => window.__sourceScrolls.push(list.scrollTop));
+  return { top: list.scrollTop, page: window.scrollY };
+ });
+ assert.equal(await seekSource(['End']), startScroll.top);
+ await waitForSourceLine('done');
+ const endScroll = await source.evaluate(list => ({
+  top: list.scrollTop, page: window.scrollY, positions: window.__sourceScrolls,
+ }));
+ assert.ok(endScroll.top > startScroll.top);
+ assert.ok(endScroll.positions.some(top => top > startScroll.top && top < endScroll.top));
+ assert.equal(endScroll.page, startScroll.page);
+ assert.equal(await seekSource(['Home']), endScroll.top);
+ await waitForSourceLine('init');
+ // Let the return motion settle before checking a seek that supersedes its target immediately.
+ await page.waitForFunction(() => document.querySelector('#code-lines').scrollTop <= 10);
+ const afterRapidSeek = await seekSource(['End', 'Home']);
+ await page.evaluate(async () => {
+  for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+ });
+ assert.ok(await source.evaluate((list, before) => list.scrollTop <= before + 1, afterRapidSeek));
+ await waitForSourceLine('init');
+
+ await page.emulateMedia({ reducedMotion: 'reduce' });
+ assert.ok(await seekSource(['End']) > afterRapidSeek);
+ await waitForSourceLine('done');
+ await page.emulateMedia({ reducedMotion: 'no-preference' });
+ passed.push('code follows the active step with smooth panel-only scrolling and respects reduced motion');
+
  if (await compilerAvailable()) {
   await selectWorkbenchAlgorithm(page, 'custom-array');
   assert.equal(await page.locator('#code-input').isVisible(),true);
+  await page.selectOption('#custom-sample', 'builtin-bubble');
   await page.click('#fillDemo');
   assert.match(await page.inputValue('#code-input'),/void sort/);
-  await page.fill('#code-input','void sort(int a[], int n) {\n  a[0] = -8;\n  a[1] = a[0] + 3;\n}');
+  const comments = Array(32).fill('  // Padding for the scroll check.');
+  await page.fill('#code-input', ['void sort(int a[], int n) {', ...comments, '  a[0] = -8;', '  a[1] = a[0] + 3;', '}'].join('\n'));
   await page.selectOption('#code-language','cpp');
   await page.click('#startBtn');
   await page.waitForFunction(()=>window.__steps.at(-1)?.algorithm==='custom-array');
-  assert.deepEqual(await chartValues(),['5','1','4','2']);
-  await page.click('#nextBtn');
+  const customId = await page.evaluate(() => window.__steps.at(-1).runId);
+  const customRun = await (await page.request.get(base + '/api/runs/' + customId)).json();
+  const firstWrite = customRun.steps.findIndex(step => step.array[0] === -8);
+  const secondWrite = customRun.steps.findIndex(step => step.array[1] === -5);
+  assert.ok(firstWrite >= 0 && secondWrite > firstWrite);
+  for (let index = 0; index < firstWrite; index++) await page.click('#nextBtn');
   assert.deepEqual(await chartValues(),['-8','1','4','2']);
-  assert.equal(await page.locator('#code-lines li.active').getAttribute('data-line-id'),'2');
+  assert.equal(await page.locator('#code-lines li.active').getAttribute('data-line-id'), String(comments.length + 2));
+  await page.waitForFunction(() => {
+    const list = document.querySelector('#code-lines');
+    const line = list.querySelector('li.active').getBoundingClientRect();
+    const top = list.getBoundingClientRect().top + list.clientTop;
+    return list.scrollTop > 0 && line.top >= top - 1 && line.bottom <= top + list.clientHeight + 1;
+  });
   assert.equal(await page.locator('.prototype-array-cell.is-comparing').getAttribute('data-index'),'0');
-  await page.click('#nextBtn');
+  for (let index = firstWrite; index < secondWrite; index++) await page.click('#nextBtn');
   assert.deepEqual(await chartValues(),['-8','-5','4','2']);
-  await page.click('#prevBtn');
+  for (let index = secondWrite; index > firstWrite; index--) await page.click('#prevBtn');
   assert.deepEqual(await chartValues(),['-8','1','4','2']);
   await page.fill('#code-input','void sort(int a[], int n) { a[n] = 0; }');
   await page.click('#startBtn');

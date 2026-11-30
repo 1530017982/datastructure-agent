@@ -4,37 +4,58 @@ import { fSource, fTrace } from './f-trace.js';
 const source = fSource('expression-dag', convertSource + arithmeticSource + `
 struct FNode { char op; int left, right; double literal; };
 bool expression_dag(const char *text, FNode nodes[], int *count, int *root, double cache[]) { // @init
-  FToken output[64]; int stack[64], top = 0;
+  FToken output[64];
+  int stack[64], top = 0;
   int n = f_postfix(text, output);
-  if (n < 0) return false;
+  if (n < 0) {
+    return false;
+  }
   *count = 0;
   for (int i = 0; i < n; ++i) {
     FNode node = {output[i].op, -1, -1, output[i].value};
     if (node.op) {
-      if (top < 2) return false; // @build-error
-      node.right = stack[--top]; node.left = stack[--top];
+      if (top < 2) {
+        return false; // @build-error
+      }
+      node.right = stack[--top];
+      node.left = stack[--top];
     }
     int id = 0;
-    while (id < *count && (nodes[id].op != node.op || nodes[id].left != node.left ||
-                           nodes[id].right != node.right || nodes[id].literal != node.literal)) ++id;
-    if (id == *count) nodes[(*count)++] = node; // @add-node
+    while (id < *count &&
+           (nodes[id].op != node.op ||
+            nodes[id].left != node.left ||
+            nodes[id].right != node.right ||
+            nodes[id].literal != node.literal)) {
+      ++id;
+    }
+    if (id == *count) {
+      nodes[(*count)++] = node; // @add-node
+    }
     stack[top++] = id; // @reuse
   }
-  if (top != 1) return false; // @root-error
+  if (top != 1) {
+    return false; // @root-error
+  }
   *root = stack[0]; // @root
   for (int i = 0; i < *count; ++i) {
     FNode node = nodes[i];
-    if (!node.op) cache[i] = node.literal; // @literal
-    else {
-      if (node.left < 0 || node.right < 0 || node.left >= i || node.right >= i) return false; // @dependency
+    if (!node.op) {
+      cache[i] = node.literal; // @literal
+    } else {
+      if (node.left < 0 || node.right < 0 ||
+          node.left >= i || node.right >= i) {
+        return false; // @dependency
+      }
       double value;
-      if (!f_calculate(node.op, cache[node.left], cache[node.right], &value)) return false; // @arithmetic
+      if (!f_calculate(node.op, cache[node.left], cache[node.right], &value)) {
+        return false; // @arithmetic
+      }
       cache[i] = value; // @evaluate
     }
   }
   return true; // @done
 }
-`);
+`, 3);
 
 export function generateExpressionDagSteps(input) {
   const text = expressionInput(input);

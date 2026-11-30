@@ -5,6 +5,12 @@ import { displayLineId } from '../frontend/src/features/workbench/display-source
 import { handleAgentExplain } from '../backend/src/agent/explain.mjs';
 import { buildPrompt } from '../backend/src/agent/prompt.js';
 import { createRun, runsStore } from '../backend/src/runs/store.js';
+import { gAlgorithmIds } from '../frontend/src/features/workbench/g-algorithms.js';
+import { describeTreeStep, treeStepPrompt } from '../frontend/src/features/workbench/tree-step.js';
+import { generateBinaryTreePreorderSteps } from '../shared/algorithms/final/g/binary-tree-preorder.js';
+import { generateBinaryTreeInorderSteps } from '../shared/algorithms/final/g/binary-tree-inorder.js';
+import { generateBinaryTreePostorderSteps } from '../shared/algorithms/final/g/binary-tree-postorder.js';
+import { generateBinaryTreeLevelOrderSteps } from '../shared/algorithms/final/g/binary-tree-level-order.js';
 import * as reconstruction from '../shared/algorithms/final/g/binary-tree-reconstruction.js';
 import * as threaded from '../shared/algorithms/final/g/threaded-binary-tree.js';
 import * as conversion from '../shared/algorithms/final/g/tree-forest-conversion.js';
@@ -32,6 +38,46 @@ const expectedTree = {
     { id: 'C', left: null, right: null },
   ],
 };
+
+test('第 5 章各入口的本步解释与问一步使用同一轨迹，包括两个森林转换方向', () => {
+  const fixtures = [
+    [generateBinaryTreePreorderSteps, expectedTree], [generateBinaryTreeInorderSteps, expectedTree],
+    [generateBinaryTreePostorderSteps, expectedTree], [generateBinaryTreeLevelOrderSteps, expectedTree],
+    [rebuild, reconstruction.DEFAULT_INPUT], [thread, expectedTree], [convert, conversion.DEFAULT_INPUT],
+    [convert, { mode: 'to-forest', ...convert(conversion.DEFAULT_INPUT).result }],
+    [traverse, traversal.DEFAULT_INPUT], [traverse, { ...traversal.DEFAULT_INPUT, mode: 'postorder' }],
+    [encode, huffman.DEFAULT_INPUT], [encode, { symbols: [{ id: 'A', weight: 7 }] }],
+    [generateBinaryTreeLevelOrderSteps, emptyTree],
+  ];
+  const checked = new Set();
+  for (const [generate, input] of fixtures) {
+    const trace = generate(input);
+    const algorithm = trace.steps[0].algorithm;
+    const run = { ...trace, algorithm, input };
+    checked.add(algorithm);
+    for (const step of run.steps) {
+      const context = algorithm + ' ' + step.event + ' ' + step.lineId;
+      const prompt = treeStepPrompt(step);
+      const details = describeTreeStep(step);
+      assert.ok(prompt?.question && details?.length, context);
+      assert.doesNotMatch(details.join(' '), /undefined|NaN/, context);
+      const [, message] = buildPrompt(run, step, 2, prompt.question);
+      assert.ok(message.content.includes(prompt.guide), context);
+      assert.ok(message.content.includes(JSON.stringify(details)), context);
+    }
+  }
+  assert.deepEqual([...checked].sort(), gAlgorithmIds.filter(id => id !== 'binary-search-tree').sort());
+});
+
+test('树解释核对出队与访问、重建分段和单符号编码的关键数值', () => {
+  const levelSteps = generateBinaryTreeLevelOrderSteps(expectedTree).steps;
+  assert.match(describeTreeStep(levelSteps.find(step => step.event === 'dequeue')).join(' '), /A 已离开队首.*队列（队首在左） 空/);
+  assert.match(describeTreeStep(levelSteps.find(step => step.event === 'visit')).join(' '), /A 已记入第 1 层.*访问顺序 A/);
+  const split = rebuild(reconstruction.DEFAULT_INPUT).steps.find(step => step.event === 'split');
+  assert.match(describeTreeStep(split).join(' '), /左子树 2 项、右子树 1 项.*0 \+ 1 \+ 2 = 3/);
+  const single = encode({ symbols: [{ id: 'A', weight: 7 }] }).steps.at(-1);
+  assert.match(describeTreeStep(single).join(' '), /带权路径长度 0.*编码总位数 7/);
+});
 
 test('reconstruction checks interval splits, empty children and invalid orders', () => {
   const run = rebuild(reconstruction.DEFAULT_INPUT);

@@ -1,14 +1,24 @@
 // shared/algorithms/final/e/kth-from-end.js
-const SOURCE_VERSION = 'kth-from-end-c-v1';
+const SOURCE_VERSION = 'kth-from-end-c-v2';
 const NO_RESULT = Symbol('no-result');
 
 const SOURCE_LINES = [
   { lineId: 'struct', text: 'struct Node { int value; Node* next; };' },
   { lineId: 'init', text: 'int kth_from_end(Node* head, int k) {' },
-  { lineId: 'check', text: '  if(k <= 0 || head == 0) return -1;' },
-  { lineId: 'fast', text: '  Node* fast = head; Node* slow = head;' },
-  { lineId: 'fast-forward', text: '  for(int i=0;i<k;i++){ if(fast == 0) return -1; fast = fast->next; }' },
-  { lineId: 'move-both', text: '  while(fast != 0){ fast = fast->next; slow = slow->next; }' },
+  { lineId: 'fast', text: '  Node* fast = head;' },
+  { lineId: 'slow', text: '  Node* slow = head;' },
+  { lineId: 'advanced', text: '  int advanced = 0;' },
+  { lineId: 'fast-loop', text: '  while (advanced < k && fast != 0) {' },
+  { lineId: 'fast-forward', text: '    fast = fast->next;' },
+  { lineId: 'count-advance', text: '    ++advanced;' },
+  { lineId: 'fast-loop-end', text: '  }' },
+  { lineId: 'check', text: '  if (k <= 0 || advanced < k) {' },
+  { lineId: 'invalid-return', text: '    return -1;' },
+  { lineId: 'invalid-end', text: '  }' },
+  { lineId: 'both-loop', text: '  while (fast != 0) {' },
+  { lineId: 'move-fast', text: '    fast = fast->next;' },
+  { lineId: 'move-both', text: '    slow = slow->next;' },
+  { lineId: 'both-loop-end', text: '  }' },
   { lineId: 'done', text: '  return slow ? slow->value : -1;' },
   { lineId: 'close', text: '}' },
 ];

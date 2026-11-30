@@ -1,21 +1,37 @@
 import { DSU } from './dsu-util.js';
 
-const SOURCE_VERSION = 'uf-c-v1';
+const SOURCE_VERSION = 'uf-c-v2';
 const SOURCE_LINES = [
-  { lineId: 'init', text: 'void initDSU(int n) {' },
-  { lineId: 'parent-self', text: '  for (int i = 0; i < n; i++) parent[i] = i;' },
-  { lineId: 'find', text: 'int find(int x) {' },
-  { lineId: 'find-root', text: '  if (parent[x] == x) return x;' },
-  { lineId: 'path-compress', text: '  return parent[x] = find(parent[x]);' },
-  { lineId: 'union', text: 'void union(int x, int y) {' },
-  { lineId: 'find-roots', text: '  int rootX = find(x), rootY = find(y);' },
+  { lineId: 'init', text: 'void initDSU(int parent[], int rank[], int n, int *setCount) {' },
+  { lineId: 'init-loop', text: '  for (int i = 0; i < n; i++) {' },
+  { lineId: 'parent-self', text: '    parent[i] = i;' },
+  { lineId: 'rank-zero', text: '    rank[i] = 0;' },
+  { lineId: 'init-loop-end', text: '  }' },
+  { lineId: 'init-set-count', text: '  *setCount = n;' },
+  { lineId: 'init-end', text: '}' },
+  { lineId: 'find', text: 'int findRoot(int parent[], int x) {' },
+  { lineId: 'find-check-root', text: '  if (parent[x] == x) {' },
+  { lineId: 'find-root', text: '    return x;' },
+  { lineId: 'find-check-end', text: '  }' },
+  { lineId: 'find-recursive', text: '  int root = findRoot(parent, parent[x]);' },
+  { lineId: 'path-compress', text: '  parent[x] = root;' },
+  { lineId: 'find-return', text: '  return root;' },
+  { lineId: 'find-end', text: '}' },
+  { lineId: 'union', text: 'void unionSets(int parent[], int rank[], int x, int y, int *setCount) {' },
+  { lineId: 'find-root-x', text: '  int rootX = findRoot(parent, x);' },
+  { lineId: 'find-roots', text: '  int rootY = findRoot(parent, y);' },
   { lineId: 'check-root', text: '  if (rootX != rootY) {' },
   { lineId: 'check-rank', text: '    if (rank[rootX] < rank[rootY]) {' },
   { lineId: 'merge-x-to-y', text: '      parent[rootX] = rootY;' },
   { lineId: 'check-rank-equal', text: '    } else if (rank[rootX] == rank[rootY]) {' },
-  { lineId: 'merge-equal', text: '      parent[rootY] = rootX; rank[rootX]++;' },
-  { lineId: 'merge-y-to-x', text: '    } else { parent[rootY] = rootX; }' },
-  { lineId: 'end', text: '    }\n  }\n}\n}' }
+  { lineId: 'merge-equal', text: '      parent[rootY] = rootX;' },
+  { lineId: 'rank-increase', text: '      rank[rootX]++;' },
+  { lineId: 'rank-greater', text: '    } else {' },
+  { lineId: 'merge-y-to-x', text: '      parent[rootY] = rootX;' },
+  { lineId: 'rank-branch-end', text: '    }' },
+  { lineId: 'decrease-set-count', text: '    --*setCount;' },
+  { lineId: 'check-root-end', text: '  }' },
+  { lineId: 'end', text: '}' }
 ];
 
 export function generateUnionFindSteps(input) {
