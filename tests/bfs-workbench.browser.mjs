@@ -239,6 +239,7 @@ try {
   for (let step = 0; step < enqueue.stepIndex; step++) await page.keyboard.press('ArrowRight');
   await page.click('#tutor-toggle');
   assert.equal(await page.locator('.tutor-practice').isHidden(), true);
+  assert.match(await page.locator('#question-input').getAttribute('placeholder'), /为什么放到队尾/);
   await page.fill('#question-input', '为什么这个顶点入队？');
   const explainPending = page.waitForResponse(response => response.url().endsWith('/api/agent/explain'));
   await page.click('#send-btn');
@@ -322,8 +323,14 @@ try {
     assert.equal(graphRun.graph.edges[0].length, weighted ? 3 : 2);
     checkResult(graphRun.result);
     await page.locator('#bfs-edit').waitFor();
+    assert.ok(graphRun.sourceLines.every(line => !line.text.includes('\n')), algorithm);
     await page.click('[data-t="last"]');
     assert.equal(await page.locator('#code-lines .active').getAttribute('data-line-id'), graphRun.steps.at(-1).lineId);
+    if (algorithm === 'topological-sort') {
+      assert.equal(await page.locator('#code-lines [data-line-id="count-edge"]').textContent(), '        ++inDegree[v];');
+      assert.equal(await page.locator('#code-lines [data-line-id="enqueue-zero"]').textContent(), '      queue[tail++] = i;');
+      assert.equal(await page.locator('#code-lines .active').textContent(), '  return count == n;');
+    }
     assert.equal(await page.locator('[data-explain-host] .bsviz-caption').innerText(), graphRun.steps.at(-1).description);
     assert.ok((await page.locator('[data-explain-host] .bsviz-status').innerText()).length > 10, algorithm);
     assert.equal(await page.locator('[data-viz-engine="plus-graph"] [data-graph-node]').count(), graphRun.graph.nodes.length);

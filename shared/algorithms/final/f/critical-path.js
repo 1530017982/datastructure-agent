@@ -3,63 +3,98 @@ import { fSource, fTrace } from './f-trace.js';
 
 const source = fSource('critical-path', `
 struct Activity { int from, to; long long weight; };
-void save_paths(int from, const Activity edges[], int m, const bool critical[],
-                int path[], int depth, int paths[][30], int lengths[], int *count) {
-  if (*count == 9) return;
+void save_paths(int from, const Activity edges[], int m, const bool critical[], int path[], int depth, int paths[][30], int lengths[], int *count) {
+  if (*count == 9) {
+    return;
+  }
   bool terminal = true;
   for (int j = 0; j < m; ++j) {
-    if (!critical[j] || edges[j].from != from) continue;
+    if (!critical[j] || edges[j].from != from) {
+      continue;
+    }
     terminal = false;
     path[depth] = j;
     save_paths(edges[j].to, edges, m, critical, path, depth + 1, paths, lengths, count);
-    if (*count == 9) return;
+    if (*count == 9) {
+      return;
+    }
   }
   if (terminal && depth > 0) {
-    for (int k = 0; k < depth; ++k) paths[*count][k] = path[k];
+    for (int k = 0; k < depth; ++k) {
+      paths[*count][k] = path[k];
+    }
     lengths[(*count)++] = depth;
   }
 }
 // Weights and times use units of 0.001. Endpoints are zero-based vertex indices.
-bool critical_path(int n, const Activity edges[], int m, int order[],
-                   long long earliest[], long long latest[], long long slack[],
-                   long long *duration, bool critical[], int paths[][30], int lengths[], int *count) {
-  int degree[30] = {0}, queue[30], head = 0, tail = 0, sorted = 0; // @init
-  for (int j = 0; j < m; ++j) ++degree[edges[j].to];
+bool critical_path(int n, const Activity edges[], int m, int order[], long long earliest[], long long latest[], long long slack[], long long *duration, bool critical[], int paths[][30], int lengths[], int *count) {
+  int degree[30] = {0}, queue[30]; // @init
+  int head = 0, tail = 0, sorted = 0;
+  for (int j = 0; j < m; ++j) {
+    ++degree[edges[j].to];
+  }
   for (int i = 0; i < n; ++i) {
     earliest[i] = 0;
-    if (!degree[i]) queue[tail++] = i;
+    if (degree[i] == 0) {
+      queue[tail++] = i;
+    }
   }
   int sources = tail; // @sources
   while (head < tail) {
-    int u = queue[head++]; order[sorted++] = u; // @visit
-    for (int j = 0; j < m; ++j) if (edges[j].from == u) {
+    int u = queue[head++];
+    order[sorted++] = u; // @visit
+    for (int j = 0; j < m; ++j) {
+      if (edges[j].from != u) {
+        continue;
+      }
       int v = edges[j].to;
       long long candidate = earliest[u] + edges[j].weight;
-      if (candidate > earliest[v]) earliest[v] = candidate;
-      if (--degree[v] == 0) queue[tail++] = v; // @earliest
+      if (candidate > earliest[v]) { // @earliest
+        earliest[v] = candidate;
+      }
+      --degree[v];
+      if (degree[v] == 0) {
+        queue[tail++] = v;
+      }
     }
   }
-  if (sorted != n) return false; // @cycle
+  if (sorted != n) {
+    return false; // @cycle
+  }
   *duration = 0;
-  for (int i = 0; i < n; ++i) if (earliest[i] > *duration) *duration = earliest[i];
-  for (int i = 0; i < n; ++i) latest[i] = *duration; // @duration
+  for (int i = 0; i < n; ++i) {
+    if (earliest[i] > *duration) {
+      *duration = earliest[i];
+    }
+  }
+  for (int i = 0; i < n; ++i) {
+    latest[i] = *duration; // @duration
+  }
   for (int i = n - 1; i >= 0; --i) {
     int u = order[i];
-    for (int j = 0; j < m; ++j) if (edges[j].from == u) {
+    for (int j = 0; j < m; ++j) {
+      if (edges[j].from != u) {
+        continue;
+      }
       long long candidate = latest[edges[j].to] - edges[j].weight;
-      if (candidate < latest[u]) latest[u] = candidate; // @latest
+      if (candidate < latest[u]) { // @latest
+        latest[u] = candidate;
+      }
     }
   }
   for (int j = 0; j < m; ++j) {
-    slack[j] = latest[edges[j].to] - edges[j].weight - earliest[edges[j].from];
+    long long latest_start = latest[edges[j].to] - edges[j].weight;
+    slack[j] = latest_start - earliest[edges[j].from];
     critical[j] = slack[j] == 0; // @slack
   }
-  int path[30]; *count = 0;
-  for (int i = 0; i < sources && *count < 9; ++i)
+  int path[30];
+  *count = 0;
+  for (int i = 0; i < sources && *count < 9; ++i) {
     save_paths(queue[i], edges, m, critical, path, 0, paths, lengths, count); // @paths
+  }
   return true; // @done
 }
-`);
+`, 2);
 
 function weightUnits(weight) {
   const match = /^(\d+)(?:\.(\d{1,3}))?$/.exec(String(weight));

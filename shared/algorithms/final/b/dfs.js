@@ -1,6 +1,6 @@
 import { validateGraphInput } from './validate-util.js';
 
-const SOURCE_VERSION = 'dfs-c-v1';
+const SOURCE_VERSION = 'dfs-c-v2';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void dfs(int graph[][MAX], int start, int n) {' },
   { lineId: 'init-visited', text: '  int visited[MAX] = {0};' },
@@ -9,12 +9,18 @@ const SOURCE_LINES = [
   { lineId: 'mark-start', text: '  visited[start] = 1;' },
   { lineId: 'loop', text: '  while (top >= 0) {' },
   { lineId: 'peek', text: '    int u = stack[top];' },
-  { lineId: 'check-neighbor', text: '    if (hasUnvisitedNeighbor(u)) {' },
-  { lineId: 'find-neighbor', text: '      int v = getUnvisitedNeighbor(u);' },
+  { lineId: 'find-neighbor', text: '    int v = 0;' },
+  { lineId: 'neighbor-loop', text: '    while (v < n && (!graph[u][v] || visited[v])) {' },
+  { lineId: 'neighbor-advance', text: '      ++v;' },
+  { lineId: 'neighbor-loop-end', text: '    }' },
+  { lineId: 'check-neighbor', text: '    if (v < n) {' },
   { lineId: 'mark-neighbor', text: '      visited[v] = 1;' },
   { lineId: 'push-neighbor', text: '      stack[++top] = v;' },
-  { lineId: 'pop', text: '    } else { top--; }' },
-  { lineId: 'end', text: '  }\n}' }
+  { lineId: 'no-neighbor', text: '    } else {' },
+  { lineId: 'pop', text: '      --top;' },
+  { lineId: 'pop-end', text: '    }' },
+  { lineId: 'stack-loop-end', text: '  }' },
+  { lineId: 'end', text: '}' }
 ];
 
 export function generateDfsSteps(input) {

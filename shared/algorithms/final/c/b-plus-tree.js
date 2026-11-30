@@ -1,7 +1,7 @@
 import { treeInput, recorder, sourceLines } from './util.js';
 import { treeStore, refresh } from './tree-util.js';
 import { BPLUS_SOURCE } from './sources.js';
-export const SOURCE_VERSION = 'c-b-plus-tree-v1';
+export const SOURCE_VERSION = 'c-b-plus-tree-v2';
 export const SOURCE_LINES = sourceLines(BPLUS_SOURCE, 'bplus');
 export const DEFAULT_INPUT = { keys: [10, 20, 30, 40, 50, 60, 70], queries: [30, 35] };
 
@@ -17,7 +17,7 @@ export function generateBPlusTreeSteps(input) {
     while (n && !n.leaf) {
       path.push(n.id); let i = 0;
       while (i < n.keys.length && key >= n.keys[i]) i++;
-      rec.add('descend', 'descend', `${key} 沿节点 ${n.id} 的第 ${i} 个孩子定位叶。`, view({ key, phase, path, currentNode: n.id, childIndex: i }));
+      rec.add('descend', phase === 'insert' ? 'insert-descend' : 'descend', `${key} 沿节点 ${n.id} 的第 ${i} 个孩子定位叶。`, view({ key, phase, path, currentNode: n.id, childIndex: i }));
       parents.push({ node: n, index: i }); n = n.children[i];
     }
     if (n) path.push(n.id);

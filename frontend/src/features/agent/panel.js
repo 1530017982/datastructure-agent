@@ -1,6 +1,13 @@
 import { eAlgorithm } from '../workbench/e-algorithms.js';
 import { gAlgorithm } from '../workbench/g-algorithms.js';
 import { fAlgorithm } from '../workbench/f-algorithms.js';
+import { sortingStepPrompt } from './sorting-prompts.js';
+import { stringMatchStepPrompt } from '../workbench/string-match-step.js';
+import { treeStepPrompt } from '../workbench/tree-step.js';
+import { graphStepPrompt } from '../workbench/graph-step-prompts.js';
+import { describeSearchStep } from '../workbench/search-step.js';
+import { listStepPrompt } from '../workbench/list-step.js';
+import { stackMatrixStepPrompt } from '../workbench/stack-matrix-step.js';
 
 const markup = `
 <header class="chat-header"><h2>步骤辅导</h2><span id="status-badge" class="badge mock">正在连接…</span><a href="/" class="back-link">返回工作台</a></header>
@@ -46,7 +53,12 @@ export function createAgentChat(container, { embedded = false, onBeforeSend = ()
     send.title = busy ? '回复完成后可发送下一条问题' : embedded && !context ? '请先运行算法' : '发送问题';
     question.disabled = false;
     const data = eAlgorithm(context?.algorithm) ?? gAlgorithm(context?.algorithm);
+    const prompt = sortingStepPrompt(context?.algorithm, context?.step)
+      ?? stringMatchStepPrompt(context?.step) ?? treeStepPrompt(context?.step)
+      ?? graphStepPrompt(context?.step) ?? describeSearchStep(context?.step)
+      ?? listStepPrompt(context?.step) ?? stackMatrixStepPrompt(context?.step);
     question.placeholder = embedded && !context ? '可以先写问题，开始分析后再发送。'
+      : prompt ? prompt.question
       : context?.algorithm === 'binary-tree-level-order' ? '为什么这个节点先出队？'
       : data ? data.prompt
       : fAlgorithm(context?.algorithm) ? '这一步怎样更新执行状态？'
@@ -104,7 +116,7 @@ export function createAgentChat(container, { embedded = false, onBeforeSend = ()
       serial++; controller?.abort(); controller = null; loading?.remove(); loading = null; busy = false;
       failed = null; retry.style.display = 'none'; resetConversation();
     }
-    context = valid ? {runId:next.runId,stepIndex:next.stepIndex,algorithm:next.algorithm} : null;
+    context = valid ? {runId:next.runId,stepIndex:next.stepIndex,algorithm:next.algorithm,step:next.step} : null;
     runInput.value = context?.runId || ''; stepInput.value = context ? String(context.stepIndex) : '';
     label(); controls(); if (!valid || oldRun !== context.runId) refreshUsage();
   }

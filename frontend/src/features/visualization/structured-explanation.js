@@ -1,6 +1,12 @@
 import { stateText } from '../workbench/c-algorithms.js';
 import { eVariableText } from '../workbench/e-state.js';
 import { gVariableText } from '../workbench/g-state.js';
+import { describeStringMatchStep } from '../workbench/string-match-step.js';
+import { describeTreeStep } from '../workbench/tree-step.js';
+import { describeSearchStep } from '../workbench/search-step.js';
+import { describeListStep } from '../workbench/list-step.js';
+import { describeStackMatrixStep } from '../workbench/stack-matrix-step.js';
+import { describeGraphStep } from './graph-explanation.js';
 
 function short(value) {
   if (Array.isArray(value)) {
@@ -19,7 +25,7 @@ function fields(pairs) {
   });
 }
 
-function dataDetails({ variables: v, algorithm, event }) {
+function dataDetails(run, { variables: v, algorithm, event, stepIndex, result }) {
   switch (algorithm) {
     case 'optimal-merge-tree': {
       if (event === 'merge') {
@@ -27,29 +33,64 @@ function dataDetails({ variables: v, algorithm, event }) {
         const parent = v.nodes[v.parent].weight;
         return [`本次合并 ${left} + ${right} = ${parent}`, `累计代价 ${v.cost - parent} + ${parent} = ${v.cost}`];
       }
+      if (event === 'done') {
+        const root = result.root == null ? null : v.nodes[result.root];
+        return [root ? `根节点权重 ${root.weight}` : '没有待归并的段', `总代价 ${v.cost}`,
+          v.nodes.length <= 1 ? '无需合并' : '总代价为每次合并权重之和'];
+      }
+      if (event === 'init') {
+        return [`初始候选 ${v.candidates.length} 项`, '每次取出权重最小的两个节点，相同权重按创建顺序选取'];
+      }
       const picked = v.selected.map(id => '#' + id + '（权重 ' + v.nodes[id].weight + '）').join('、');
-      return fields([['取出', picked], [event === 'done' ? '总代价' : '累计代价', v.cost]]);
+      return fields([['取出', picked], ['剩余候选', v.candidates.length + ' 项'], ['累计代价', v.cost]]);
     }
     case 'multiway-merge': {
+      if (event === 'skip-empty') {
+        const skipped = run.steps[stepIndex - 1].variables.runs.length - v.runs.length;
+        return [`跳过 ${skipped} 个空段`, `剩余 ${v.runs.length} 个非空段`];
+      }
+      if (event === 'pass-start') {
+        return [`本趟有 ${v.runs.length} 段`, `每批最多 ${v.k} 段，共 ${Math.ceil(v.runs.length / v.k)} 批`];
+      }
+      if (event === 'run-end') {
+        return [`本批 ${v.group.length} 段已读完`, `新段共 ${v.output.length} 项`, `本趟已生成 ${v.producedRuns.length} 段`];
+      }
+      if (event === 'pass-end') {
+        return [`第 ${v.pass} 趟生成 ${v.runs.length} 段`, v.runs.length > 1 ? '这些段将进入下一趟' : '已经合成一条有序段'];
+      }
+      if (event === 'done') {
+        return [`共归并 ${v.pass} 趟`, `最终有序序列包含 ${v.output.length} 项`];
+      }
       const { selected } = v;
       const position = selected ? v.positions[selected.run - v.groupStart] : null;
       const next = event === 'output' ? (v.runs[selected.run][position] === undefined ? '已读完' : '移到下标 ' + position) : null;
       const details = fields([['输入有序段', event === 'init' ? v.runs.length : null],
         ['归并路数', event === 'init' ? v.k : null], ['归并趟次', v.pass || null],
         ['来源', selected && `段 ${selected.run}，下标 ${selected.index}，值 ${selected.value}`],
-        ['来源游标', next], ['本批已输出', v.group ? v.output.length + ' 项' : null]]);
-      if (event === 'select' && v.candidates.some(candidate => candidate.run !== selected.run && candidate.value === selected.value)) {
-        details.push('候选值相同时先取段号较小的一路');
+        ['来源游标', next], ['写入下标', event === 'output' ? v.output.length - 1 : null]]);
+      if (event === 'select') {
+        const tied = v.candidates.some(candidate => candidate.run !== selected.run && candidate.value === selected.value);
+        details.push(tied ? '候选值相同时先取段号较小的一路' : `比较 ${v.candidates.length} 个未读段首，选取最小值`);
       }
       return details;
     }
     case 'replacement-selection': {
+      if (event === 'run-end') return [`活动区已空，本段共输出 ${v.runs.at(-1).length} 项`, `冻结的 ${v.frozen.length} 项留到下一段`];
+      if (event === 'new-run') return [`解冻 ${v.active.length} 项，开始下一段（编号 ${v.runIndex}）`, `先从当前最小值 ${v.active[0].value} 开始输出`];
+      if (event === 'done') {
+        if (!v.runs.length) return ['输入为空，未生成有序段'];
+        return [`共生成 ${v.runs.length} 段，各段长度 ${short(v.runs.map(values => values.length))}`,
+          v.runs.length > 1 ? '可以继续用多路归并合成一个有序序列' : '结果已是一条有序段'];
+      }
       const readValue = v.incoming ? `A[${v.incoming.index}] = ${v.incoming.value}` : null;
       const last = v.incoming ? v.selected.value : null;
       return fields([
-        ['当前输出段', ['run-end', 'done'].includes(event) ? null : v.runIndex],
+        ['当前输出段', v.runIndex],
         ['读入', readValue], ['本段末值', last],
+        ['输出来源', event === 'output' ? `A[${v.selected.index}] = ${v.selected.value}` : null],
+        ['段内写入下标', event === 'output' ? v.currentRun.length - 1 : null],
         ['缓冲占用', v.active.length + v.frozen.length + ' / ' + v.capacity],
+        ['下一读取位置', event === 'load' ? v.readIndex < v.array.length ? `A[${v.readIndex}]` : '输入已读完' : null],
         ['已完成有序段', v.runs.length ? v.runs.length + ' 段' : null],
       ]);
     }
@@ -80,38 +121,13 @@ function keyedDetails(v) {
 
 function stringDetails(run, step) {
   const v = step.variables;
-  const input = run.input;
   switch (step.algorithm) {
-    case 'bracket-matching':
-      return fields([['当前下标', v.i], ['字符', v.char], ['括号栈（底到顶）', v.stack.map(item => item.char)],
-        ['错误原因', v.reason]]);
     case 'naive-string-match':
-    case 'kmp': {
-      const main = v.i == null ? null : Array.from(input.text)[v.i];
-      const pattern = v.j == null ? null : Array.from(input.pattern)[v.j];
-      return fields([['主串下标 ' + v.i, main == null ? null : JSON.stringify(main)],
-        ['模式下标 ' + v.j, pattern == null ? null : JSON.stringify(pattern)], ['对齐起点', v.start],
-        ['构表下标', v.k], ['真前后缀长度', v.prefix?.[v.k]], ['跳转表', v.mode], ['回退至', v.jump], ['匹配起点', v.matches]]);
-    }
-    case 'critical-path': {
-      const endpoints = v.currentEdge?.slice(0, 2);
-      const current = v.currentNode;
-      const details = fields([['活动', endpoints?.join(' → ')], ['工期', v.currentEdge?.[2]], ['当前事件', v.currentNode],
-        ['最早时刻', current == null ? null : v.earliest[current]], ['最迟时刻', current == null ? null : v.latest[current]],
-        ['关键活动', v.criticalEdges.length + ' 项'], ['事件数量', !endpoints && !v.currentNode ? input.nodes.length : null]]);
-      if (step.done && step.result?.morePaths) details.push('表中仅展示前 8 条关键路径');
-      return details;
-    }
-    case 'expression-evaluation': {
-      const details = fields([['当前词元', v.token], ['原串下标', v.index], ['操作数栈（底到顶）', v.stack],
-        ['运算符栈', v.operators.length ? v.operators.map(token => token.text) : null],
-        ['后缀序列', v.output.map(token => token.text)]]);
-      if (step.lineId === 'compute') {
-        const right = v.right < 0 ? '(' + v.right + ')' : v.right;
-        details.unshift(v.left + ' ' + v.token + ' ' + right + ' = ' + v.value);
-      }
-      return details;
-    }
+    case 'kmp':
+      return describeStringMatchStep(run, step);
+    case 'critical-path':
+    case 'expression-dag':
+      return [describeGraphStep(run, step).detail];
     default:
       return fields([['当前词元', v.token], ['左操作数', v.left], ['右操作数', v.right], ['计算结果', v.value],
         ['节点', v.currentNode], ['当前节点缓存值', v.cache?.[v.currentNode]],
@@ -121,16 +137,23 @@ function stringDetails(run, step) {
 
 export function describeStructuredStep(run, step, config, packageId) {
   const { variables: v } = step;
-  let details;
-  if (packageId === 'c') details = dataDetails(step);
-  if (packageId === 'd') details = keyedDetails(v);
+  const search = describeSearchStep(step, run.steps?.[step.stepIndex - 1]);
+  let details = search ? [search.detail] : null;
+  if (packageId === 'c') details ??= dataDetails(run, step);
+  if (packageId === 'd') details ??= keyedDetails(v);
   if (packageId === 'e') {
     const previous = run.steps[step.stepIndex - 1];
-    details = fields(config.fields.map(([key, label]) => [label, eVariableText(key, step, run.input, previous)]));
+    const detail = describeListStep(run, step) ?? describeStackMatrixStep(run, step);
+    details = detail ? [detail]
+      : fields(config.fields.map(([key, label]) => [label, eVariableText(key, step, run.input, previous)]));
     if (!details.length) details = fields([['元素数量', step.array?.length ?? v.nodes?.length ?? 0]]);
   }
-  if (packageId === 'f') details = stringDetails(run, step);
-  if (packageId === 'g') details = fields(config.fields.map(([key, label]) => [label, gVariableText(config, key, v)]));
+  if (packageId === 'f') {
+    const detail = describeStackMatrixStep(run, step);
+    details = detail ? [detail] : stringDetails(run, step);
+  }
+  if (packageId === 'g') details ??= describeTreeStep(step)
+    ?? fields(config.fields.map(([key, label]) => [label, gVariableText(config, key, v)]));
   const position = '第 ' + (step.stepIndex + 1) + ' 步';
   return [position, ...(details ?? []), ...(step.done ? ['运行结束'] : [])].join(' ｜ ');
 }

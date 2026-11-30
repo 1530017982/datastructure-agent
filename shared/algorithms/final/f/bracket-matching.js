@@ -8,15 +8,26 @@ int bracket_match(const unsigned long text[], int n) {
     if (ch == '(' || ch == '[' || ch == '{') {
       stack[top++] = i; // @push
     } else if (ch == ')' || ch == ']' || ch == '}') {
-      unsigned long open = ch == ')' ? '(' : (ch == ']' ? '[' : '{');
-      if (top == 0 || text[stack[top - 1]] != open) return i; // @mismatch
+      unsigned long open = '(';
+      if (ch == ']') {
+        open = '[';
+      } else if (ch == '}') {
+        open = '{';
+      }
+      if (top == 0 || text[stack[top - 1]] != open) {
+        return i; // @mismatch
+      }
       --top; // @pop
-    } else continue; // @skip
+    } else {
+      continue; // @skip
+    }
   }
-  if (top != 0) return stack[top - 1]; // @unclosed
+  if (top != 0) {
+    return stack[top - 1]; // @unclosed
+  }
   return -1; // @done
 }
-`);
+`, 2);
 
 const openings = new Set(['(', '[', '{']);
 const expected = { ')': '(', ']': '[', '}': '{' };

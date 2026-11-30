@@ -13,6 +13,19 @@ const server = spawn(process.execPath, ['backend/src/server.js'], {
 
 const panel = page => page.locator('[data-explain-host]');
 const status = page => panel(page).locator('.bsviz-status');
+
+function sourceVisible(page) {
+  return page.waitForFunction(() => {
+    const list = document.querySelector('#code-lines');
+    const current = list.querySelector('[aria-current="step"]');
+    if (!current || list.clientHeight === 0) return false;
+    const top = list.getBoundingClientRect().top + list.clientTop;
+    const line = current.getBoundingClientRect();
+    return line.height > list.clientHeight ? Math.abs(line.top - top) <= 1
+      : line.top >= top - 1 && line.bottom <= top + list.clientHeight + 1;
+  }, null, { timeout: 2000 });
+}
+
 async function assertStep(page, position) {
   await page.waitForFunction(expected =>
     document.querySelector('[data-tl-ruler]').getAttribute('aria-valuenow') === String(expected),
@@ -23,6 +36,7 @@ async function assertStep(page, position) {
   assert.match(detail, new RegExp('^第 ' + position + ' 步'));
   assert.ok(detail.length > ('第 ' + position + ' 步').length, await page.locator('#algorithm-trigger').getAttribute('data-algorithm'));
   assert.doesNotMatch(action + detail, /undefined|NaN/);
+  await sourceVisible(page);
   return detail;
 }
 
@@ -80,6 +94,16 @@ async function inspectRun(page, expected) {
   assert.equal(await content.isVisible(), true);
   await page.locator('#prevBtn').click();
   assert.equal(await assertStep(page, 1), initial);
+
+  const ruler = page.locator('[data-tl-ruler]');
+  const last = Number(await ruler.getAttribute('aria-valuemax'));
+  await ruler.evaluate(element => element.focus({ preventScroll: true }));
+  const pageTop = await page.evaluate(() => scrollY);
+  await ruler.press('End');
+  await assertStep(page, last);
+  assert.equal(await page.evaluate(() => scrollY), pageTop, 'the source list scrolls inside its own panel');
+  await ruler.press('Home');
+  assert.equal(await assertStep(page, 1), initial);
   return layout;
 }
 
@@ -112,7 +136,12 @@ try {
       throw new Error('本步解释 · ' + id, { cause: error });
     }
   }
-  console.log(choices.length + ' 个内置入口的解释布局和单步切换通过。');
+  console.log(choices.length + ' 个内置入口的解释布局、单步切换与首末步代码可见性通过。');
+
+  await runDemo(page, base, 'expression-evaluation');
+  await page.locator('#playBtn').click();
+  await assertStep(page, 2);
+  await page.locator('#playBtn').click();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await runDemo(page, base, 'binary-search');
@@ -122,6 +151,10 @@ try {
     await runDemo(page, base, id);
     await inspectRun(page, mobile);
   }
+  await page.locator('[data-tl-ruler]').press('End');
+  await page.setViewportSize({ width: 320, height: 720 });
+  await sourceVisible(page);
+  await page.setViewportSize({ width: 390, height: 844 });
   await open(page, base, 'heap-sort');
   await page.fill('#arrInput', Array.from({ length: 24 }, (_, i) => Number.MAX_SAFE_INTEGER - i).join(', '));
   await page.locator('#startBtn').click();

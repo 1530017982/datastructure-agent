@@ -5,7 +5,7 @@ const source = fSource('infix-to-postfix', convertSource + `
 int infix_to_postfix(const char *text, FToken output[]) { // @init
   return f_postfix(text, output);
 }
-`);
+`, 2);
 
 export function generateInfixToPostfixSteps(input) {
   const text = expressionInput(input);

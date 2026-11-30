@@ -1,60 +1,85 @@
 import { characters, fSource, fTrace } from './f-trace.js';
 
 const source = fSource('kmp', `
-int kmp(const unsigned long text[], int n, const unsigned long pattern[], int m,
-        bool optimized, int matches[]) {
+int kmp(const unsigned long text[], int n, const unsigned long pattern[], int m, bool optimized, int matches[]) {
   int prefix[48] = {0}, next[48], nextval[48]; // @init
-  if (m == 0) { matches[0] = 0; return 1; } // @empty
+  if (m == 0) {
+    matches[0] = 0; // @empty
+    return 1;
+  }
   for (int k = 1, p = 0; k < m; ++k) {
-    while (p > 0 && pattern[k] != pattern[p]) p = prefix[p - 1]; // @prefix-fallback
-    if (pattern[k] == pattern[p]) ++p;
+    while (p > 0 && pattern[k] != pattern[p]) {
+      p = prefix[p - 1]; // @prefix-fallback
+    }
+    if (pattern[k] == pattern[p]) {
+      ++p;
+    }
     prefix[k] = p; // @prefix
   }
-  next[0] = nextval[0] = -1; // @table-init
+  next[0] = -1;
+  nextval[0] = -1; // @table-init
   for (int k = 1; k < m; ++k) {
-    next[k] = prefix[k - 1];
-    nextval[k] = pattern[k] == pattern[next[k]] ? nextval[next[k]] : next[k]; // @table
+    int fallback = prefix[k - 1];
+    next[k] = fallback;
+    if (pattern[k] == pattern[fallback]) {
+      fallback = nextval[fallback];
+    }
+    nextval[k] = fallback; // @table
   }
   int i = 0, j = 0, count = 0;
   while (i < n) {
     if (j < 0 || text[i] == pattern[j]) { // @compare
-      ++i; ++j; // @advance
+      ++i;
+      ++j; // @advance
       if (j == m) {
         matches[count++] = i - m;
         j = prefix[m - 1]; // @match
       }
-    } else j = optimized ? nextval[j] : next[j]; // @fallback
+    } else {
+      j = optimized ? nextval[j] : next[j]; // @fallback
+    }
   }
   return count; // @done
 }
-`);
+`, 2);
 
 const nextSource = {
   ...fSource('kmp', `
 int kmp(const unsigned long text[], int n, const unsigned long pattern[], int m, int matches[]) {
   int prefix[48] = {0}, next[48]; // @init
-  if (m == 0) { matches[0] = 0; return 1; } // @empty
+  if (m == 0) {
+    matches[0] = 0; // @empty
+    return 1;
+  }
   next[0] = -1; // @table-init
   for (int k = 0, p = -1; k < m;) {
-    while (p >= 0 && pattern[k] != pattern[p]) p = next[p];
-    ++k; ++p;
+    while (p >= 0 && pattern[k] != pattern[p]) {
+      p = next[p];
+    }
+    ++k;
+    ++p;
     prefix[k - 1] = p;
-    if (k < m) next[k] = p; // @table-next
+    if (k < m) {
+      next[k] = p; // @table-next
+    }
   }
   int i = 0, j = 0, count = 0;
   while (i < n) {
     if (j < 0 || text[i] == pattern[j]) { // @compare
-      ++i; ++j; // @advance
+      ++i;
+      ++j; // @advance
       if (j == m) {
         matches[count++] = i - m;
         j = prefix[m - 1]; // @match
       }
-    } else j = next[j]; // @fallback
+    } else {
+      j = next[j]; // @fallback
+    }
   }
   return count; // @done
 }
 `),
-  sourceVersion: 'kmp-next-c-v2',
+  sourceVersion: 'kmp-next-c-v3',
 };
 
 const initialJump = '模式串第 0 位失配时，用 -1 表示直接推进主串。';

@@ -3,17 +3,24 @@ import { characters, fSource, fTrace } from './f-trace.js';
 const source = fSource('naive-string-match', `
 int naive_match(const unsigned long text[], int n, const unsigned long pattern[], int m, int matches[]) {
   int count = 0; // @init
-  if (m == 0) { matches[0] = 0; return 1; } // @empty
+  if (m == 0) {
+    matches[0] = 0; // @empty
+    return 1;
+  }
   for (int start = 0; start + m <= n; ++start) { // @align
     int j = 0;
     for (; j < m; ++j) {
-      if (text[start + j] != pattern[j]) break; // @compare
+      if (text[start + j] != pattern[j]) { // @compare
+        break;
+      }
     }
-    if (j == m) matches[count++] = start; // @match
+    if (j == m) {
+      matches[count++] = start; // @match
+    }
   }
   return count; // @done
 }
-`);
+`, 2);
 
 export function generateNaiveStringMatchSteps(input) {
   const text = characters(input?.text, '主串');

@@ -4,13 +4,17 @@
 // 展示代码接收的索引与执行逻辑一致：一维数组 + 每块起点/块长/块最大值，块长不限。
 import { createStepFactory, requireBlockList, requireIntegerArray, requireSafeInteger } from './util.js';
 
-const SOURCE_VERSION = 'd-block-c-v2';
+const SOURCE_VERSION = 'd-block-c-v3';
 
 const SOURCE_LINES = [
   { lineId: 'function-start', text: 'int block_search(const long long a[], const int starts[], const int sizes[], const long long blockMax[], int blockCount, long long target) {' },
   { lineId: 'index-loop', text: '  for (int b = 0; b < blockCount; b++) {' },
-  { lineId: 'index-skip', text: '    if (sizes[b] == 0) { continue; }' },
-  { lineId: 'index-compare', text: '    if (blockMax[b] < target) { continue; }' },
+  { lineId: 'index-skip', text: '    if (sizes[b] == 0) {' },
+  { lineId: 'empty-next', text: '      continue;' },
+  { lineId: 'empty-end', text: '    }' },
+  { lineId: 'index-compare', text: '    if (blockMax[b] < target) {' },
+  { lineId: 'index-next', text: '      continue;' },
+  { lineId: 'index-compare-end', text: '    }' },
   { lineId: 'inner-loop', text: '    for (int i = 0; i < sizes[b]; i++) {' },
   { lineId: 'inner-compare', text: '      if (a[starts[b] + i] == target) {' },
   { lineId: 'found', text: '        return starts[b] + i;' },

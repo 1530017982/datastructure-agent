@@ -317,11 +317,7 @@ export function createBAnimation(host, run, explainHost) {
     draw(step);
     const previous = run.steps[step.stepIndex - 1];
     stateView?.showStep(step, previous);
-    const explanation = graph ? describeGraphStep(run, step) : {
-      action: step.description,
-      detail: '集合数量：' + step.variables.setCount +
-        (step.variables.findPath ? ' ｜ 查找路径：' + step.variables.findPath.join(' → ') : ''),
-    };
+    const explanation = describeGraphStep(run, step);
     caption.textContent = explanation.action;
     status.textContent = '第 ' + (step.stepIndex + 1) + ' 步' + (explanation.detail ? ' ｜ ' + explanation.detail : '');
   }

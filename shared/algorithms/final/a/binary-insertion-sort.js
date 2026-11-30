@@ -1,13 +1,17 @@
-const SOURCE_VERSION = 'binary-insertion-c-v2';
+const SOURCE_VERSION = 'binary-insertion-c-v3';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void binary_insertion_sort(long long a[], int n) {' },
   { lineId: 'loop-i', text: '  for (int i = 1; i < n; ++i) {' },
   { lineId: 'temp', text: '    long long temp = a[i];' },
-  { lineId: 'init-bounds', text: '    int left = 0, right = i - 1;' },
+  { lineId: 'init-left', text: '    int left = 0;' },
+  { lineId: 'init-bounds', text: '    int right = i - 1;' },
   { lineId: 'while-loop', text: '    while (left <= right) {' },
   { lineId: 'calc-mid', text: '      int mid = left + (right - left) / 2;' },
-  { lineId: 'compare', text: '      if (a[mid] > temp) right = mid - 1;' },
-  { lineId: 'else', text: '      else left = mid + 1;' },
+  { lineId: 'compare', text: '      if (a[mid] > temp) {' },
+  { lineId: 'set-right', text: '        right = mid - 1;' },
+  { lineId: 'else', text: '      } else {' },
+  { lineId: 'set-left', text: '        left = mid + 1;' },
+  { lineId: 'compare-end', text: '      }' },
   { lineId: 'while-end', text: '    }' },
   { lineId: 'move-loop', text: '    for (int j = i - 1; j >= left; --j) {' },
   { lineId: 'move', text: '      a[j + 1] = a[j];' },
@@ -49,14 +53,14 @@ export function generateBinaryInsertionSortSteps(input) {
     while (left <= right) {
       let mid = Math.floor((left + right) / 2);
       state.mid = mid; state.left = left; state.right = right;
-      record('compare', 'calc-mid', `mid = ${mid}，比较 A[${mid}] 和 ${state.temp}。`);
+      record('compare', 'compare', `mid = ${mid}，比较 A[${mid}] 和 ${state.temp}。`);
       
       if (array[mid] > state.temp) {
         right = mid - 1; state.right = right;
-        record('move-right', 'compare', `A[${mid}] 更大，更新 right = ${right}。`);
+        record('move-right', 'set-right', `A[${mid}] 更大，更新 right = ${right}。`);
       } else {
         left = mid + 1; state.left = left;
-        record('move-left', 'else', `A[${mid}] 小于等于，更新 left = ${left}。`);
+        record('move-left', 'set-left', `A[${mid}] 小于等于，更新 left = ${left}。`);
       }
     }
 

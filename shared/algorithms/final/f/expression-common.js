@@ -99,22 +99,44 @@ export function expressionFailure(trace, error) {
 export const tokenizeSource = `
 struct FToken { char op; double value; int index; };
 bool f_space(char c) { return c == ' ' || (c >= '\\t' && c <= '\\r'); }
-int f_priority(char c) { return c == '+' || c == '-' ? 1 : (c == '*' || c == '/' ? 2 : 0); }
+int f_priority(char c) {
+  if (c == '+' || c == '-') {
+    return 1;
+  }
+  if (c == '*' || c == '/') {
+    return 2;
+  }
+  return 0;
+}
 int f_tokens(const char *text, bool postfix, FToken tokens[]) {
   int count = 0;
   for (int i = 0; text[i];) {
-    if (f_space(text[i])) { ++i; continue; }
-    if (count == 64) return -1;
+    char ch = text[i];
+    if (f_space(ch)) {
+      ++i;
+      continue;
+    }
+    if (count == 64) {
+      return -1;
+    }
     FToken token = {0, 0, i};
-    if (text[i] >= '0' && text[i] <= '9') {
+    bool bracket = ch == '(' || ch == ')';
+    if (ch >= '0' && ch <= '9') {
       for (; text[i] >= '0' && text[i] <= '9'; ++i) {
         token.value = token.value * 10 + (text[i] - '0');
-        if (token.value > 2147483647.0) return -1;
+        if (token.value > 2147483647.0) {
+          return -1;
+        }
       }
-    } else if (f_priority(text[i]) || (!postfix && (text[i] == '(' || text[i] == ')'))) {
-      token.op = text[i++];
-    } else return -1;
-    if (postfix && text[i] && !f_space(text[i])) return -1;
+    } else if (f_priority(ch) || (!postfix && bracket)) {
+      token.op = ch;
+      ++i;
+    } else {
+      return -1;
+    }
+    if (postfix && text[i] && !f_space(text[i])) {
+      return -1;
+    }
     tokens[count++] = token;
   }
   return count;
@@ -125,29 +147,45 @@ export const convertSource = tokenizeSource + `
 int f_postfix(const char *text, FToken output[]) {
   FToken tokens[64], operators[64];
   int count = f_tokens(text, false, tokens); // @lex
-  if (count < 0) return -1; // @lex-error
+  if (count < 0) {
+    return -1; // @lex-error
+  }
   int top = 0, length = 0;
   bool expecting_operand = true;
   for (int i = 0; i < count; ++i) {
     FToken token = tokens[i];
     char op = token.op;
-    if (expecting_operand != (op == 0 || op == '(')) return -1; // @syntax
-    if (op == 0) output[length++] = token; // @emit-number
-    else if (op == '(') operators[top++] = token; // @push-open
-    else if (op == ')') {
-      while (top && operators[top - 1].op != '(') output[length++] = operators[--top]; // @close-pop
-      if (!top) return -1; // @missing-open
+    if (expecting_operand != (op == 0 || op == '(')) {
+      return -1; // @syntax
+    }
+    if (op == 0) {
+      output[length++] = token; // @emit-number
+    } else if (op == '(') {
+      operators[top++] = token; // @push-open
+    } else if (op == ')') {
+      while (top && operators[top - 1].op != '(') {
+        output[length++] = operators[--top]; // @close-pop
+      }
+      if (!top) {
+        return -1; // @missing-open
+      }
       --top; // @close-pair
     } else {
-      while (top && f_priority(operators[top - 1].op) >= f_priority(op))
+      while (top &&
+             f_priority(operators[top - 1].op) >= f_priority(op)) {
         output[length++] = operators[--top]; // @precedence
+      }
       operators[top++] = token; // @push-op
     }
     expecting_operand = op != 0 && op != ')';
   }
-  if (expecting_operand) return -1; // @missing-operand
+  if (expecting_operand) {
+    return -1; // @missing-operand
+  }
   while (top) {
-    if (operators[top - 1].op == '(') return -1; // @missing-close
+    if (operators[top - 1].op == '(') {
+      return -1; // @missing-close
+    }
     output[length++] = operators[--top]; // @drain
   }
   return length; // @converted
@@ -156,9 +194,23 @@ int f_postfix(const char *text, FToken output[]) {
 
 export const arithmeticSource = `
 bool f_calculate(char op, double left, double right, double *result) {
-  if (op == '/' && right == 0) return false;
-  double value = op == '+' ? left + right : (op == '-' ? left - right : (op == '*' ? left * right : left / right));
-  if (!(value <= 1.7976931348623157e308 && value >= -1.7976931348623157e308)) return false;
+  if (op == '/' && right == 0) {
+    return false;
+  }
+  double value;
+  if (op == '+') {
+    value = left + right;
+  } else if (op == '-') {
+    value = left - right;
+  } else if (op == '*') {
+    value = left * right;
+  } else {
+    value = left / right;
+  }
+  const double limit = 1.7976931348623157e308;
+  if (!(value >= -limit && value <= limit)) {
+    return false;
+  }
   *result = value == 0 ? 0 : value;
   return true;
 }

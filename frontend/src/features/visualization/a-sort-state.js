@@ -5,6 +5,17 @@ const algorithms = new Set([
 
 export const isASort = algorithm => algorithms.has(algorithm);
 
+const startActions = {
+  'bubble-sort': '从左向右比较相邻元素，把本轮未就位部分的最大值逐步移到右端。',
+  'insertion-sort': '首项已经构成有序前缀，从第二项开始向左寻找插入位置。',
+  'binary-insertion-sort': '首项已经构成有序前缀，从第二项开始用折半查找确定插入位置。',
+  'shell-sort': '先按较大的间隔分组插入，再逐步缩小间隔，最后整理整个数组。',
+  'selection-sort': '从未就位区间选出最小值，依次放到该区间的起点。',
+  'quick-sort': '在当前区间暂存首项作为枢轴，再用左右指针划分区间。',
+  'heap-sort': '先建立大根堆，再逐轮将堆顶最大值移到有效堆的末尾。',
+  'merge-sort': '递归拆分区间，待两段各自有序后再从两段的段首取较小值。',
+};
+
 export function activeHeapSize(step) {
   if (step.done) return 0;
   if (step.event === 'init') return step.array.length;
@@ -36,7 +47,7 @@ function heapMarks(step) {
   if (lineId === 'swap-root' || event === 'extract-start' || lineId === 'heapify-call-2') {
     return { focus: [0], cursors: { 堆顶: 0 }, settled };
   }
-  const child = lineId === 'compare-l' ? v.l : v.r;
+  const child = event === 'update-largest' ? v.largest : lineId === 'compare-l' ? v.l : v.r;
   const comparing = event === 'compare' || event === 'update-largest';
   const focus = comparing ? [v.largest, child] : event === 'swap' ? [v.largest] : [v.i, v.largest];
   const adjacent = event === 'swap' ? [v.i] : [v.i, v.l, v.r];
@@ -87,11 +98,31 @@ export function insertionSortFrame(step) {
   return { array, hole, holeLabel: '空位', move };
 }
 
+function describeBubbleSortAction(step) {
+  const { event, array, variables: { index, sortedFrom } } = step;
+  if (event === 'compare') {
+    const left = array[index], right = array[index + 1];
+    const action = left > right ? '左值更大，准备交换'
+      : left === right ? '两值相等，保留原有顺序' : '两值已经按升序排列，继续比较';
+    return `比较 A[${index}] = ${left} 与 A[${index + 1}] = ${right}。${action}。`;
+  }
+  if (event === 'swap') {
+    return `交换完成，较小值 ${array[index]} 移到 A[${index}]，较大值 ${array[index + 1]} 移到 A[${index + 1}]。`;
+  }
+  if (event === 'pass-end') {
+    const rest = sortedFrom > 1 ? `下一轮只比较 A[0…${sortedFrom - 1}]。` : '剩下的首项也已在最终位置。';
+    return `本轮最大值 ${array[sortedFrom]} 已放到 A[${sortedFrom}]。${rest}`;
+  }
+  return step.description;
+}
+
 function describeQuickSortAction(step) {
   const { event, array, variables: v } = step;
   switch (event) {
     case 'init-pivot':
       return `暂存 A[${v.low}] 中的枢轴 ${v.pivot}，这个位置成为第一个坑。`;
+    case 'init-pointers':
+      return `左指针从 A[${v.i}] 出发，右指针从 A[${v.j}] 出发。先从右侧寻找小于枢轴 ${v.pivot} 的值。`;
     case 'fill-left':
     case 'fill-right': {
       const relation = event === 'fill-left' ? '小于' : '大于';
@@ -102,7 +133,7 @@ function describeQuickSortAction(step) {
     case 'compare-right':
       return `A[${v.j}] = ${array[v.j]} 大于或等于枢轴 ${v.pivot}，j 继续向左扫描。`;
     case 'place-pivot':
-      return `i 和 j 在下标 ${v.i} 相遇，将枢轴 ${v.pivot} 写回 A[${v.i}]，完成这一轮分区。`;
+      return `i 和 j 在下标 ${v.i} 相遇，枢轴 ${v.pivot} 写回 A[${v.i}]。左侧的值不大于枢轴，右侧的值不小于枢轴。`;
     default:
       return step.description;
   }
@@ -157,6 +188,8 @@ function describeShellSortAction(step) {
     case 'gap':
       return gap === 1 ? 'gap = 1，所有下标归为一组，最后做一轮直接插入排序。'
         : `gap = ${gap}。下标对 ${gap} 取余相同的元素分到一组，组内相邻元素相隔 ${gap} 格。`;
+    case 'select':
+      return `暂存 A[${v.i}] = ${temp}，从同组中向左找插入位置，每次相隔 ${gap} 格。`;
     case 'compare': {
       const from = j - gap;
       const action = array[from] > temp ? `大于暂存值 ${temp}，需要右移 ${gap} 格`
@@ -179,6 +212,8 @@ function describeSelectionSortAction(step) {
   const { i, j, minIndex } = v;
   const minimum = array[minIndex];
   switch (event) {
+    case 'init-min':
+      return `从未就位区间 A[${i}…${array.length - 1}] 开始扫描，先记下起点 A[${i}] = ${minimum} 作为候选。`;
     case 'compare': {
       const value = array[j];
       const action = value < minimum ? '扫描值更小，更新候选' : '保留当前最小值';
@@ -200,11 +235,15 @@ function describeHeapSortAction(step) {
   const { event, lineId, array, variables: v } = step;
   const at = index => `A[${index}] = ${array[index]}`;
   if (!step.done && lineId === 'swap-root') {
-    if (event === 'swap-root') return `交换堆顶 ${at(0)} 和有效堆末尾 ${at(v.i)}。`;
+    if (event === 'swap-root') return `堆顶 ${at(0)} 是有效堆的最大值，将它与末尾 ${at(v.i)} 交换。`;
     return `${at(v.i)} 已就位，移出有效堆。接下来只检查前 ${v.heapSize} 项，从新堆顶 ${at(0)} 开始。`;
   }
   if (lineId === 'heapify-call-2') return `从新堆顶 ${at(0)} 开始调整，只检查有效堆里的前 ${v.heapSize} 项。`;
   switch (event) {
+    case 'build-start':
+      return `最后一个非叶节点是 ${at(v.i)}。从这里向前调整，叶节点本身已经满足堆序。`;
+    case 'heapify-call':
+      return `调整以 ${at(v.i)} 为根的子树，使父节点的值不小于两个孩子。`;
     case 'extract-start':
       return '大根堆已建好，每轮把堆顶最大值放到有效堆末尾。';
     case 'heapify-init': {
@@ -219,7 +258,7 @@ function describeHeapSortAction(step) {
       return `比较${lineId === 'compare-l' ? '左' : '右'}孩子 ${at(child)} 和当前最大候选 ${at(v.largest)}，${result}。`;
     }
     case 'update-largest':
-      return `${lineId === 'compare-l' ? '左' : '右'}孩子更大，将 ${at(v.largest)} 记为当前最大候选。`;
+      return `${v.largest === v.l ? '左' : '右'}孩子更大，将 ${at(v.largest)} 记为当前最大候选。`;
     case 'check-swap':
       return `${at(v.largest)} 是较大的孩子，和当前节点 ${at(v.i)} 交换。`;
     case 'swap':
@@ -241,6 +280,8 @@ function describeMergeSortAction(step) {
   switch (event) {
     case 'divide':
       return `将 A[${v.low}…${v.high}] 拆成左段 A[${v.low}…${v.mid}] 和右段 A[${v.mid + 1}…${v.high}]，分别排序。`;
+    case 'merge-start':
+      return `左右两段已经分别有序。从 A[${v.i}] 和 A[${v.j}] 开始比较，把较小值依次写入临时数组。`;
     case 'compare': {
       const left = array[v.i], right = array[v.j];
       const choice = left === right ? '两值相等，先取左段，保留原有顺序' : left < right ? '左段值更小' : '右段值更小';
@@ -250,19 +291,29 @@ function describeMergeSortAction(step) {
       const { arrayIndex, tempIndex } = mergeTransfer(step);
       const left = arrayIndex <= v.mid;
       const side = left ? '左' : '右';
-      const reason = lineId === 'pick-remain' ? (left ? '右' : '左') + '段已经读完，' : '';
+      const remaining = lineId === 'pick-remain' || lineId === 'pick-remain-right';
+      const reason = remaining ? (left ? '右' : '左') + '段已经读完，' : '';
       return `${reason}将${side}段 A[${arrayIndex}] = ${v.pickedValue} 写入 temp[${tempIndex}]。`;
     }
     case 'copy': {
       const { arrayIndex, tempIndex } = mergeTransfer(step);
       return `将 temp[${tempIndex}] = ${v.temp[tempIndex]} 写回 A[${arrayIndex}]。`;
     }
+    case 'merge':
+      return `临时数组的 ${v.temp.length} 项已全部写回，A[${v.low}…${v.high}] 现在是一个有序区间。`;
     default:
       return step.description;
   }
 }
 
 export function describeSortAction(step) {
+  if (step.event === 'init' || step.event === 'sorted') {
+    if (step.array.length === 0) return '输入为空，无需比较或移动，结果仍为空数组。';
+    if (step.array.length === 1) return `只有一项 ${step.array[0]}，它已经有序。`;
+    return step.event === 'init' ? startActions[step.algorithm] ?? step.description
+      : `排序完成，${step.array.length} 项已按升序排列。`;
+  }
+  if (step.algorithm === 'bubble-sort') return describeBubbleSortAction(step);
   if (step.algorithm === 'quick-sort') return describeQuickSortAction(step);
   if (step.algorithm === 'insertion-sort') return describeInsertionSortAction(step);
   if (step.algorithm === 'binary-insertion-sort') return describeBinaryInsertionSortAction(step);

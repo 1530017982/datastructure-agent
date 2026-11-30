@@ -123,7 +123,7 @@ function listFrame(step, previous, fitViewport) {
 
 export function createEAnimation(host, explainHost, run, config) {
   if (config.view === 'matrix') return createMatrixAnimation(host, explainHost, run, config);
-  if (config.group === 'sort') return createESortAnimation(host, explainHost, run, config);
+  if (config.group === 'sort') return createESortAnimation(host, explainHost, run);
   const fillViewport = fullCanvasLabels.has(run.algorithm);
   const previous = step => run.steps[step.stepIndex - 1];
   const frames = {

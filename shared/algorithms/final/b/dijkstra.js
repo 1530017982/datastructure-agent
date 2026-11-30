@@ -1,17 +1,37 @@
 import { validateGraphInput } from './validate-util.js';
-const SOURCE_VERSION = 'dijkstra-c-v1';
+const SOURCE_VERSION = 'dijkstra-c-v2';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void dijkstra(int graph[][MAX], int start, int n) {' },
-  { lineId: 'init-dist', text: '  int dist[MAX]; bool visited[MAX] = {0};' },
-  { lineId: 'set-dist', text: '  for (int i = 0; i < n; i++) dist[i] = INF;' },
+  { lineId: 'init-dist', text: '  int dist[MAX], previous[MAX];' },
+  { lineId: 'init-visited', text: '  bool visited[MAX] = {0};' },
+  { lineId: 'set-dist-loop', text: '  for (int i = 0; i < n; i++) {' },
+  { lineId: 'set-dist', text: '    dist[i] = INF;' },
+  { lineId: 'set-previous', text: '    previous[i] = -1;' },
+  { lineId: 'set-dist-end', text: '  }' },
   { lineId: 'start-dist', text: '  dist[start] = 0;' },
   { lineId: 'loop', text: '  for (int count = 0; count < n; count++) {' },
-  { lineId: 'find-min', text: '    int u = findMinDistance(dist, visited);' },
-  { lineId: 'mark-visited', text: '    if (u == -1) break; visited[u] = 1;' },
+  { lineId: 'min-vertex-init', text: '    int u = -1;' },
+  { lineId: 'scan-vertices', text: '    for (int i = 0; i < n; ++i) {' },
+  { lineId: 'check-distance', text: '      if (!visited[i] && dist[i] != INF &&' },
+  { lineId: 'compare-min-dist', text: '          (u < 0 || dist[i] < dist[u])) {' },
+  { lineId: 'find-min', text: '        u = i;' },
+  { lineId: 'check-distance-end', text: '      }' },
+  { lineId: 'scan-vertices-end', text: '    }' },
+  { lineId: 'unreachable-check', text: '    if (u == -1) {' },
+  { lineId: 'stop-unreachable', text: '      break;' },
+  { lineId: 'unreachable-end', text: '    }' },
+  { lineId: 'mark-visited', text: '    visited[u] = 1;' },
   { lineId: 'loop-neighbors', text: '    for (int v = 0; v < n; v++) {' },
-  { lineId: 'check-relax', text: '      if (!visited[v] && graph[u][v] != INF && dist[u] + graph[u][v] < dist[v]) {' },
-  { lineId: 'update-dist', text: '        dist[v] = dist[u] + graph[u][v];' },
-  { lineId: 'end', text: '      }\n    }\n  }\n}' }
+  { lineId: 'check-relax', text: '      if (!visited[v] && graph[u][v] != INF) {' },
+  { lineId: 'candidate', text: '        int candidate = dist[u] + graph[u][v];' },
+  { lineId: 'compare-dist', text: '        if (candidate < dist[v]) {' },
+  { lineId: 'update-dist', text: '          dist[v] = candidate;' },
+  { lineId: 'update-previous', text: '          previous[v] = u;' },
+  { lineId: 'compare-dist-end', text: '        }' },
+  { lineId: 'neighbor-check-end', text: '      }' },
+  { lineId: 'neighbor-loop-end', text: '    }' },
+  { lineId: 'distance-loop-end', text: '  }' },
+  { lineId: 'end', text: '}' }
 ];
 
 export function generateDijkstraSteps(input) {
@@ -45,7 +65,10 @@ export function generateDijkstraSteps(input) {
   for (let count = 0; count < n; count++) {
     let uIdx = -1, minDist = Infinity;
     for (let i = 0; i < n; i++) if (!visited.has(nodes[i]) && dist[i] < minDist) { minDist = dist[i]; uIdx = i; }
-    if (uIdx === -1) { record('mark-visited', 'mark-visited', `不可达。`); break; }
+    if (uIdx === -1) {
+      record('mark-visited', 'stop-unreachable', `不可达。`);
+      break;
+    }
     const u = nodes[uIdx];
     record('find-min', 'find-min', `找到 ${u}。`, u);
     visited.add(u);

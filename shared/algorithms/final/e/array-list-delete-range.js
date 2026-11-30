@@ -1,10 +1,16 @@
 // shared/algorithms/final/e/array-list-delete-range.js
-const SOURCE_VERSION = 'array-list-delete-range-c-v1';
+const SOURCE_VERSION = 'array-list-delete-range-c-v2';
 const SOURCE_LINES = [
   { lineId: 'init', text: 'void array_delete_range(int arr[], int &len, int left, int right) {' },
-  { lineId: 'input-check', text: '  if(left<0 || right>=len || left>right) return;' },
+  { lineId: 'input-check', text: '  if (left < 0 || right >= len ||' },
+  { lineId: 'input-check-end', text: '      left > right) {' },
+  { lineId: 'invalid-return', text: '    return;' },
+  { lineId: 'invalid-end', text: '  }' },
   { lineId: 'calc-del', text: '  int del = right - left + 1;' },
-  { lineId: 'move-loop', text: '  for(int i = right + 1; i < len; i++) arr[i-del] = arr[i];' },
+  { lineId: 'move-start', text: '  int first = right + 1;' },
+  { lineId: 'move-check', text: '  for (int i = first; i < len; ++i) {' },
+  { lineId: 'move-loop', text: '    arr[i - del] = arr[i];' },
+  { lineId: 'move-end', text: '  }' },
   { lineId: 'update-len', text: '  len = len - del;' },
   { lineId: 'done', text: '}' },
 ];

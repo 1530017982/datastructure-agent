@@ -4,14 +4,19 @@
 // 因此容量必须是素数，否则探测会在子集内循环并错误地报告"表已满"。
 import { createStepFactory, isPrime, mod, requireCapacity, requireKeyList, requireSafeInteger } from './util.js';
 
-const SOURCE_VERSION = 'd-hash-double-c-v1';
+const SOURCE_VERSION = 'd-hash-double-c-v2';
 
 const SOURCE_LINES = [
   { lineId: 'insert-start', text: 'int hash_insert(long long table[], char used[], int m, long long key) {' },
   { lineId: 'insert-h1', text: '  int h1 = key % m;' },
-  { lineId: 'insert-h1-normalize', text: '  if (h1 < 0) h1 += m;' },
-  { lineId: 'insert-h2', text: '  int h2 = 1 + key % (m - 1);' },
-  { lineId: 'insert-h2-normalize', text: '  if (h2 < 0) h2 += (m - 1);' },
+  { lineId: 'insert-h1-normalize', text: '  if (h1 < 0) {' },
+  { lineId: 'insert-adjust-h1', text: '    h1 += m;' },
+  { lineId: 'insert-h1-end', text: '  }' },
+  { lineId: 'insert-h2-remainder', text: '  int h2 = key % (m - 1);' },
+  { lineId: 'insert-h2-normalize', text: '  if (h2 < 0) {' },
+  { lineId: 'insert-adjust-h2', text: '    h2 += m - 1;' },
+  { lineId: 'insert-h2-end', text: '  }' },
+  { lineId: 'insert-h2', text: '  h2 += 1;' },
   { lineId: 'insert-loop', text: '  for (int i = 0; i < m; i++) {' },
   { lineId: 'insert-slot', text: '    int slot = (h1 + i * h2) % m;' },
   { lineId: 'insert-empty', text: '    if (!used[slot]) {' },
@@ -27,9 +32,14 @@ const SOURCE_LINES = [
   { lineId: 'insert-end', text: '}' },
   { lineId: 'search-start', text: 'int hash_search(long long table[], char used[], int m, long long key) {' },
   { lineId: 'search-h1', text: '  int h1 = key % m;' },
-  { lineId: 'search-h1-normalize', text: '  if (h1 < 0) h1 += m;' },
-  { lineId: 'search-h2', text: '  int h2 = 1 + key % (m - 1);' },
-  { lineId: 'search-h2-normalize', text: '  if (h2 < 0) h2 += (m - 1);' },
+  { lineId: 'search-h1-normalize', text: '  if (h1 < 0) {' },
+  { lineId: 'search-adjust-h1', text: '    h1 += m;' },
+  { lineId: 'search-h1-end', text: '  }' },
+  { lineId: 'search-h2-remainder', text: '  int h2 = key % (m - 1);' },
+  { lineId: 'search-h2-normalize', text: '  if (h2 < 0) {' },
+  { lineId: 'search-adjust-h2', text: '    h2 += m - 1;' },
+  { lineId: 'search-h2-end', text: '  }' },
+  { lineId: 'search-h2', text: '  h2 += 1;' },
   { lineId: 'search-loop', text: '  for (int i = 0; i < m; i++) {' },
   { lineId: 'search-slot', text: '    int slot = (h1 + i * h2) % m;' },
   { lineId: 'search-empty', text: '    if (!used[slot]) {' },

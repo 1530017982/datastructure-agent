@@ -9,6 +9,8 @@ import { generateExpressionDagSteps as dag } from '../shared/algorithms/final/f/
 import { generateCriticalPathSteps as critical } from '../shared/algorithms/final/f/critical-path.js';
 import { validateRun } from '../frontend/src/features/workbench/input.js';
 import { displaySourceLines } from '../frontend/src/features/workbench/display-source.js';
+import { describeStringMatchStep, stringMatchStepPrompt } from '../frontend/src/features/workbench/string-match-step.js';
+import { buildPrompt } from '../backend/src/agent/prompt.js';
 
 function verify(run, algorithm) {
   assert.equal(validateRun({ runId: 'test', algorithm, ...run }, algorithm).steps.length, run.steps.length);
@@ -70,6 +72,42 @@ test('F 朴素匹配与两种 KMP 对重复字符、空串和 Unicode 给出一�
   assert.deepEqual(v.nextval, [-1, 0, -1, 0, -1, 3, -1]);
   const fallback = run.steps.find(step => step.event === 'fallback');
   assert.equal(run.steps[fallback.stepIndex + 1].variables.i, fallback.variables.i);
+});
+
+test('串章节的本步解释和问一步提示覆盖实际匹配轨迹', () => {
+  const fixtures = [
+    ['naive-string-match', naive, { text: '🙂aaaa', pattern: 'aa' }],
+    ['kmp', kmp, { text: 'abaxababaca', pattern: 'ababaca', mode: 'next' }],
+    ['kmp', kmp, { text: 'abaxababaca', pattern: 'ababaca', mode: 'nextval' }],
+    ['kmp', kmp, { text: 'abc', pattern: '', mode: 'nextval' }],
+  ];
+  for (const [algorithm, generate, input] of fixtures) {
+    const run = { algorithm, input, ...generate(input) };
+    for (const step of run.steps) {
+      const context = algorithm + ' ' + step.event;
+      const prompt = stringMatchStepPrompt(step);
+      assert.ok(prompt?.question, context);
+      const details = describeStringMatchStep(run, step);
+      assert.ok(details.length, context);
+      assert.doesNotMatch(details.join(' '), /undefined|NaN/, context);
+      const [, message] = buildPrompt(run, step, 2, prompt.question);
+      assert.ok(message.content.includes(prompt.guide), context);
+      assert.ok(message.content.includes(JSON.stringify(details)), context);
+    }
+  }
+});
+
+test('两种 KMP 在同一次失配下引用真实的跳转表', () => {
+  for (const [mode, jump] of [['next', 1], ['nextval', 0]]) {
+    const input = { text: 'abaxababaca', pattern: 'ababaca', mode };
+    const run = { algorithm: 'kmp', input, ...kmp(input) };
+    const fallback = run.steps.find(step => step.event === 'fallback' && step.variables.i === 3 && step.variables.j === 3);
+    assert.equal(fallback.variables.jump, jump);
+    const details = describeStringMatchStep(run, fallback).join(' ');
+    assert.ok(details.includes('主串 i = 3 保持不动'));
+    assert.ok(details.includes(mode + '[3] = ' + jump));
+    assert.equal(details.includes('跳过普通回退位置 1'), mode === 'nextval');
+  }
 });
 
 test('F KMP 两种模式对短二元串与独立穷举结果一致', () => {

@@ -208,7 +208,9 @@ try {
       assert.doesNotMatch(results, /undefined|NaN/);
     } else {
       assert.equal(await tables.count(), 0);
-      if (algorithm === 'optimal-merge-tree') assert.match(await page.locator('[data-explain-host]').innerText(), /总代价 17/);
+      if (algorithm === 'optimal-merge-tree') {
+        assert.match(await page.locator('[data-explain-host] .bsviz-status').innerText(), /根节点权重 12.*总代价 17/);
+      }
     }
     await page.click('#prevBtn');
     assert.equal(await page.locator('#code-lines .active').count(),1);

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { selectWorkbenchAlgorithm } from './select-workbench-algorithm.mjs';
+import { describeListStep, listStepPrompt } from '../frontend/src/features/workbench/list-step.js';
+import { describeStackMatrixStep, stackMatrixStepPrompt } from '../frontend/src/features/workbench/stack-matrix-step.js';
 
 const { chromium } = await import(process.env.TEST_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -87,6 +89,12 @@ async function assertStep(page, run, index) {
     document.querySelector('#code-lines [aria-current="step"]')?.dataset.lineId === lineId,
   { index, lineId: step.lineId });
   assert.equal(await page.locator('[data-explain-host] .bsviz-caption').textContent(), step.description);
+  const guidance = listStepPrompt(step) ?? stackMatrixStepPrompt(step);
+  if (guidance) {
+    assert.equal(await page.locator('#question-input').getAttribute('placeholder'), guidance.question);
+    const detail = await page.locator('[data-explain-host] .bsviz-status').textContent();
+    assert.ok(detail.includes(describeListStep(run, step) ?? describeStackMatrixStep(run, step)), `${step.algorithm} ${step.event}`);
+  }
   const visible = page.locator('[data-viz-engine="plus-e"] .avc-svg');
   assert.ok(await page.locator('[data-viz-engine="plus-e"]').isVisible(), step.algorithm);
   if (step.algorithm !== 'sparse-matrix-transpose' && (!['radix-sort', 'counting-sort'].includes(step.algorithm) || step.array.length)) {
@@ -135,6 +143,9 @@ try {
     assert.deepEqual(run.result, expected, algorithm);
     assert.deepEqual(run.steps.at(-1).result, expected, algorithm);
     await assertStep(page, run, 0);
+    if (algorithm.startsWith('singly-linked-list-') || algorithm === 'kth-from-end') {
+      assert.equal(await page.locator('#code-lines li').first().textContent(), 'struct Node { int value; Node* next; };');
+    }
     if (algorithm === 'sparse-matrix-transpose') {
       await assertMatrixLayout(page);
       await page.locator('[data-viz-full]').click();
@@ -179,6 +190,7 @@ try {
       for (let index = countIndex; index < prefix; index++) await page.click('#nextBtn');
       await assertStep(page, run, prefix);
       assert.match(await page.locator('.e-radix-bucket-note').textContent(), /^累计计数/);
+      assert.match(await page.locator('[data-explain-host] .bsviz-status').textContent(), /cnt\[1\] = 2 \+ 1 = 3.*个位小于或等于 1/);
       assert.equal(await radixBucket(page, 0).locator('.e-radix-bucket-head.is-related').count(), 1);
       assert.equal(await radixBucket(page, 1).locator('.e-radix-bucket-head.is-focused').count(), 1);
       assert.deepEqual(await radixBucket(page, 1).locator('.e-radix-member-index').allTextContents(), ['#0', '#2']);
@@ -188,6 +200,7 @@ try {
       await slide(10);
       await assertStep(page, run, placement);
       assert.match(await page.locator('.e-radix-bucket-note').textContent(), /^回填游标/);
+      assert.match(await page.locator('[data-explain-host] .bsviz-status').textContent(), /A\[3\] = 10.*cnt\[0\].*写入 tmp\[0\]/);
       await assertSortFocus(page, 'e-array', 3);
       assert.equal(await radixBucket(page, 0).locator('.e-radix-bucket-head.is-focused').count(), 1);
       await assertSortFocus(page, 'e-output', 0);
@@ -205,6 +218,18 @@ try {
     }
     if (algorithm === 'array-list-reverse') {
       const svg = layer(page, 'e-array');
+      const source = page.locator('#code-lines');
+      assert.deepEqual(await source.locator('li[data-line-id]').allTextContents(), [
+        'void array_reverse(int arr[], int len) {',
+        '  for (int i = 0; i < len / 2; ++i) {',
+        '    int j = len - 1 - i;',
+        '    int temp = arr[i];',
+        '    arr[i] = arr[j];',
+        '    arr[j] = temp;',
+        '  }',
+        '}',
+      ]);
+      assert.equal(await source.locator('[aria-current="step"]').textContent(), '    arr[j] = temp;');
       for (const [index, label] of [[0, 'i · 0'], [4, 'j · 4']]) {
         assert.equal(await svg.locator(`[data-avc-key="idx-${index}"]`).textContent(), label);
         assert.equal(await svg.locator(`[data-avc-key="g-${index}"] rect`).getAttribute('stroke-width'), '2');
@@ -212,6 +237,8 @@ try {
     }
     if (algorithm === 'array-list-delete-range') {
       const svg = layer(page, 'e-array');
+      assert.equal(await page.locator('#code-lines [data-line-id="init"]').textContent(),
+        'void array_delete_range(int arr[], int &len, int left, int right) {');
       assert.equal(await svg.locator('[data-avc-key="idx-1"]').textContent(), '待删 1');
       assert.equal(await svg.locator('[data-avc-key="idx-3"]').textContent(), '待删 3');
       await page.click('#nextBtn');
@@ -227,6 +254,8 @@ try {
     }
     if (algorithm === 'singly-linked-list-insert') {
       const svg = layer(page, 'e-list');
+      assert.equal(await page.locator('#code-lines [data-line-id="init"]').textContent(),
+        'Node* list_insert(Node* head, int pos, int value) {');
       assert.equal(await svg.locator('[data-avc-key="ptr-new"]').textContent(), '链外');
       assert.equal(await svg.locator('[data-avc-key="nid-n1"]').textContent(), '#1 · NULL');
       assert.equal(await svg.locator('[data-avc-key="nid-n2"]').textContent(), '#2 · NULL');
@@ -277,10 +306,12 @@ try {
       data: { runId: run.runId, stepIndex: step.stepIndex, question: '这一步改变了什么？', hintLevel: 2 },
     });
     assert.equal(response.status(), 200, algorithm);
-    const { stepRefs } = await response.json();
+    const { answer, stepRefs } = await response.json();
     assert.equal(stepRefs[0].algorithm, algorithm);
     assert.equal(stepRefs[0].stepIndex, step.stepIndex);
     assert.deepEqual(stepRefs[0].variables, step.variables);
+    const detail = describeListStep(run, step) ?? describeStackMatrixStep(run, step);
+    if (detail) assert.ok(answer.includes(detail), algorithm);
     await page.click('#resetBtn');
     await assertStep(page, run, 0);
   }
@@ -304,6 +335,10 @@ try {
   await ruler.press('ArrowLeft');
   await ruler.press('ArrowLeft');
   assert.deepEqual(await cells(page, 'e-counts'), ['0', '0', '0', '0']);
+  for (let i = 0; i < 5; i++) await ruler.press('ArrowRight');
+  assert.match(await page.locator('[data-explain-host] .bsviz-status').textContent(), /cnt\[1\] = 1 \+ 1 = 2.*不大于 0/);
+  for (let i = 0; i < 3; i++) await ruler.press('ArrowRight');
+  assert.match(await page.locator('[data-explain-host] .bsviz-status').textContent(), /A\[3\] = 0.*2 − 1 = 1/);
 
   await page.click('#e-edit');
   const wideInput = Array.from({ length: 24 }, (_, index) => index % 2 === 0 ? -2500 : 2499);
@@ -457,6 +492,20 @@ try {
   assert.deepEqual((await matrixStep.json()).step, matrix.steps.at(-1));
   await page.click('#prevBtn');
   await assertStep(page, matrix, matrix.steps.length - 2);
+  const matrixSource = page.locator('#code-lines');
+  assert.equal(await matrixSource.locator('[data-line-id="init"]').textContent(),
+    'int sparse_transpose(int rows, int cols, Triple t[], int n, Triple out[]) {');
+  const source = await matrixSource.locator('li[data-line-id]').allTextContents();
+  const writeAt = source.indexOf('    int pos = cpos[col];');
+  assert.ok(writeAt >= 0);
+  assert.deepEqual(source.slice(writeAt, writeAt + 5), [
+    '    int pos = cpos[col];',
+    '    out[pos].i = col;',
+    '    out[pos].j = t[k].i;',
+    '    out[pos].e = t[k].e;',
+    '    ++cpos[col];',
+  ]);
+  assert.equal(await matrixSource.locator('[aria-current="step"]').textContent(), '    ++cpos[col];');
   const columnGrid = layer(page, 'e-column-positions');
   assert.equal(await columnGrid.locator('[data-avc-key="gv-63"]').textContent(), '1 → 64');
   assert.equal(await columnGrid.locator('[data-avc-key="idx-63"]').textContent(), '原列 63');

@@ -1,7 +1,7 @@
-export function defineSource(algorithm, lines) {
+export function defineSource(algorithm, lines, revision = 1) {
   return {
     algorithm,
-    sourceVersion: algorithm + '-c-v1',
+    sourceVersion: algorithm + '-c-v' + revision,
     sourceLines: lines.map(([lineId, text]) => ({ lineId, text })),
   };
 }

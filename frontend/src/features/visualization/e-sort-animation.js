@@ -1,8 +1,7 @@
-import { countingSnapshot } from '../workbench/e-state.js';
+import { countingSnapshot, eVariableText } from '../workbench/e-state.js';
 import { animateArrayValue, createArrayAnimationRow } from './array-animation-row.js';
 import { createRadixBuckets } from './e-radix-buckets.js';
 import { createExplanationPanel } from './explanation-panel.js';
-import { describeStructuredStep } from './structured-explanation.js';
 import { windowStart } from './trace-animation.js';
 
 const digitNames = ['个位', '十位', '百位', '千位', '万位', '十万位', '百万位', '千万位', '亿位', '十亿位'];
@@ -25,6 +24,61 @@ function outputRow(title, output, destination, detail, emptyText) {
     title, detail, values: output, focus: destination, emptyText,
     roles: destination == null ? {} : { added: [destination] },
   };
+}
+
+function radixStepDetail(step, { previous, source, bucket, destination, digitName }) {
+  const { array, event, variables: { cnt, exp, maxv } } = step;
+  switch (event) {
+    case 'init':
+      return `共 ${array.length} 项。按个位到高位逐轮稳定排序。`;
+    case 'find-max':
+      return `以首项 ${maxv} 作为最大值候选。`;
+    case 'scan-max':
+      return maxv === 0 ? '最大值为 0，所有元素都是 0，无需处理数位。'
+        : `最大值为 ${maxv}，因此最多处理 ${String(maxv).length} 位。`;
+    case 'digit-loop':
+      return `本轮取${digitName}，计算 floor(元素值 / ${exp}) % 10。`;
+    case 'count-init':
+      return `为${digitName}的数字 0 到 9 分别准备一个计数格，初始都为 0。`;
+    case 'count-digit':
+      return `A[${source}] = ${array[source]} 的${digitName}是 ${bucket}，cnt[${bucket}] 从 ${previous.cnt[bucket]} 增至 ${cnt[bucket]}。`;
+    case 'prefix':
+      return `cnt[${bucket}] = ${previous.cnt[bucket]} + ${cnt[bucket - 1]} = ${cnt[bucket]}，表示${digitName}小于或等于 ${bucket} 的元素总数。`;
+    case 'fill-tmp':
+      return '从右向左读取，用累计计数减 1 得到输出下标，保留同一数位的原有顺序。';
+    case 'place':
+      return `A[${source}] = ${array[source]} 的${digitName}为 ${bucket}，将 cnt[${bucket}] 从 ${previous.cnt[bucket]} 减至 ${destination}，写入 tmp[${destination}]。`;
+    case 'copy':
+      return `按${digitName}排好的 ${array.length} 项已写回，${exp === 1 ? '个位相同的元素保持输入顺序' : '当前数位相同的元素保留较低位的顺序'}。`;
+    case 'sorted':
+      return array.length <= 1 ? '输入至多一项，无需数位排序。' : `最终结果共 ${array.length} 项。`;
+    default:
+      return '';
+  }
+}
+
+function countingStepDetail(step, snapshot, source) {
+  const { array, event, variables: { min, max, countLength, countDiff } } = step;
+  switch (event) {
+    case 'init':
+      return `共 ${array.length} 项，先确定数值范围，再统计各值出现的次数。`;
+    case 'count_init':
+      return `最小值 ${min}，最大值 ${max}，计数表共 ${countLength} 格。数值 x 对应下标 x − (${min})。`;
+    case 'count_inc':
+      return `读取 A[${source}] ｜ ${eVariableText('countDiff', step)}。`;
+    case 'prefix_sum': {
+      const { index, old, new: total } = countDiff;
+      return `cnt[${index}] = ${old} + ${snapshot.counts[index - 1]} = ${total}，表示不大于 ${min + index} 的元素总数。`;
+    }
+    case 'place_output': {
+      const { index, old, new: destination } = countDiff;
+      return `从右往左读取 A[${source}] = ${array[source]}，用 cnt[${index}] − 1 = ${old} − 1 = ${destination} 定位输出。计数减至 ${destination}，下次把同值写在它前面。`;
+    }
+    case 'done':
+      return array.length ? `最终结果共 ${array.length} 项，已经按升序排好。` : '输入为空，无需分配计数表。';
+    default:
+      return '';
+  }
 }
 
 function createRadixFrame(run) {
@@ -67,6 +121,7 @@ function createRadixFrame(run) {
       inputRow(step, firstTitle, source, firstDetail),
       {
         title: bucketTitle, detail: bucketDetail, values: buckets, focus: bucket, members, source,
+        explanation: radixStepDetail(step, { previous, source, bucket, destination, digitName }),
         placedFrom: copying ? 0 : writing ? source : null,
         related: summing ? bucket - 1 : null,
         emptyText: done ? '数位处理完毕' : '等待本轮计数',
@@ -105,6 +160,7 @@ function createCountingFrame(run, init) {
       inputRow(step, '输入数组', source, source == null ? '' : `读取 A[${source}]`),
       {
         title: [countTitle, range].filter(Boolean).join(' · '), detail, values: shown, labels,
+        explanation: countingStepDetail(step, snapshot, source),
         focus: selectedStart == null ? focus : null,
         roles: countDiff ? { swap: focus, focus2: related } : {},
         emptyText: done ? '没有可统计的数值' : '等待确定最小值和最大值',
@@ -129,7 +185,7 @@ function createCountingRange(row, { min, countLength }) {
   return select;
 }
 
-export function createESortAnimation(host, explainHost, run, config) {
+export function createESortAnimation(host, explainHost, run) {
   const radix = run.algorithm === 'radix-sort';
   const init = radix ? null : run.steps.find(step => step.event === 'count_init');
   const frameFor = radix ? createRadixFrame(run) : createCountingFrame(run, init);
@@ -185,7 +241,8 @@ export function createESortAnimation(host, explainHost, run, config) {
       const frames = draw(step);
       if (animate) slideValue(step, frames);
       caption.textContent = step.description;
-      status.textContent = describeStructuredStep(run, step, config, 'e');
+      const outcome = step.event === 'error' ? '运行终止' : step.done ? '运行结束' : '';
+      status.textContent = [`第 ${step.stepIndex + 1} 步`, frames[1].explanation, outcome].filter(Boolean).join(' ｜ ');
     },
     playEnterAnimation() {
       if (!current) return;

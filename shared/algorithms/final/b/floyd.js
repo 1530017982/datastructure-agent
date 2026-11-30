@@ -1,18 +1,29 @@
 import { validateGraphInput } from './validate-util.js';
 
-const SOURCE_VERSION = 'floyd-c-v3';
+const SOURCE_VERSION = 'floyd-c-v4';
 const SOURCE_LINES = [
   { lineId: 'distance-type', text: 'template <typename Distance>' },
   { lineId: 'init', text: 'bool floyd(Distance *dist[], const Distance &infinity, int n) {' },
   { lineId: 'loop-k', text: '  for (int k = 0; k < n; k++) {' },
   { lineId: 'loop-i', text: '    for (int i = 0; i < n; i++) {' },
   { lineId: 'loop-j', text: '      for (int j = 0; j < n; j++) {' },
-  { lineId: 'relax', text: '        if (dist[i][k] == infinity || dist[k][j] == infinity) continue;' },
+  { lineId: 'relax', text: '        if (dist[i][k] == infinity || dist[k][j] == infinity) {' },
+  { lineId: 'skip-unreachable', text: '          continue;' },
+  { lineId: 'relax-end', text: '        }' },
   { lineId: 'candidate', text: '        Distance candidate = dist[i][k] + dist[k][j];' },
-  { lineId: 'update', text: '        if (dist[i][j] == infinity || candidate < dist[i][j]) dist[i][j] = candidate;' },
-  { lineId: 'close-loops', text: '      }\n    }\n  }' },
-  { lineId: 'negative-cycle', text: '  for (int i = 0; i < n; i++) if (dist[i][i] < 0) return false;' },
-  { lineId: 'end', text: '  return true;\n}' }
+  { lineId: 'compare-candidate', text: '        if (dist[i][j] == infinity || candidate < dist[i][j]) {' },
+  { lineId: 'update', text: '          dist[i][j] = candidate;' },
+  { lineId: 'compare-candidate-end', text: '        }' },
+  { lineId: 'loop-j-end', text: '      }' },
+  { lineId: 'loop-i-end', text: '    }' },
+  { lineId: 'loop-k-end', text: '  }' },
+  { lineId: 'diagonal-loop', text: '  for (int i = 0; i < n; i++) {' },
+  { lineId: 'diagonal-check', text: '    if (dist[i][i] < 0) {' },
+  { lineId: 'negative-cycle', text: '      return false;' },
+  { lineId: 'diagonal-check-end', text: '    }' },
+  { lineId: 'diagonal-loop-end', text: '  }' },
+  { lineId: 'end', text: '  return true;' },
+  { lineId: 'function-end', text: '}' }
 ];
 
 function decimalParts(weight) {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { selectWorkbenchAlgorithm } from './select-workbench-algorithm.mjs';
+import { describeStackMatrixStep, stackMatrixStepPrompt } from '../frontend/src/features/workbench/stack-matrix-step.js';
 
 const { chromium } = await import(process.env.TEST_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -148,6 +149,12 @@ async function assertStep(page, run, index) {
   ), { index, lineId: step.lineId });
   assert.equal(await page.locator('#step-description').textContent(), step.description);
   assert.equal(await page.locator('[data-explain-host] .bsviz-caption').textContent(), step.description);
+  const guidance = stackMatrixStepPrompt(step);
+  if (guidance) {
+    assert.equal(await page.locator('#question-input').getAttribute('placeholder'), guidance.question);
+    const detail = await page.locator('[data-explain-host] .bsviz-status').textContent();
+    assert.ok(detail.includes(describeStackMatrixStep(run, step)), `${step.algorithm} ${step.event}`);
+  }
   await assertAnimation(page, run, step);
 }
 
@@ -199,6 +206,8 @@ try {
     await page.click('#nextBtn');
     await assertStep(page, run, 1);
     if (id === 'infix-to-postfix') {
+      assert.equal(await page.locator('#code-lines [data-line-id="init"]').textContent(),
+        'int infix_to_postfix(const char *text, FToken output[]) {');
       await page.click('#nextBtn');
       await page.click('#nextBtn');
       await assertStep(page, run, 3);
@@ -231,6 +240,11 @@ try {
       });
       assert.deepEqual(highlighted, ['2', '3']);
       await assertStep(page, run, firstCompute);
+      const source = await page.locator('#code-lines li[data-line-id]').allTextContents();
+      const rightPop = source.indexOf('      double right = stack[--top];');
+      assert.ok(rightPop >= 0);
+      assert.equal(source[rightPop + 1], '      double left = stack[--top];');
+      assert.equal(await page.locator('#code-lines [aria-current="step"]').textContent(), '      stack[top++] = value;');
       assert.deepEqual(await cells(page, 'postfix'), ['8', '2', '3', '-', '/']);
       assert.deepEqual(await cells(page, 'operands'), ['8', '-1']);
       assert.match(await explanation.locator('.bsviz-status').textContent(), /2 - 3 = -1/);
@@ -259,10 +273,12 @@ try {
       data: { runId: run.runId, stepIndex: index, question: '这一步发生了什么？', hintLevel: 2 },
     });
     assert.equal(answer.status(), 200, id);
-    const { stepRefs } = await answer.json();
+    const { answer: text, stepRefs } = await answer.json();
     assert.equal(stepRefs[0].algorithm, id);
     assert.equal(stepRefs[0].stepIndex, index);
     assert.deepEqual(stepRefs[0].variables, run.steps[index].variables);
+    const chapterDetail = describeStackMatrixStep(run, run.steps[index]);
+    if (chapterDetail) assert.ok(text.includes(chapterDetail), id);
     await page.click('#resetBtn');
     await assertStep(page, run, 0);
     if (id === 'bracket-matching') {
@@ -451,6 +467,9 @@ try {
     await ruler.press('End');
     await assertStep(page, run, run.steps.length - 1);
     assert.deepEqual(run.result, result);
+    if (pattern === '') {
+      assert.equal(await page.locator('#code-lines [aria-current="step"]').textContent(), '    matches[0] = 0;');
+    }
     assert.ok(await connector.isHidden());
   }
 
@@ -492,13 +511,29 @@ try {
     }
     const run = await startStringMatch(page, 'kmp', 'aab', 'aaa');
     assert.equal(run.input.mode, mode);
+    const source = page.locator('#code-lines');
+    assert.match(await source.locator('li[data-line-id]').first().textContent(), /^int kmp\(.*int matches\[\]\) \{$/);
+    assert.deepEqual(await source.locator('[data-line-id="advance"]').evaluate(row =>
+      [row.previousElementSibling.textContent, row.textContent]), ['      ++i;', '      ++j;']);
     const fallback = run.steps.findIndex(step => step.event === 'fallback');
     for (let index = 0; index < fallback - 1; index++) await ruler.press('ArrowRight');
     if (mode === 'next') await advanceWithPatternSlide(page, ruler);
     else await ruler.press('ArrowRight');
     await assertStep(page, run, fallback);
+    assert.equal(await source.locator('[aria-current="step"]').textContent(),
+      mode === 'next' ? '      j = next[j];' : '      j = optimized ? nextval[j] : next[j];');
     assert.deepEqual(run.result, []);
     assert.equal(run.steps[fallback].variables.jump, jump);
+    const tutorHint = page.locator('#question-input');
+    const fallbackDetail = await explanation.locator('.bsviz-status').textContent();
+    assert.ok(fallbackDetail.includes('主串 i = 2 保持不动'));
+    assert.ok(fallbackDetail.includes(mode + '[2] = ' + jump));
+    assert.match(await tutorHint.getAttribute('placeholder'), jump === -1 ? /跳到 −1/ : /模式串却滑动/);
+    const reply = await page.request.post(base + '/api/agent/explain', {
+      data: { runId: run.runId, stepIndex: fallback, hintLevel: 2, question: '为什么回退？' },
+    });
+    assert.equal(reply.status(), 200);
+    assert.ok((await reply.json()).answer.includes(mode + '[2] = ' + jump));
     assert.equal(await preprocessing.getAttribute('aria-label'), mode === 'next' ? '改进前 · next 数组' : '改进后 · nextval 数组');
     assert.deepEqual(await cells(page, 'kmp-next'), mode === 'next' ? ['-1', '0', '1'] : ['-1', '-1', '-1']);
     assert.equal(await movingPattern.getAttribute('data-offset'), String(2 - jump));
@@ -513,6 +548,7 @@ try {
     } else assert.ok(await connector.isHidden());
     await ruler.press('ArrowLeft');
     await assertStep(page, run, fallback - 1);
+    assert.match(await tutorHint.getAttribute('placeholder'), /为什么要查跳转表/);
     assert.equal(await movingPattern.getAttribute('data-offset'), '0');
   }
   await page.click('#c-edit');

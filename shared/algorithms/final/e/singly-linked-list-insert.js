@@ -1,15 +1,30 @@
 // shared/algorithms/final/e/singly-linked-list-insert.js
-const SOURCE_VERSION = 'singly-linked-list-insert-c-v1';
+const SOURCE_VERSION = 'singly-linked-list-insert-c-v2';
 const NO_RESULT = Symbol('no-result');
 
 const SOURCE_LINES = [
   { lineId: 'struct', text: 'struct Node { int value; Node* next; };' },
   { lineId: 'init', text: 'Node* list_insert(Node* head, int pos, int value) {' },
-  { lineId: 'check', text: '  if(pos < 0) return head;   /* pos 必须是非负整数，且不超过表长 */' },
-  { lineId: 'create', text: '  Node* newNode = new Node(); newNode->value = value; newNode->next = 0;' },
-  { lineId: 'link-head', text: '  if(pos == 0){ newNode->next = head; return newNode; }' },
-  { lineId: 'find-prev', text: '  Node* prev = head; for(int i=0;i<pos-1;i++){ if(prev == 0) return head; prev = prev->next; }' },
-  { lineId: 'link-mid', text: '  if(prev == 0) return head; newNode->next = prev->next; prev->next = newNode;' },
+  { lineId: 'prev-init', text: '  Node* prev = head;' },
+  { lineId: 'find-prev', text: '  for (int i = 1; i < pos; ++i) {' },
+  { lineId: 'prev-empty', text: '    if (prev == 0) {' },
+  { lineId: 'prev-stop', text: '      break;' },
+  { lineId: 'prev-empty-end', text: '    }' },
+  { lineId: 'prev-advance', text: '    prev = prev->next;' },
+  { lineId: 'find-prev-end', text: '  }' },
+  { lineId: 'check', text: '  if (pos < 0 || (pos > 0 && prev == 0)) {' },
+  { lineId: 'invalid-return', text: '    return head;' },
+  { lineId: 'invalid-end', text: '  }' },
+  { lineId: 'allocate', text: '  Node* newNode = new Node();' },
+  { lineId: 'set-value', text: '  newNode->value = value;' },
+  { lineId: 'create', text: '  newNode->next = 0;' },
+  { lineId: 'is-head', text: '  if (pos == 0) {' },
+  { lineId: 'link-old-head', text: '    newNode->next = head;' },
+  { lineId: 'link-head', text: '    head = newNode;' },
+  { lineId: 'is-after-prev', text: '  } else {' },
+  { lineId: 'link-successor', text: '    newNode->next = prev->next;' },
+  { lineId: 'link-mid', text: '    prev->next = newNode;' },
+  { lineId: 'link-end', text: '  }' },
   { lineId: 'done', text: '  return head;' },
   { lineId: 'close', text: '}' },
 ];

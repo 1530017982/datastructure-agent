@@ -8,7 +8,10 @@ const source = defineSource('tree-forest-conversion', [
   ['node', 'typedef struct { int left, right; } Node;'],
   ['forward', 'int forest_to_binary(int n, const int roots[], int nr, const int children[], const int offsets[], Node out[]) {'],
   ['init-forward', '  int parent, i;'],
-  ['clear', '  for (i = 0; i < n; ++i) out[i].left = out[i].right = -1;'],
+  ['clear', '  for (i = 0; i < n; ++i) {'],
+  ['clear-left', '    out[i].left = -1;'],
+  ['clear-right', '    out[i].right = -1;'],
+  ['clear-end', '  }'],
   ['groups', '  for (parent = -1; parent < n; ++parent) {'],
   ['group', '    const int *group = parent < 0 ? roots : children + offsets[parent];'],
   ['count', '    int count = parent < 0 ? nr : offsets[parent + 1] - offsets[parent];'],
@@ -34,7 +37,7 @@ const source = defineSource('tree-forest-conversion', [
   ['restore-roots', '  restore(nodes, root, -1, parents, order, &count);'],
   ['done-reverse', '  return count;'],
   ['reverse-end', '}'],
-]);
+], 2);
 export const { sourceVersion: SOURCE_VERSION, sourceLines: SOURCE_LINES } = source;
 
 export function generateTreeForestConversionSteps(input) {

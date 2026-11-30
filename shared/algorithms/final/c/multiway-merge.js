@@ -1,6 +1,6 @@
 import { objectInput, integers, integer, LIMITS, recorder, sourceLines } from './util.js';
 import { MULTIWAY_SOURCE } from './sources.js';
-export const SOURCE_VERSION = 'c-multiway-merge-v1';
+export const SOURCE_VERSION = 'c-multiway-merge-v2';
 export const SOURCE_LINES = sourceLines(MULTIWAY_SOURCE, 'multiway');
 export const DEFAULT_INPUT = { runs: [[1, 4], [2, 3], [0, 5]], k: 2 };
 

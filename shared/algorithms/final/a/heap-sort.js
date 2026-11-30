@@ -1,21 +1,31 @@
-const SOURCE_VERSION = 'heap-c-v4';
+const SOURCE_VERSION = 'heap-c-v5';
 const SOURCE_LINES = [
   { lineId: 'heapify-declaration', text: 'void heapify(long long a[], int n, int i);' },
   { lineId: 'init', text: 'void heap_sort(long long a[], int n) {' },
-  { lineId: 'build-heap', text: '  for (int i = n / 2 - 1; i >= 0; --i)' },
+  { lineId: 'build-heap', text: '  for (int i = n / 2 - 1; i >= 0; --i) {' },
   { lineId: 'heapify-call-1', text: '    heapify(a, n, i);' },
+  { lineId: 'build-end', text: '  }' },
   { lineId: 'extract-loop', text: '  for (int i = n - 1; i > 0; --i) {' },
-  { lineId: 'swap-root', text: '    long long t = a[0]; a[0] = a[i]; a[i] = t;' },
+  { lineId: 'hold-root', text: '    long long t = a[0];' },
+  { lineId: 'move-tail-to-root', text: '    a[0] = a[i];' },
+  { lineId: 'swap-root', text: '    a[i] = t;' },
   { lineId: 'heapify-call-2', text: '    heapify(a, i, 0);' },
   { lineId: 'extract-end', text: '  }' },
   { lineId: 'done', text: '}' },
   { lineId: 'heapify-func', text: 'void heapify(long long a[], int n, int i) {' },
   { lineId: 'init-largest', text: '  int largest = i;' },
-  { lineId: 'init-children', text: '  int l = 2 * i + 1, r = 2 * i + 2;' },
-  { lineId: 'compare-l', text: '  if (l < n && a[l] > a[largest]) largest = l;' },
-  { lineId: 'compare-r', text: '  if (r < n && a[r] > a[largest]) largest = r;' },
+  { lineId: 'init-left-child', text: '  int l = 2 * i + 1;' },
+  { lineId: 'init-right-child', text: '  int r = 2 * i + 2;' },
+  { lineId: 'compare-l', text: '  if (l < n && a[l] > a[largest]) {' },
+  { lineId: 'update-largest-l', text: '    largest = l;' },
+  { lineId: 'compare-l-end', text: '  }' },
+  { lineId: 'compare-r', text: '  if (r < n && a[r] > a[largest]) {' },
+  { lineId: 'update-largest-r', text: '    largest = r;' },
+  { lineId: 'compare-r-end', text: '  }' },
   { lineId: 'check-swap', text: '  if (largest != i) {' },
-  { lineId: 'swap-node', text: '    long long t = a[i]; a[i] = a[largest]; a[largest] = t;' },
+  { lineId: 'hold-node', text: '    long long t = a[i];' },
+  { lineId: 'move-child-up', text: '    a[i] = a[largest];' },
+  { lineId: 'swap-node', text: '    a[largest] = t;' },
   { lineId: 'recursive', text: '    heapify(a, n, largest);' },
   { lineId: 'heapify-end', text: '  }' },
   { lineId: 'heapify-return', text: '}' },
@@ -45,14 +55,14 @@ export function generateHeapSortSteps(input) {
       record('compare', 'compare-l', `比较左孩子 A[${l}] 和 A[${largest}]。`);
       if (array[l] > array[largest]) {
         largest = l; state.largest = largest;
-        record('update-largest', 'compare-l', `左孩子更大，更新 largest=${largest}。`);
+        record('update-largest', 'update-largest-l', `左孩子更大，更新 largest=${largest}。`);
       }
     }
     if (r < n) {
       record('compare', 'compare-r', `比较右孩子 A[${r}] 和 A[${largest}]。`);
       if (array[r] > array[largest]) {
         largest = r; state.largest = largest;
-        record('update-largest', 'compare-r', `右孩子更大，更新 largest=${largest}。`);
+        record('update-largest', 'update-largest-r', `右孩子更大，更新 largest=${largest}。`);
       }
     }
     if (largest !== i) {

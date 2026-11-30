@@ -195,7 +195,7 @@ function markHeapEdge(heapPane, step) {
   const comparing = event === 'compare' || event === 'update-largest';
   const moving = event === 'check-swap' || lineId === 'swap-node';
   if (!comparing && !moving) return;
-  const child = comparing ? (lineId === 'compare-l' ? v.l : v.r) : v.largest;
+  const child = event === 'compare' ? (lineId === 'compare-l' ? v.l : v.r) : v.largest;
   const edge = heapPane.querySelector(`[data-avc-key="te-${v.i}-${child}"] line`);
   edge?.setAttribute('stroke', '#8a4b00');
   edge?.setAttribute('stroke-width', '2');

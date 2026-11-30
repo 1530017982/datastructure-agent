@@ -1,13 +1,18 @@
 // shared/algorithms/final/e/singly-linked-list-reverse.js
-const SOURCE_VERSION = 'singly-linked-list-reverse-c-v1';
+const SOURCE_VERSION = 'singly-linked-list-reverse-c-v2';
 const NO_RESULT = Symbol('no-result');
 
 const SOURCE_LINES = [
   { lineId: 'struct', text: 'struct Node { int value; Node* next; };' },
   { lineId: 'init', text: 'Node* list_reverse(Node* head) {' },
-  { lineId: 'reverse-init', text: '  Node* prev = 0; Node* curr = head;' },
-  { lineId: 'reverse-loop', text: '  while(curr != 0){ Node* nxt = curr->next;' },
-  { lineId: 'reverse-link', text: '    curr->next = prev; prev = curr; curr = nxt; }' },
+  { lineId: 'reverse-init', text: '  Node* prev = 0;' },
+  { lineId: 'curr-init', text: '  Node* curr = head;' },
+  { lineId: 'reverse-loop', text: '  while (curr != 0) {' },
+  { lineId: 'save-next', text: '    Node* nxt = curr->next;' },
+  { lineId: 'reverse-link', text: '    curr->next = prev;' },
+  { lineId: 'advance-prev', text: '    prev = curr;' },
+  { lineId: 'advance-curr', text: '    curr = nxt;' },
+  { lineId: 'reverse-loop-end', text: '  }' },
   { lineId: 'done', text: '  return prev;' },
   { lineId: 'close', text: '}' },
 ];
