@@ -230,15 +230,17 @@ $$
 ```cpp
 typedef struct {
     char data[MAX_TREE_NODES + 1];
-    bool used[MAX_TREE_NODES + 1];
+    bool used[MAX_TREE_NODES + 1];  // 标记对应编号上是否有结点。
 } SeqBiTree;
 
+// 将顺序存储的二叉树各位置标为空。
 void InitSeqBiTree(SeqBiTree *T) {
     for (int i = 0; i <= MAX_TREE_NODES; ++i) {
         T->used[i] = false;
     }
 }
 
+// 读取编号为 i 的有效结点，并通过 out 带回它的值。
 bool SeqGet(const SeqBiTree *T, int i, char *out) {
     if (T == NULL || out == NULL || i < 1 || i > MAX_TREE_NODES ||
         !T->used[i]) {
@@ -248,6 +250,7 @@ bool SeqGet(const SeqBiTree *T, int i, char *out) {
     return true;
 }
 
+// 在顺序存储二叉树的编号 i 处设置结点值。
 bool SeqSet(SeqBiTree *T, int i, char value) {
     if (T == NULL || i < 1 || i > MAX_TREE_NODES) {
         return false;
@@ -261,6 +264,7 @@ bool SeqSet(SeqBiTree *T, int i, char value) {
     return true;
 }
 
+// 递归清除编号 i 的结点及其所有后代。
 void SeqDeleteSubtree(SeqBiTree *T, int i) {
     if (T == NULL || i < 1 || i > MAX_TREE_NODES || !T->used[i]) {
         return;
@@ -288,6 +292,7 @@ typedef struct BiNode {
     struct BiNode *rchild;
 } BiNode, *BiTree;
 
+// 申请一个二叉链表结点，左右孩子初始为空。
 BiTree NewBiNode(char value) {
     BiTree p = (BiTree)malloc(sizeof(BiNode));
     if (p == NULL) { return NULL; }
@@ -297,6 +302,7 @@ BiTree NewBiNode(char value) {
     return p;
 }
 
+// 先释放左右子树，再释放根，最后清空根指针。
 void DestroyBiTree(BiTree *T) {
     if (T == NULL || *T == NULL) { return; }
     DestroyBiTree(&(*T)->lchild);
@@ -328,6 +334,7 @@ BiTree FindBiNode(BiTree T, char value) {
     return FindBiNode(T->rchild, value);
 }
 
+// 将给定结点 p 的值改为 value。
 bool UpdateBiValue(BiTree p, char value) {
     if (p == NULL) { return false; }
     p->data = value;
@@ -345,10 +352,11 @@ bool InsertBiLeaf(BiTree parent, bool asLeft, char value) {
     return true;
 }
 
+// 按 leftSide 选择左或右子树，将它整棵删除。
 bool DeleteBiChildSubtree(BiTree parent, bool leftSide) {
     if (parent == NULL) { return false; }
     BiTree *slot = leftSide ? &parent->lchild : &parent->rchild;
-    DestroyBiTree(slot);
+    DestroyBiTree(slot);  // 释放子树时也把双亲的孩子指针置空。
     return true;
 }
 ```
@@ -392,10 +400,12 @@ bool DeleteBiChildSubtree(BiTree parent, bool leftSide) {
 #### 递归遍历函数
 
 ```cpp
+// 访问当前结点，本例直接输出结点值。
 void VisitBiNode(BiTree p) {
     printf("%c", p->data);
 }
 
+// 按根、左子树、右子树的顺序递归遍历。
 void PreOrder(BiTree T) {
     if (T == NULL) { return; }
     VisitBiNode(T);
@@ -403,6 +413,7 @@ void PreOrder(BiTree T) {
     PreOrder(T->rchild);
 }
 
+// 按左子树、根、右子树的顺序递归遍历。
 void InOrder(BiTree T) {
     if (T == NULL) { return; }
     InOrder(T->lchild);
@@ -410,6 +421,7 @@ void InOrder(BiTree T) {
     InOrder(T->rchild);
 }
 
+// 按左子树、右子树、根的顺序递归遍历。
 void PostOrder(BiTree T) {
     if (T == NULL) { return; }
     PostOrder(T->lchild);
@@ -428,19 +440,23 @@ typedef struct {
     int top; // 已存数量，也是下一个入栈下标。
 } BiStack;
 
+// 初始化遍历用的显式栈，已存结点数设为 0。
 void InitBiStack(BiStack *S) { S->top = 0; }
 
+// 将结点指针压栈，达到容量时返回 false。
 bool PushBiStack(BiStack *S, BiTree p) {
     if (S->top == MAX_TREE_NODES) { return false; }
     S->data[S->top++] = p;
     return true;
 }
 
+// 弹出栈顶结点指针，栈空时返回 NULL。
 BiTree PopBiStack(BiStack *S) {
     if (S->top == 0) { return NULL; }
     return S->data[--S->top];
 }
 
+// 读取栈顶结点指针，保留它在栈中的位置。
 BiTree PeekBiStack(const BiStack *S) {
     if (S->top == 0) { return NULL; }
     return S->data[S->top - 1];
@@ -453,12 +469,14 @@ typedef struct {
     int count;
 } BiQueue;
 
+// 将队头、队尾和当前长度归零，建立空队列。
 void InitBiQueue(BiQueue *Q) {
     Q->front = 0;
     Q->rear = 0;
     Q->count = 0;
 }
 
+// 将待访问结点加入循环队列的尾部。
 bool EnqueueBi(BiQueue *Q, BiTree p) {
     if (Q->count == MAX_TREE_NODES) { return false; }
     Q->data[Q->rear] = p;
@@ -467,6 +485,7 @@ bool EnqueueBi(BiQueue *Q, BiTree p) {
     return true;
 }
 
+// 从队首取出一个待访问结点，队空时返回 NULL。
 BiTree DequeueBi(BiQueue *Q) {
     if (Q->count == 0) { return NULL; }
     BiTree p = Q->data[Q->front];
@@ -481,6 +500,7 @@ BiTree DequeueBi(BiQueue *Q) {
 #### 非递归先序与中序遍历
 
 ```cpp
+// 用显式栈完成先序遍历，结点出栈时访问。
 bool PreOrderIter(BiTree T) {
     BiStack S;
     InitBiStack(&S);
@@ -499,6 +519,7 @@ bool PreOrderIter(BiTree T) {
     return true;
 }
 
+// 先沿左孩子入栈，回溯时访问，再处理右子树。
 bool InOrderIter(BiTree T) {
     BiStack S;
     InitBiStack(&S);
@@ -522,6 +543,7 @@ bool InOrderIter(BiTree T) {
 #### 单栈非递归后序遍历
 
 ```cpp
+// 用单栈完成后序遍历，记录最近访问结点来判断右子树是否处理完。
 bool PostOrderIter(BiTree T) {
     BiStack S;
     InitBiStack(&S);
@@ -533,6 +555,7 @@ bool PostOrderIter(BiTree T) {
             p = p->lchild;
         } else {
             BiTree q = PeekBiStack(&S);
+            // 右子树尚未处理时先过去，处理完右子树才能访问 q。
             if (q->rchild != NULL && lastVisited != q->rchild) {
                 p = q->rchild;
             } else {
@@ -552,6 +575,7 @@ bool PostOrderIter(BiTree T) {
 #### 层序遍历与逐层统计
 
 ```cpp
+// 用队列按层访问二叉树，同层先左后右。
 bool LevelOrder(BiTree T) {
     BiQueue Q;
     InitBiQueue(&Q);
@@ -569,6 +593,7 @@ bool LevelOrder(BiTree T) {
     return true;
 }
 
+// 逐层统计结点数，将最大层宽写入 width。
 bool GetTreeWidth(BiTree T, int *width) {
     if (width == NULL) { return false; }
     BiQueue Q;
@@ -576,7 +601,7 @@ bool GetTreeWidth(BiTree T, int *width) {
     int maximum = 0;
     if (T != NULL && !EnqueueBi(&Q, T)) { return false; }
     while (Q.count > 0) {
-        int levelCount = Q.count;
+        int levelCount = Q.count;  // 先记住本层的数量，本轮新入队的结点属于下一层。
         if (levelCount > maximum) { maximum = levelCount; }
         for (int k = 0; k < levelCount; ++k) {
             BiTree p = DequeueBi(&Q);
@@ -600,6 +625,7 @@ bool GetTreeWidth(BiTree T, int *width) {
 #### 求高、计数、镜像与结构比较
 
 ```cpp
+// 返回二叉树的高度，空树高为 0。
 int BiHeight(BiTree T) {
     if (T == NULL) { return 0; }
     int left = BiHeight(T->lchild);
@@ -607,23 +633,27 @@ int BiHeight(BiTree T) {
     return (left > right ? left : right) + 1;
 }
 
+// 统计二叉树全部结点的数量。
 int CountBiNodes(BiTree T) {
     if (T == NULL) { return 0; }
     return 1 + CountBiNodes(T->lchild) + CountBiNodes(T->rchild);
 }
 
+// 统计左右孩子都为空的结点数。
 int CountBiLeaves(BiTree T) {
     if (T == NULL) { return 0; }
     if (T->lchild == NULL && T->rchild == NULL) { return 1; }
     return CountBiLeaves(T->lchild) + CountBiLeaves(T->rchild);
 }
 
+// 统计同时有左、右孩子的结点数。
 int CountDegreeTwo(BiTree T) {
     if (T == NULL) { return 0; }
     int here = T->lchild != NULL && T->rchild != NULL ? 1 : 0;
     return here + CountDegreeTwo(T->lchild) + CountDegreeTwo(T->rchild);
 }
 
+// 递归交换每个结点的左右子树，得到原树的镜像。
 void MirrorBiTree(BiTree T) {
     if (T == NULL) { return; }
     BiTree temp = T->lchild;
@@ -633,6 +663,7 @@ void MirrorBiTree(BiTree T) {
     MirrorBiTree(T->rchild);
 }
 
+// 比较两棵树的对应位置、空位和结点值。
 bool SameBiTree(BiTree A, BiTree B) {
     if (A == NULL || B == NULL) { return A == B; }
     return A->data == B->data &&
@@ -648,6 +679,7 @@ bool SameBiTree(BiTree A, BiTree B) {
 #### 完全二叉树的层序判定函数
 
 ```cpp
+// 按层检查空位之后是否还有结点，判断二叉树是否完全。
 // 返回值表示执行是否成功；isComplete 单独输出判断结果。
 bool CheckComplete(BiTree T, bool *isComplete) {
     if (isComplete == NULL) { return false; }
@@ -680,6 +712,7 @@ bool CheckComplete(BiTree T, bool *isComplete) {
 #### 祖先路径与最近公共祖先
 
 ```cpp
+// 按地址查找目标结点，并记录从根到它的路径。
 // path 从根起记录结点地址，调用前 *length=0；容量至少为树高。
 bool FindBiPath(BiTree T, BiTree target, BiTree path[],
                 int capacity, int *length) {
@@ -691,10 +724,11 @@ bool FindBiPath(BiTree T, BiTree target, BiTree path[],
         FindBiPath(T->rchild, target, path, capacity, length)) {
         return true;
     }
-    --*length;
+    --*length;  // 两棵子树都未命中，回溯时移除本层结点。
     return false;
 }
 
+// 找出两条根路径中最后一个相同结点。
 BiTree LowestCommonAncestor(BiTree T, BiTree a, BiTree b) {
     if (a == NULL || b == NULL) { return NULL; }
     BiTree pa[MAX_TREE_NODES];
@@ -722,6 +756,7 @@ BiTree LowestCommonAncestor(BiTree T, BiTree a, BiTree b) {
 本例的带空标记先序是 `ABD##E##C#F##`，含 n 个结点字符和 n+1 个空标记，共 2n+1 个标记。
 
 ```cpp
+// 按先序读出一个子树，遇到 # 就返回空子树。
 BiTree ReadPreMarked(const char seq[], int size, int *pos, bool *ok) {
     if (!*ok) { return NULL; }
     if (*pos >= size) { *ok = false; return NULL; }
@@ -735,6 +770,7 @@ BiTree ReadPreMarked(const char seq[], int size, int *pos, bool *ok) {
     return p;
 }
 
+// 检查带空标记的先序序列，成功后把建好的树写入 out。
 bool BuildPreMarked(const char seq[], int size, BiTree *out) {
     if (seq == NULL || size < 1 || out == NULL || *out != NULL) {
         return false;
@@ -791,6 +827,7 @@ bool ValidTraversalPair(const char a[], const char in[], int n) {
     return true;
 }
 
+// 取出当前子树的根，再按中序位置切分左右子树。
 // order 为当前子树的先序或后序区间，in 为其中序区间。
 BiTree RebuildWithIn(const char order[], const char in[], int n,
                      bool usePostOrder, bool *ok) {
@@ -801,7 +838,7 @@ BiTree RebuildWithIn(const char order[], const char in[], int n,
     if (k == n) { *ok = false; return NULL; }
     BiTree p = NewBiNode(root);
     if (p == NULL) { *ok = false; return NULL; }
-    int first = usePostOrder ? 0 : 1;
+    int first = usePostOrder ? 0 : 1;  // 先序要跳过首项的根，后序的根在末项。
     p->lchild = RebuildWithIn(order + first, in, k, usePostOrder, ok);
     p->rchild = RebuildWithIn(order + first + k, in + k + 1,
                              n - k - 1, usePostOrder, ok);
@@ -809,6 +846,7 @@ BiTree RebuildWithIn(const char order[], const char in[], int n,
     return p;
 }
 
+// 用先序或后序加中序重建整棵二叉树。
 bool BuildWithIn(const char order[], const char in[], int n,
                   bool usePostOrder, BiTree *out) {
     if (n < 0 || out == NULL || *out != NULL ||
@@ -837,6 +875,7 @@ bool BuildWithIn(const char order[], const char in[], int n,
 - 普通中序：`a+b*c`，**丢失必要括号**；还原原表达式要输出括号。
 
 ```cpp
+// 中序输出表达式树，并为每个运算子树补上括号。
 // 前提：叶为单字符操作数，每个非叶都是二元运算符。
 void PrintInfixExpression(BiTree T) {
     if (T == NULL) { return; }
@@ -874,10 +913,11 @@ typedef struct TNode {
     char data;
     struct TNode *lchild;
     struct TNode *rchild;
-    int ltag;
-    int rtag;
+    int ltag;  // 左指针的类型，0 为孩子，1 为线索。
+    int rtag;  // 右指针的类型，0 为孩子，1 为线索。
 } TNode, *ThreadTree;
 
+// 释放线索树的结点并清空根指针。
 // 只沿真实孩子销毁，不能沿线索递归。
 void DestroyThreadTree(ThreadTree *T) {
     if (T == NULL || *T == NULL) { return; }
@@ -887,6 +927,7 @@ void DestroyThreadTree(ThreadTree *T) {
     *T = NULL;
 }
 
+// 将普通二叉树复制为带标志位的结点，保留原来的孩子关系。
 ThreadTree CopyToThreadNodes(BiTree T, bool *ok) {
     if (!*ok || T == NULL) { return NULL; }
     ThreadTree p = (ThreadTree)malloc(sizeof(TNode));
@@ -910,6 +951,7 @@ ThreadTree CopyToThreadNodes(BiTree T, bool *ok) {
 本页实现**不带头结点**的线索树；遍历首项的空左线索为 NULL，末项若有空右指针，则设右线索为 NULL。
 
 ```cpp
+// 用空左指针记录前驱，并用前驱的空右指针记录当前结点。
 // pre 是当前遍历序列中刚刚访问的前一个结点。
 void ThreadVisit(ThreadTree p, ThreadTree *pre) {
     if (p->lchild == NULL) {
@@ -923,6 +965,7 @@ void ThreadVisit(ThreadTree p, ThreadTree *pre) {
     *pre = p;
 }
 
+// 按中序递归访问，依次为各结点建立线索。
 void InThread(ThreadTree T, ThreadTree *pre) {
     if (T == NULL) { return; }
     if (T->ltag == LINK_TAG) { InThread(T->lchild, pre); }
@@ -930,6 +973,7 @@ void InThread(ThreadTree T, ThreadTree *pre) {
     if (T->rtag == LINK_TAG) { InThread(T->rchild, pre); }
 }
 
+// 先给根加线索，再沿真实的左右孩子递归。
 void PreThread(ThreadTree T, ThreadTree *pre) {
     if (T == NULL) { return; }
     ThreadVisit(T, pre);
@@ -937,6 +981,7 @@ void PreThread(ThreadTree T, ThreadTree *pre) {
     if (T->rtag == LINK_TAG) { PreThread(T->rchild, pre); }
 }
 
+// 先处理左右孩子，再为当前根建立线索。
 void PostThread(ThreadTree T, ThreadTree *pre) {
     if (T == NULL) { return; }
     if (T->ltag == LINK_TAG) { PostThread(T->lchild, pre); }
@@ -944,6 +989,7 @@ void PostThread(ThreadTree T, ThreadTree *pre) {
     ThreadVisit(T, pre);
 }
 
+// 按 order 指定的遍历次序，为整棵树建立线索。
 // 前提：T 是未线索化的合法 TNode 树，所有 tag 初始为 0。
 // order=0 先序，1 中序，2 后序。
 bool CreateThreads(ThreadTree T, int order) {
@@ -959,6 +1005,7 @@ bool CreateThreads(ThreadTree T, int order) {
     return true;
 }
 
+// 复制原树并建立指定次序的线索，将新树交给 out。
 bool MakeThreadTree(BiTree T, int order, ThreadTree *out) {
     if (out == NULL || *out != NULL || order < 0 || order > 2) {
         return false;
@@ -981,6 +1028,7 @@ pre 必须随递归持续更新，不能每层递归都重新初始化。首结�
 #### 中序线索的前驱、后继与遍历
 
 ```cpp
+// 沿真实左孩子找到子树中序遍历的第一项。
 ThreadTree FirstInNode(ThreadTree T) {
     if (T == NULL) { return NULL; }
     while (T->ltag == LINK_TAG && T->lchild != NULL) {
@@ -989,6 +1037,7 @@ ThreadTree FirstInNode(ThreadTree T) {
     return T;
 }
 
+// 沿真实右孩子找到子树中序遍历的最后一项。
 ThreadTree LastInNode(ThreadTree T) {
     if (T == NULL) { return NULL; }
     while (T->rtag == LINK_TAG && T->rchild != NULL) {
@@ -997,24 +1046,28 @@ ThreadTree LastInNode(ThreadTree T) {
     return T;
 }
 
+// 找中序后继，优先沿右线索，否则取右子树的中序首项。
 ThreadTree NextInNode(ThreadTree p) {
     if (p == NULL) { return NULL; }
     if (p->rtag == THREAD_TAG) { return p->rchild; }
     return FirstInNode(p->rchild);
 }
 
+// 找中序前驱，优先沿左线索，否则取左子树的中序末项。
 ThreadTree PrevInNode(ThreadTree p) {
     if (p == NULL) { return NULL; }
     if (p->ltag == THREAD_TAG) { return p->lchild; }
     return LastInNode(p->lchild);
 }
 
+// 从中序首项开始，沿后继依次输出。
 void InOrderThreaded(ThreadTree T) {
     for (ThreadTree p = FirstInNode(T); p != NULL; p = NextInNode(p)) {
         printf("%c", p->data);
     }
 }
 
+// 从中序末项开始，沿前驱逆向输出。
 void ReverseInOrderThreaded(ThreadTree T) {
     for (ThreadTree p = LastInNode(T); p != NULL; p = PrevInNode(p)) {
         printf("%c", p->data);
@@ -1046,6 +1099,7 @@ void ReverseInOrderThreaded(ThreadTree T) {
 #### 先序后继与后序前驱
 
 ```cpp
+// 取得先序线索树中当前结点的后继。
 // 先序：有左孩子先走左，否则右指针就是孩子或后继线索。
 ThreadTree NextPreNode(ThreadTree p) {
     if (p == NULL) { return NULL; }
@@ -1055,12 +1109,14 @@ ThreadTree NextPreNode(ThreadTree p) {
     return p->rchild;
 }
 
+// 从根出发，沿先序后继依次输出。
 void PreOrderThreaded(ThreadTree T) {
     for (ThreadTree p = T; p != NULL; p = NextPreNode(p)) {
         printf("%c", p->data);
     }
 }
 
+// 取得后序线索树中当前结点的前驱。
 // 后序：右子树根在当前根之前；无右孩子时再考虑左子树根。
 ThreadTree PrevPostNode(ThreadTree p) {
     if (p == NULL) { return NULL; }
@@ -1073,6 +1129,7 @@ ThreadTree PrevPostNode(ThreadTree p) {
     return p->lchild; // 叶结点的左线索是前驱。
 }
 
+// 从根出发，沿后序前驱逆向输出。
 void ReversePostOrderThreaded(ThreadTree T) {
     for (ThreadTree p = T; p != NULL; p = PrevPostNode(p)) {
         printf("%c", p->data);
@@ -1091,6 +1148,7 @@ void ReversePostOrderThreaded(ThreadTree T) {
 普通两指针线索结点没有 parent。本页用从根查找双亲来给出完整函数，说明它**不是每步常量时间的优化遍历**。
 
 ```cpp
+// 从根沿真实孩子查找指定结点的双亲。
 ThreadTree FindThreadParent(ThreadTree root, ThreadTree target) {
     if (root == NULL || target == NULL || root == target) { return NULL; }
     ThreadTree left = root->ltag == LINK_TAG ? root->lchild : NULL;
@@ -1101,6 +1159,7 @@ ThreadTree FindThreadParent(ThreadTree root, ThreadTree target) {
     return FindThreadParent(right, target);
 }
 
+// 按有右先右、否则向左的规则找到先序末项。
 ThreadTree LastPreNode(ThreadTree T) {
     if (T == NULL) { return NULL; }
     while (true) {
@@ -1112,6 +1171,7 @@ ThreadTree LastPreNode(ThreadTree T) {
     }
 }
 
+// 利用前驱线索或双亲关系，查找先序前驱。
 ThreadTree PrevPreNode(ThreadTree root, ThreadTree p) {
     if (p == NULL || p == root) { return NULL; }
     if (p->ltag == THREAD_TAG) { return p->lchild; }
@@ -1124,6 +1184,7 @@ ThreadTree PrevPreNode(ThreadTree root, ThreadTree p) {
     return parent;
 }
 
+// 按有左先左、否则向右的规则找到后序首项。
 ThreadTree FirstPostNode(ThreadTree T) {
     if (T == NULL) { return NULL; }
     while (true) {
@@ -1135,6 +1196,7 @@ ThreadTree FirstPostNode(ThreadTree T) {
     }
 }
 
+// 利用后继线索或双亲关系，查找后序后继。
 ThreadTree NextPostNode(ThreadTree root, ThreadTree p) {
     if (p == NULL || p == root) { return NULL; }
     if (p->rtag == THREAD_TAG) { return p->rchild; }
@@ -1153,6 +1215,7 @@ ThreadTree NextPostNode(ThreadTree root, ThreadTree p) {
 #### 去掉线索与修改后的重新线索化
 
 ```cpp
+// 清除线索，恢复各指针只表示真实孩子。
 void RemoveThreads(ThreadTree T) {
     if (T == NULL) { return; }
     ThreadTree left = T->ltag == LINK_TAG ? T->lchild : NULL;
@@ -1189,6 +1252,7 @@ typedef struct {
     int n;
 } PTree;
 
+// 将双亲数组表示的树初始化为空树。
 void InitPTree(PTree *T) { T->n = 0; }
 
 // 建一棵树：首结点的 parent=-1，后续结点指定已有双亲。
@@ -1204,11 +1268,13 @@ bool AddPTNode(PTree *T, int parent, char value) {
     return true;
 }
 
+// 直接返回指定结点的双亲下标，根的双亲记为 -1。
 int ParentIndex(const PTree *T, int i) {
     if (T == NULL || i < 0 || i >= T->n) { return -1; }
     return T->nodes[i].parent;
 }
 
+// 顺序扫描双亲数组，找到指定结点的第一个孩子。
 int FirstChildIndex(const PTree *T, int parent) {
     if (T == NULL || parent < 0 || parent >= T->n) { return -1; }
     for (int i = 0; i < T->n; ++i) {
@@ -1217,6 +1283,7 @@ int FirstChildIndex(const PTree *T, int parent) {
     return -1;
 }
 
+// 向后查找双亲相同的第一个结点。
 int NextSiblingIndex(const PTree *T, int i) {
     if (T == NULL || i < 0 || i >= T->n || T->nodes[i].parent == -1) {
         return -1;
@@ -1227,6 +1294,7 @@ int NextSiblingIndex(const PTree *T, int i) {
     return -1;
 }
 
+// 修改双亲数组中指定位置的结点数据。
 bool UpdatePTValue(PTree *T, int i, char value) {
     if (T == NULL || i < 0 || i >= T->n) { return false; }
     T->nodes[i].data = value;
@@ -1243,6 +1311,7 @@ bool UpdatePTValue(PTree *T, int i, char value) {
 删除不能只把某个数组单元移走：所有子孙也要删除，剩余结点的双亲下标要更新。
 
 ```cpp
+// 删除指定根及其子孙，压紧数组并重编号。
 bool DeletePTSubtree(PTree *T, int root) {
     if (T == NULL || root < 0 || root >= T->n) { return false; }
     bool removed[MAX_TREE_NODES] = { false };
@@ -1255,6 +1324,7 @@ bool DeletePTSubtree(PTree *T, int root) {
         }
     }
     int count = 0;
+    // 为保留结点建立旧下标到新下标的映射，用来更新双亲编号。
     for (int i = 0; i < T->n; ++i) {
         map[i] = removed[i] ? -1 : count++;
     }
@@ -1295,6 +1365,7 @@ typedef struct {
     int root; // 空树为 -1。
 } ChildTree;
 
+// 初始化孩子链表表示的空树。
 void InitChildTree(ChildTree *T) {
     T->n = 0;
     T->root = -1;
@@ -1303,6 +1374,7 @@ void InitChildTree(ChildTree *T) {
     }
 }
 
+// 沿给定结点的孩子链表统计孩子数。
 int ChildCount(const ChildTree *T, int parent) {
     if (T == NULL || parent < 0 || parent >= T->n) { return -1; }
     int count = 0;
@@ -1312,6 +1384,7 @@ int ChildCount(const ChildTree *T, int parent) {
     return count;
 }
 
+// 释放所有孩子链表，将树恢复为空树状态。
 void ClearChildTree(ChildTree *T) {
     for (int i = 0; i < T->n; ++i) {
         ChildLink *p = T->nodes[i].first;
@@ -1342,6 +1415,7 @@ typedef struct CSNode {
     struct CSNode *nextsibling;
 } CSNode, *CSTree;
 
+// 申请孩子兄弟结点，首孩子和下一个兄弟都置空。
 CSTree NewCSNode(char value) {
     CSTree p = (CSTree)malloc(sizeof(CSNode));
     if (p == NULL) { return NULL; }
@@ -1351,6 +1425,7 @@ CSTree NewCSNode(char value) {
     return p;
 }
 
+// 沿兄弟链逐棵释放子树，再将森林入口置空。
 // F 可为一棵树或由根的兄弟链连接的森林。
 void DestroyCSForest(CSTree *F) {
     if (F == NULL) { return; }
@@ -1364,6 +1439,7 @@ void DestroyCSForest(CSTree *F) {
     *F = NULL;
 }
 
+// 将独立的 child 子树接到 parent 的孩子链表末尾。
 // child 为独立树根：与 parent 所在结构不相交，且无根兄弟。
 bool AppendCSChild(CSTree parent, CSTree child) {
     if (parent == NULL || child == NULL || child == parent ||
@@ -1391,6 +1467,7 @@ bool DeleteCSChild(CSTree parent, int k) {
     return true;
 }
 
+// 按先根次序查找森林中第一个值为 value 的结点。
 CSTree FindCSNode(CSTree F, char value) {
     for (CSTree p = F; p != NULL; p = p->nextsibling) {
         if (p->data == value) { return p; }
@@ -1464,6 +1541,7 @@ CSTree FindCSNode(CSTree F, char value) {
 孩子兄弟表示与二叉链表具有相同的两指针结构；概念转换可只改变解释，耗时 $O(1)$。若像下面这样创建独立类型的新对象，则要复制全部结点，时间和新对象空间都为 $O(n)$。
 
 ```cpp
+// 按左孩子右兄弟规则复制森林，生成二叉树。
 BiTree CopyForestToBinary(CSTree F, bool *ok) {
     if (!*ok || F == NULL) { return NULL; }
     BiTree p = NewBiNode(F->data);
@@ -1474,6 +1552,7 @@ BiTree CopyForestToBinary(CSTree F, bool *ok) {
     return p;
 }
 
+// 按左孩子右兄弟规则复制二叉树，还原森林。
 CSTree CopyBinaryToForest(BiTree T, bool *ok) {
     if (!*ok || T == NULL) { return NULL; }
     CSTree p = NewCSNode(T->data);
@@ -1484,6 +1563,7 @@ CSTree CopyBinaryToForest(BiTree T, bool *ok) {
     return p;
 }
 
+// 沿二叉树根的右链统计原森林包含的树数。
 int CountForestRootsFromBinary(BiTree T) {
     int count = 0;
     for (BiTree p = T; p != NULL; p = p->rchild) { ++count; }
@@ -1542,6 +1622,7 @@ int CountForestRootsFromBinary(BiTree T) {
 #### 孩子兄弟表示的遍历与统计函数
 
 ```cpp
+// 从左到右依次对森林中的每棵树作先根遍历。
 void PreOrderForest(CSTree F) {
     for (CSTree p = F; p != NULL; p = p->nextsibling) {
         printf("%c", p->data);
@@ -1557,6 +1638,7 @@ void InOrderForest(CSTree F) {
     }
 }
 
+// 累计森林中各棵树的结点数。
 int CountForestNodes(CSTree F) {
     int count = 0;
     for (CSTree p = F; p != NULL; p = p->nextsibling) {
@@ -1565,6 +1647,7 @@ int CountForestNodes(CSTree F) {
     return count;
 }
 
+// 统计森林中没有孩子的结点数。
 int CountForestLeaves(CSTree F) {
     int count = 0;
     for (CSTree p = F; p != NULL; p = p->nextsibling) {
@@ -1574,6 +1657,7 @@ int CountForestLeaves(CSTree F) {
     return count;
 }
 
+// 返回森林中最高一棵树的高度。
 int ForestHeight(CSTree F) {
     int maximum = 0;
     for (CSTree p = F; p != NULL; p = p->nextsibling) {
@@ -1583,6 +1667,7 @@ int ForestHeight(CSTree F) {
     return maximum;
 }
 
+// 沿首孩子开始的兄弟链，统计结点的直接孩子数。
 int CSDegree(CSTree p) {
     if (p == NULL) { return -1; }
     int degree = 0;
@@ -1691,11 +1776,12 @@ typedef struct {
     int total;
 } Huffman;
 
+// 在尚未合并的树根中找权重最小的两项。
 bool SelectTwoMin(const Huffman *H, int last, int *s1, int *s2) {
     *s1 = 0;
     *s2 = 0;
     for (int i = 1; i <= last; ++i) {
-        if (H->nodes[i].parent != 0) { continue; }
+        if (H->nodes[i].parent != 0) { continue; }  // 已接入其他子树的结点退出候选。
         if (*s1 == 0 || H->nodes[i].weight < H->nodes[*s1].weight) {
             *s2 = *s1;
             *s1 = i;
@@ -1707,6 +1793,7 @@ bool SelectTwoMin(const Huffman *H, int last, int *s1, int *s2) {
     return *s1 != 0 && *s2 != 0;
 }
 
+// 反复合并权重最小的两棵树，构造哈夫曼树。
 bool BuildHuffman(Huffman *H, const char symbols[],
                    const long long weights[], int n) {
     if (H == NULL || symbols == NULL || weights == NULL ||
@@ -1741,6 +1828,7 @@ bool BuildHuffman(Huffman *H, const char symbols[],
     return true;
 }
 
+// 累加各内部结点的权重，求哈夫曼树的带权路径长度。
 bool HuffmanWPL(const Huffman *H, long long *out) {
     if (H == NULL || out == NULL || H->leaves < 1) { return false; }
     long long sum = 0;
@@ -1764,6 +1852,7 @@ bool HuffmanWPL(const Huffman *H, long long *out) {
 前缀码允许从左到右即时译码，不需要符号间的分隔符。“唯一可译”不应无条件与“前缀码”当成同义词；前缀性质是更强的方便条件。
 
 ```cpp
+// 从叶结点回溯到根，生成对应符号的编码。
 bool GetHuffmanCode(const Huffman *H, int leaf, char code[], int capacity) {
     if (H == NULL || code == NULL || leaf < 1 || leaf > H->leaves) {
         return false;
@@ -1784,6 +1873,7 @@ bool GetHuffmanCode(const Huffman *H, int leaf, char code[], int capacity) {
         parent = H->nodes[child].parent;
     }
     if (capacity < length + 1) { return false; }
+    // 回溯时得到的是逆序码位，翻转后才是从根到叶的编码。
     for (int i = 0; i < length; ++i) {
         code[i] = reversed[length - i - 1];
     }
@@ -1791,6 +1881,7 @@ bool GetHuffmanCode(const Huffman *H, int leaf, char code[], int capacity) {
     return true;
 }
 
+// 按符号查找对应叶结点的编号，未找到返回 0。
 int FindHuffmanLeaf(const Huffman *H, char symbol) {
     for (int i = 1; i <= H->leaves; ++i) {
         if (H->nodes[i].symbol == symbol) { return i; }
@@ -1806,6 +1897,7 @@ int FindHuffmanLeaf(const Huffman *H, char symbol) {
 本组把输入输出当 C 字符串，按单字节符号处理。文本中出现未登记符号、位串含非 0/1、译码停在内部结点或输出空间不足都返回 false，输出原值不变。
 
 ```cpp
+// 将文本中各符号的哈夫曼码依次拼接到 bits。
 bool EncodeHuffman(const Huffman *H, const char text[],
                     char bits[], int capacity) {
     if (H == NULL || H->leaves < 1 || text == NULL || bits == NULL ||
@@ -1832,6 +1924,7 @@ bool EncodeHuffman(const Huffman *H, const char text[],
     return true;
 }
 
+// 按位沿树向下走，到达叶结点时输出该符号。
 bool DecodeHuffman(const Huffman *H, const char bits[],
                     char text[], int capacity) {
     if (H == NULL || H->leaves < 1 || bits == NULL || text == NULL ||
@@ -1909,11 +2002,12 @@ bool DecodeHuffman(const Huffman *H, const char bits[],
 enum { MAX_DSU_ELEMENTS = 1024 };
 
 typedef struct {
-    int parent[MAX_DSU_ELEMENTS];
+    int parent[MAX_DSU_ELEMENTS];  // 根保存负的集合大小，其余位置保存双亲下标。
     int n;
     int sets;
 } UnionFind;
 
+// 初始化并查集，让每个元素各自组成一个集合。
 bool InitUnionFind(UnionFind *U, int n) {
     if (U == NULL || n < 0 || n > MAX_DSU_ELEMENTS) { return false; }
     U->n = n;
@@ -1922,12 +2016,14 @@ bool InitUnionFind(UnionFind *U, int n) {
     return true;
 }
 
+// 沿双亲下标查找集合的根。
 int FindRootBasic(const UnionFind *U, int x) {
     if (U == NULL || x < 0 || x >= U->n) { return -1; }
     while (U->parent[x] >= 0) { x = U->parent[x]; }
     return x;
 }
 
+// 将 y 所在集合的根挂到 x 所在集合的根下。
 // 返回 -1 参数无效，0 已在同集合，1 完成一次合并。
 int UnionBasic(UnionFind *U, int x, int y) {
     int rx = FindRootBasic(U, x);
@@ -1952,6 +2048,7 @@ int UnionBasic(UnionFind *U, int x, int y) {
 下面暂不压缩路径，以便单独看大小策略：
 
 ```cpp
+// 按集合大小合并，将较小集合的根挂到较大集合的根下。
 int UnionBySizeOnly(UnionFind *U, int x, int y) {
     int rx = FindRootBasic(U, x);
     int ry = FindRootBasic(U, y);
@@ -1979,18 +2076,20 @@ int UnionBySizeOnly(UnionFind *U, int x, int y) {
 路径压缩在 Find 时，把搜索路径上的所有非根结点直接连接到根；集合划分和根所记录的集合大小不改变。
 
 ```cpp
+// 先找到集合的根，再把查找路径上的结点直接挂到根下。
 int FindRootCompress(UnionFind *U, int x) {
     if (U == NULL || x < 0 || x >= U->n) { return -1; }
     int root = x;
     while (U->parent[root] >= 0) { root = U->parent[root]; }
     while (x != root) {
-        int next = U->parent[x];
+        int next = U->parent[x];  // 先保存旧双亲，再把当前结点接到根。
         U->parent[x] = root;
         x = next;
     }
     return root;
 }
 
+// 查根时压缩路径，再按大小合并两个集合。
 int UnionBySize(UnionFind *U, int x, int y) {
     int rx = FindRootCompress(U, x);
     int ry = FindRootCompress(U, y);
@@ -2007,6 +2106,7 @@ int UnionBySize(UnionFind *U, int x, int y) {
     return 1;
 }
 
+// 根据两个元素的根是否相同，判断它们是否同属一个集合。
 bool SameSet(UnionFind *U, int x, int y, bool *answer) {
     if (answer == NULL) { return false; }
     int rx = FindRootCompress(U, x);
@@ -2016,12 +2116,14 @@ bool SameSet(UnionFind *U, int x, int y, bool *answer) {
     return true;
 }
 
+// 查到集合根后，读取该根记录的元素数。
 int SetSize(UnionFind *U, int x) {
     int root = FindRootCompress(U, x);
     if (root < 0) { return -1; }
     return -U->parent[root];
 }
 
+// 返回并查集中当前的不相交集合数。
 int SetCount(const UnionFind *U) {
     return U == NULL ? -1 : U->sets;
 }
@@ -2069,6 +2171,7 @@ n=6，始终使用 UnionBySize；同大小时保留第一个根。
 无向图中，初始每个顶点各成集合；逐条边合并两端，最后集合数就是连通分量数，包括孤立顶点。
 
 ```cpp
+// 合并每条无向边的两个端点，由剩余集合数得到连通分量数。
 // edges[k][0]、edges[k][1] 为边端点；编号 0..n-1。
 bool CountComponentsByUF(int n, const int edges[][2], int m, int *out) {
     if (m < 0 || out == NULL || (m > 0 && edges == NULL)) { return false; }

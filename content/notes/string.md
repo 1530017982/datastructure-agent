@@ -22,7 +22,7 @@
 enum { MAX_STR_LEN = 255 };
 
 typedef struct {
-    char ch[MAX_STR_LEN + 1];
+    char ch[MAX_STR_LEN + 1];  // 有效字符从下标 1 开始。
     int length;
 } SString;
 ```
@@ -99,18 +99,22 @@ $$
 #### 初始化、赋值、复制与比较
 
 ```cpp
+// 初始化定长顺序串，将有效长度设为 0。
 void InitSString(SString *S) {
     S->length = 0;
 }
 
+// 返回顺序串的有效字符个数。
 int StrLength(const SString *S) {
     return S->length;
 }
 
+// 判断有效长度是否为 0。
 bool StrEmpty(const SString *S) {
     return S->length == 0;
 }
 
+// 将有效长度清零，原来的数组空间可继续使用。
 void StrClear(SString *S) {
     S->length = 0;
 }
@@ -123,6 +127,7 @@ void CopyValidChars(SString *dest, const SString *src) {
     dest->length = src->length;
 }
 
+// 将以空字符结尾的 C 字符串赋给定长顺序串。
 bool StrAssign(SString *S, const char *text) {
     if (S == NULL || text == NULL) {
         return false;
@@ -140,6 +145,7 @@ bool StrAssign(SString *S, const char *text) {
     return true;
 }
 
+// 将 src 的有效字符和长度复制到 dest。
 bool StrCopy(SString *dest, const SString *src) {
     if (dest == NULL || src == NULL) {
         return false;
@@ -148,6 +154,7 @@ bool StrCopy(SString *dest, const SString *src) {
     return true;
 }
 
+// 按字典序比较两个串，返回 -1、0 或 1。
 int StrCompare(const SString *S, const SString *T) {
     int n = (S->length < T->length) ? S->length : T->length;
     for (int i = 1; i <= n; ++i) {
@@ -156,6 +163,7 @@ int StrCompare(const SString *S, const SString *T) {
         if (a < b) { return -1; }
         if (a > b) { return 1; }
     }
+    // 已比较的字符都相同，由两个串的长度决定次序。
     if (S->length < T->length) { return -1; }
     if (S->length > T->length) { return 1; }
     return 0;
@@ -167,6 +175,7 @@ int StrCompare(const SString *S, const SString *T) {
 #### 连接与求子串
 
 ```cpp
+// 把 B 接在 A 后面，将连接结果写入 result。
 bool StrConcat(SString *result, const SString *A, const SString *B) {
     if (result == NULL || A == NULL || B == NULL ||
         A->length + B->length > MAX_STR_LEN) {
@@ -184,6 +193,7 @@ bool StrConcat(SString *result, const SString *A, const SString *B) {
     return true;
 }
 
+// 从 S 的第 pos 个字符开始截取 len 个字符。
 bool SubString(SString *result, const SString *S, int pos, int len) {
     if (result == NULL || S == NULL || len < 0 ||
         pos < 1 || pos > S->length + 1 || len > S->length - pos + 1) {
@@ -206,12 +216,14 @@ bool SubString(SString *result, const SString *S, int pos, int len) {
 #### 串插入与删除
 
 ```cpp
+// 在 S 的第 pos 个字符前插入 T，pos 为串长加 1 时追加到末尾。
 bool StrInsert(SString *S, int pos, const SString *T) {
     if (S == NULL || T == NULL || pos < 1 || pos > S->length + 1 ||
         S->length + T->length > MAX_STR_LEN) {
         return false;
     }
     SString temp;
+    // 先拼接原前缀、插入串和原后缀，再写回 S。
     int k = 1;
     for (int i = 1; i < pos; ++i) {
         temp.ch[k++] = S->ch[i];
@@ -227,11 +239,13 @@ bool StrInsert(SString *S, int pos, const SString *T) {
     return true;
 }
 
+// 删除 S 从位序 pos 开始的 len 个字符。
 bool StrDelete(SString *S, int pos, int len) {
     if (S == NULL || len < 0 || pos < 1 || pos > S->length + 1 ||
         len > S->length - pos + 1) {
         return false;
     }
+    // 将删除区间之后的字符整体左移 len 格。
     for (int i = pos + len; i <= S->length; ++i) {
         S->ch[i - len] = S->ch[i];
     }
@@ -249,6 +263,7 @@ bool StrDelete(SString *S, int pos, int len) {
 本页从左向右在原串上选择不重叠匹配，用 V 替换 T；新写出的 V 不再次参加本次匹配。T 不能为空，V 可以为空。
 
 ```cpp
+// 在定长顺序串末尾追加一个字符。
 bool AppendChar(SString *S, char ch) {
     if (S->length == MAX_STR_LEN) {
         return false;
@@ -257,6 +272,7 @@ bool AppendChar(SString *S, char ch) {
     return true;
 }
 
+// 在定长顺序串 S 的末尾追加 T 的所有有效字符。
 bool AppendString(SString *S, const SString *T) {
     if (S->length + T->length > MAX_STR_LEN) {
         return false;
@@ -268,6 +284,7 @@ bool AppendString(SString *S, const SString *T) {
     return true;
 }
 
+// 从左到右将 S 中互不重叠的 T 替换为 V，结果写入 result。
 bool ReplaceAll(SString *result, const SString *S,
                 const SString *T, const SString *V) {
     if (result == NULL || S == NULL || T == NULL || V == NULL ||
@@ -286,7 +303,7 @@ bool ReplaceAll(SString *result, const SString *S,
         }
         if (matched) {
             if (!AppendString(&temp, V)) { return false; }
-            pos += T->length;
+            pos += T->length;  // 从本次匹配区间之后继续查找。
         } else {
             if (!AppendChar(&temp, S->ch[pos])) { return false; }
             ++pos;
@@ -333,6 +350,7 @@ bool ReplaceAll(SString *result, const SString *S,
 **易错点：** 不可直接对本页 SString 使用 `strlen(S.ch)`、`printf("%s", S.ch+1)`。按长度逐个输出，或复制到另一个容量足够的数组并补上结束标记。
 
 ```cpp
+// 按有效长度逐个输出顺序串的字符。
 void PrintSString(const SString *S) {
     for (int i = 1; i <= S->length; ++i) {
         printf("%c", S->ch[i]);
@@ -354,17 +372,20 @@ typedef struct {
     int length;
 } HString;
 
+// 初始化空的堆分配串，缓冲区指针置空。
 void InitHString(HString *S) {
     S->ch = NULL;
     S->length = 0;
 }
 
+// 释放堆分配串占用的缓冲区，恢复到空串状态。
 void DestroyHString(HString *S) {
     free(S->ch);
     S->ch = NULL;
     S->length = 0;
 }
 
+// 为 text 分配新缓冲区，再更新堆分配串 S。
 bool HAssign(HString *S, const char *text) {
     if (S == NULL || text == NULL) {
         return false;
@@ -388,6 +409,7 @@ bool HAssign(HString *S, const char *text) {
     return true;
 }
 
+// 在新缓冲区内连接 A 和 B，再交给 result 管理。
 bool HConcat(HString *result, const HString *A, const HString *B) {
     if (result == NULL || A == NULL || B == NULL) {
         return false;
@@ -434,7 +456,7 @@ enum { BLOCK_SIZE = 4 };
 
 typedef struct BlockNode {
     char ch[BLOCK_SIZE];
-    int used;
+    int used;  // 本块实际存放的字符数。
     struct BlockNode *next;
 } BlockNode;
 
@@ -444,12 +466,14 @@ typedef struct {
     int length;
 } BlockString;
 
+// 将块链串的首尾指针和长度设为空串状态。
 void InitBlockString(BlockString *S) {
     S->head = NULL;
     S->tail = NULL;
     S->length = 0;
 }
 
+// 依次释放各字符块，清空块链串。
 void ClearBlockString(BlockString *S) {
     BlockNode *p = S->head;
     while (p != NULL) {
@@ -467,6 +491,7 @@ bool BlockGet(const BlockString *S, int pos, char *out) {
     }
     BlockNode *p = S->head;
     int offset = pos;
+    // 每跳过一块，就从剩余位序中扣掉该块的有效长度。
     while (p != NULL && offset > p->used) {
         offset -= p->used;
         p = p->next;
@@ -524,6 +549,7 @@ $$
 BF（朴素匹配）逐个尝试候选起点。从模式首字符向后比较；一旦失配，将候选起点右移一位，模式从头再比。
 
 ```cpp
+// 用朴素匹配从 pos 开始查找 T，返回首次匹配位序，未找到返回 0。
 int IndexBF(const SString *S, const SString *T, int pos) {
     if (S == NULL || T == NULL || pos < 1 || pos > S->length + 1) {
         return 0;
@@ -534,6 +560,7 @@ int IndexBF(const SString *S, const SString *T, int pos) {
     if (T->length > S->length - pos + 1) {
         return 0;
     }
+    // 每换一个候选起点，就从模式串的首字符重新比较。
     for (int start = pos; start <= S->length - T->length + 1; ++start) {
         int j = 1;
         while (j <= T->length && S->ch[start + j - 1] == T->ch[j]) {
@@ -635,6 +662,7 @@ $$
 #### 线性时间求next的函数
 
 ```cpp
+// 为模式串生成从 1 开始编号的 next 回退表。
 bool GetNext(const SString *T, int next[], int capacity) {
     if (T == NULL || next == NULL || capacity < T->length + 1) {
         return false;
@@ -644,14 +672,14 @@ bool GetNext(const SString *T, int next[], int capacity) {
     }
     int j = 1;
     int k = 0;
-    next[1] = 0;
+    next[1] = 0;  // 首字符失配时用 0 表示接下来要推进主串。
     while (j < T->length) {
         if (k == 0 || T->ch[j] == T->ch[k]) {
             ++j;
             ++k;
             next[j] = k;
         } else {
-            k = next[k];
+            k = next[k];  // 尝试更短的可复用前缀。
         }
     }
     return true;
@@ -671,6 +699,7 @@ bool GetNext(const SString *T, int next[], int capacity) {
 #### KMP首次匹配的函数
 
 ```cpp
+// 用 KMP 从 pos 开始找首次匹配，返回匹配位序，未找到返回 0。
 // next 必须是为当前 T 正确生成的 next 或 nextval 表。
 int IndexKMP(const SString *S, const SString *T, int pos,
              const int next[]) {
@@ -690,7 +719,7 @@ int IndexKMP(const SString *S, const SString *T, int pos,
             ++i;
             ++j;
         } else {
-            j = next[j];
+            j = next[j];  // 按表回退模式串，主串仍停在当前字符。
         }
     }
     if (j > T->length) {
@@ -778,6 +807,7 @@ $$
 为避免读取不存在的 next[m+1]，下面单独使用前缀函数实现“统计所有重叠出现”。这里 j 表示已匹配字符个数，从 0 开始；SString 仍是 1 基存储，因此读取 `T->ch[j+1]`。
 
 ```cpp
+// 生成 0 基前缀函数，pi[q] 记录前 q + 1 个字符的最长相等真前后缀长度。
 bool BuildPrefix0(const SString *T, int pi[], int capacity) {
     if (T == NULL || pi == NULL || capacity < T->length) {
         return false;
@@ -788,6 +818,7 @@ bool BuildPrefix0(const SString *T, int pi[], int capacity) {
     pi[0] = 0;
     for (int q = 1; q < T->length; ++q) {
         int k = pi[q - 1];
+        // 串的字符从下标 1 存放，pi 的下标从 0 开始。
         while (k > 0 && T->ch[q + 1] != T->ch[k + 1]) {
             k = pi[k - 1];
         }
@@ -799,6 +830,7 @@ bool BuildPrefix0(const SString *T, int pi[], int capacity) {
     return true;
 }
 
+// 统计全部匹配次数，包含互相重叠的匹配。
 // 本接口只统计非空模式：参数无效、空模式或申请失败返回 -1。
 int CountOverlappingKMP(const SString *S, const SString *T) {
     if (S == NULL || T == NULL || T->length == 0) {
@@ -889,6 +921,7 @@ $$
 #### 直接求nextval的函数
 
 ```cpp
+// 构造优化回退表 nextval，跳过必然重复失配的位置。
 bool GetNextVal(const SString *T, int nextval[], int capacity) {
     if (T == NULL || nextval == NULL || capacity < T->length + 1) {
         return false;
@@ -906,7 +939,7 @@ bool GetNextVal(const SString *T, int nextval[], int capacity) {
             if (T->ch[j] != T->ch[k]) {
                 nextval[j] = k;
             } else {
-                nextval[j] = nextval[k];
+                nextval[j] = nextval[k];  // 两处字符相同，继续沿回退表找候选。
             }
         } else {
             k = nextval[k];
@@ -925,6 +958,7 @@ bool GetNextVal(const SString *T, int nextval[], int capacity) {
 下面封装“建表 → 查找 → 释放表”，普通 next 与 nextval 可切换。先把本页之前的类型、GetNext、GetNextVal 与 IndexKMP 定义放在一起。
 
 ```cpp
+// 根据 useNextVal 选择回退表，构表后执行首次匹配。
 int FindKMP(const SString *S, const SString *T, int pos,
             bool useNextVal) {
     if (S == NULL || T == NULL || pos < 1 || pos > S->length + 1) {
@@ -955,6 +989,7 @@ int FindKMP(const SString *S, const SString *T, int pos,
     return position;
 }
 
+// 用同一组输入比较朴素匹配、普通 KMP 和优化 KMP 的匹配位序。
 void ExampleStringMatch(void) {
     SString S;
     SString T;

@@ -27,10 +27,12 @@ enum {
 const long long GRAPH_INF = LLONG_MAX / 4;
 const long long EDGE_WEIGHT_LIMIT = 1000000000000LL;
 
+// 检查边权是否在本章约定的整数范围内。
 bool ValidEdgeWeight(long long w) {
     return -EDGE_WEIGHT_LIMIT <= w && w <= EDGE_WEIGHT_LIMIT;
 }
 
+// 将两个距离相加，并把结果限制在 ±GRAPH_INF 的范围内。
 // 参数均在 [-GRAPH_INF,GRAPH_INF]；调用者先排除不可达项。
 // Floyd 有负环时中间数值可能不断下降，因此作饱和处理。
 long long AddDistance(long long a, long long b) {
@@ -137,13 +139,14 @@ long long AddDistance(long long a, long long b) {
 ```cpp
 typedef struct {
     char vex[MAX_GRAPH_V];
-    bool edge[MAX_GRAPH_V][MAX_GRAPH_V];
+    bool edge[MAX_GRAPH_V][MAX_GRAPH_V]; // 单独记录边是否存在，因此边权可以为 0。
     long long weight[MAX_GRAPH_V][MAX_GRAPH_V];
     int n;
     int m;
     bool directed;
 } MGraph;
 
+// 初始化邻接矩阵，设置顶点标签并清空边。
 bool InitMGraph(MGraph *G, int n, bool directed, const char labels[]) {
     if (G == NULL || n < 0 || n > MAX_GRAPH_V ||
         (n > 0 && labels == NULL)) { return false; }
@@ -160,10 +163,12 @@ bool InitMGraph(MGraph *G, int n, bool directed, const char labels[]) {
     return true;
 }
 
+// 检查 v 是否是邻接矩阵中的有效顶点编号。
 bool MatrixVertexValid(const MGraph *G, int v) {
     return G != NULL && v >= 0 && v < G->n;
 }
 
+// 在邻接矩阵中加入一条边，无向边同时写入对称位置。
 bool AddMatrixEdge(MGraph *G, int u, int v, long long w) {
     if (!MatrixVertexValid(G, u) || !MatrixVertexValid(G, v) ||
         u == v || !ValidEdgeWeight(w) || G->edge[u][v]) { return false; }
@@ -174,6 +179,7 @@ bool AddMatrixEdge(MGraph *G, int u, int v, long long w) {
     return true;
 }
 
+// 清除指定边，并更新图的边数。
 bool DeleteMatrixEdge(MGraph *G, int u, int v) {
     if (!MatrixVertexValid(G, u) || !MatrixVertexValid(G, v) ||
         !G->edge[u][v]) { return false; }
@@ -184,6 +190,7 @@ bool DeleteMatrixEdge(MGraph *G, int u, int v) {
     return true;
 }
 
+// 修改已有边的权重，无向边同步修改两个方向。
 bool SetMatrixWeight(MGraph *G, int u, int v, long long w) {
     if (!MatrixVertexValid(G, u) || !MatrixVertexValid(G, v) ||
         !G->edge[u][v] || !ValidEdgeWeight(w)) { return false; }
@@ -192,6 +199,7 @@ bool SetMatrixWeight(MGraph *G, int u, int v, long long w) {
     return true;
 }
 
+// 读取已有边的权重，通过 out 带回。
 bool GetMatrixWeight(const MGraph *G, int u, int v, long long *out) {
     if (out == NULL || !MatrixVertexValid(G, u) || !MatrixVertexValid(G, v) ||
         !G->edge[u][v]) { return false; }
@@ -199,6 +207,7 @@ bool GetMatrixWeight(const MGraph *G, int u, int v, long long *out) {
     return true;
 }
 
+// 从矩阵第 u 行查找编号最小的出邻点。
 int FirstMatrixNeighbor(const MGraph *G, int u) {
     if (!MatrixVertexValid(G, u)) { return -1; }
     for (int v = 0; v < G->n; ++v) {
@@ -207,6 +216,7 @@ int FirstMatrixNeighbor(const MGraph *G, int u) {
     return -1;
 }
 
+// 从 after 之后继续查找 u 的出邻点。
 int NextMatrixNeighbor(const MGraph *G, int u, int after) {
     if (!MatrixVertexValid(G, u) || after < -1 || after >= G->n) { return -1; }
     for (int v = after + 1; v < G->n; ++v) {
@@ -221,6 +231,7 @@ int NextMatrixNeighbor(const MGraph *G, int u, int after) {
 #### 矩阵顶点新增、改值与删除
 
 ```cpp
+// 在顶点表末尾加入一个孤立顶点。
 bool AddMatrixVertex(MGraph *G, char value) {
     if (G == NULL || G->n == MAX_GRAPH_V) { return false; }
     int v = G->n;
@@ -233,18 +244,21 @@ bool AddMatrixVertex(MGraph *G, char value) {
     return true;
 }
 
+// 修改指定顶点的标签。
 bool UpdateMatrixVertex(MGraph *G, int v, char value) {
     if (!MatrixVertexValid(G, v)) { return false; }
     G->vex[v] = value;
     return true;
 }
 
+// 按标签查找第一个匹配顶点，找不到时返回 -1。
 int LocateMatrixVertex(const MGraph *G, char value) {
     if (G == NULL) { return -1; }
     for (int i = 0; i < G->n; ++i) { if (G->vex[i] == value) { return i; } }
     return -1;
 }
 
+// 删除顶点及其关联边，移动对应行列并重算边数。
 bool DeleteMatrixVertex(MGraph *G, int v) {
     if (!MatrixVertexValid(G, v)) { return false; }
     int oldN = G->n;
@@ -306,6 +320,7 @@ typedef struct {
     bool directed;
 } ALGraph;
 
+// 初始化邻接表，令各顶点的出边链为空。
 bool InitALGraph(ALGraph *G, int n, bool directed, const char labels[]) {
     if (G == NULL || n < 0 || n > MAX_GRAPH_V ||
         (n > 0 && labels == NULL)) { return false; }
@@ -319,10 +334,12 @@ bool InitALGraph(ALGraph *G, int n, bool directed, const char labels[]) {
     return true;
 }
 
+// 检查 v 是否是邻接表中的有效顶点编号。
 bool ALVertexValid(const ALGraph *G, int v) {
     return G != NULL && v >= 0 && v < G->n;
 }
 
+// 在 u 的出边链中查找终点为 v 的结点。
 ArcNode *FindALArc(const ALGraph *G, int u, int v) {
     if (!ALVertexValid(G, u) || !ALVertexValid(G, v)) { return NULL; }
     for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
@@ -331,6 +348,7 @@ ArcNode *FindALArc(const ALGraph *G, int u, int v) {
     return NULL;
 }
 
+// 创建邻接表的边结点，保存终点编号和边权。
 ArcNode *NewALArc(int v, long long w) {
     ArcNode *p = (ArcNode *)malloc(sizeof(ArcNode));
     if (p == NULL) { return NULL; }
@@ -340,12 +358,14 @@ ArcNode *NewALArc(int v, long long w) {
     return p;
 }
 
+// 将新边结点接到出边链末尾。
 void AppendALArc(ALVertex *vertex, ArcNode *p) {
     ArcNode **slot = &vertex->first;
     while (*slot != NULL) { slot = &(*slot)->next; }
     *slot = p;
 }
 
+// 插入一条边，无向图为两个端点各建立一个边结点。
 bool AddALEdge(ALGraph *G, int u, int v, long long w) {
     if (!ALVertexValid(G, u) || !ALVertexValid(G, v) || u == v ||
         !ValidEdgeWeight(w) || FindALArc(G, u, v) != NULL) { return false; }
@@ -362,6 +382,7 @@ bool AddALEdge(ALGraph *G, int u, int v, long long w) {
     return true;
 }
 
+// 更新已有边的权重，无向边同时更新反向表项。
 bool SetALWeight(ALGraph *G, int u, int v, long long w) {
     if (!ValidEdgeWeight(w)) { return false; }
     ArcNode *a = FindALArc(G, u, v);
@@ -371,6 +392,7 @@ bool SetALWeight(ALGraph *G, int u, int v, long long w) {
     return true;
 }
 
+// 在出边链中定位指定边并读取权重。
 bool GetALWeight(const ALGraph *G, int u, int v, long long *out) {
     if (out == NULL) { return false; }
     ArcNode *p = FindALArc(G, u, v);
@@ -398,6 +420,7 @@ void RemoveOneALArc(ALGraph *G, int u, int v) {
     }
 }
 
+// 删除一条边，摘下邻接表中存放这条边的结点。
 bool DeleteALEdge(ALGraph *G, int u, int v) {
     if (FindALArc(G, u, v) == NULL) { return false; }
     RemoveOneALArc(G, u, v);
@@ -406,6 +429,7 @@ bool DeleteALEdge(ALGraph *G, int u, int v) {
     return true;
 }
 
+// 释放所有出边链的结点，并清空顶点和边的计数。
 void ClearALGraph(ALGraph *G) {
     for (int i = 0; i < G->n; ++i) {
         ArcNode *p = G->vertices[i].first;
@@ -420,6 +444,7 @@ void ClearALGraph(ALGraph *G) {
     G->m = 0;
 }
 
+// 在邻接表末尾加入一个出边链为空的顶点。
 bool AddALVertex(ALGraph *G, char value) {
     if (G == NULL || G->n == MAX_GRAPH_V) { return false; }
     G->vertices[G->n].data = value;
@@ -428,6 +453,7 @@ bool AddALVertex(ALGraph *G, char value) {
     return true;
 }
 
+// 删除顶点及其关联边，更新剩余边的终点编号。
 bool DeleteALVertex(ALGraph *G, int v) {
     if (!ALVertexValid(G, v)) { return false; }
     ArcNode *p = G->vertices[v].first;
@@ -494,6 +520,7 @@ typedef struct {
     int m;
 } OLGraph;
 
+// 初始化有向图的十字链表，清空各顶点的入边链和出边链。
 bool InitOLGraph(OLGraph *G, int n, const char labels[]) {
     if (G == NULL || n < 0 || n > MAX_GRAPH_V ||
         (n > 0 && labels == NULL)) { return false; }
@@ -506,6 +533,7 @@ bool InitOLGraph(OLGraph *G, int n, const char labels[]) {
     return true;
 }
 
+// 沿 u 的出边链查找有向弧 u→v。
 OArc *FindOLArc(const OLGraph *G, int u, int v) {
     if (G == NULL || u < 0 || v < 0 || u >= G->n || v >= G->n) { return NULL; }
     for (OArc *p = G->vertices[u].firstout; p != NULL; p = p->tlink) {
@@ -514,6 +542,7 @@ OArc *FindOLArc(const OLGraph *G, int u, int v) {
     return NULL;
 }
 
+// 将同一个弧结点接入起点的出边链和终点的入边链。
 bool AddOLArc(OLGraph *G, int u, int v, long long w) {
     if (G == NULL || u < 0 || v < 0 || u >= G->n || v >= G->n ||
         u == v || !ValidEdgeWeight(w) || FindOLArc(G, u, v) != NULL) {
@@ -531,6 +560,7 @@ bool AddOLArc(OLGraph *G, int u, int v, long long w) {
     return true;
 }
 
+// 从出边链和入边链摘下同一个弧结点，再释放它。
 bool DeleteOLArc(OLGraph *G, int u, int v) {
     OArc *p = FindOLArc(G, u, v);
     if (p == NULL) { return false; }
@@ -545,6 +575,7 @@ bool DeleteOLArc(OLGraph *G, int u, int v) {
     return true;
 }
 
+// 沿各顶点的出边链释放弧结点，再清空图。
 void ClearOLGraph(OLGraph *G) {
     // 每条弧只会出现在一个顶点的出弧链中，按出弧链释放一次。
     for (int u = 0; u < G->n; ++u) {
@@ -593,6 +624,7 @@ typedef struct {
     int m;
 } AMLGraph;
 
+// 初始化无向图的邻接多重表，清空各顶点的关联边链。
 bool InitAMLGraph(AMLGraph *G, int n, const char labels[]) {
     if (G == NULL || n < 0 || n > MAX_GRAPH_V ||
         (n > 0 && labels == NULL)) { return false; }
@@ -605,14 +637,17 @@ bool InitAMLGraph(AMLGraph *G, int n, const char labels[]) {
     return true;
 }
 
+// 根据当前端点 v 选择对应指针，取得下一条关联边。
 MLEdge *NextIncident(MLEdge *p, int v) {
     return p->ivex == v ? p->ilink : p->jlink;
 }
 
+// 返回这条边上与 v 相对的另一个端点。
 int OtherEndpoint(const MLEdge *p, int v) {
     return p->ivex == v ? p->jvex : p->ivex;
 }
 
+// 沿 u 的关联边链查找连接 u、v 的共享边结点。
 MLEdge *FindMLEdge(const AMLGraph *G, int u, int v) {
     if (G == NULL || u < 0 || v < 0 || u >= G->n || v >= G->n) { return NULL; }
     for (MLEdge *p = G->vertices[u].first; p != NULL; p = NextIncident(p, u)) {
@@ -621,6 +656,7 @@ MLEdge *FindMLEdge(const AMLGraph *G, int u, int v) {
     return NULL;
 }
 
+// 创建一个共享边结点，将它接到两个端点的关联边链。
 bool AddMLEdge(AMLGraph *G, int u, int v, long long w) {
     if (G == NULL || u < 0 || v < 0 || u >= G->n || v >= G->n ||
         u == v || !ValidEdgeWeight(w) || FindMLEdge(G, u, v) != NULL) {
@@ -639,6 +675,7 @@ bool AddMLEdge(AMLGraph *G, int u, int v, long long w) {
     return true;
 }
 
+// 找到保存目标边指针的位置，供删边时改写。
 MLEdge **FindIncidentSlot(AMLGraph *G, int v, MLEdge *target) {
     MLEdge **slot = &G->vertices[v].first;
     while (*slot != NULL && *slot != target) {
@@ -648,6 +685,7 @@ MLEdge **FindIncidentSlot(AMLGraph *G, int v, MLEdge *target) {
     return *slot == target ? slot : NULL;
 }
 
+// 从两个端点的关联边链摘下共享边结点，再释放它。
 bool DeleteMLEdge(AMLGraph *G, int u, int v) {
     MLEdge *p = FindMLEdge(G, u, v);
     if (p == NULL) { return false; }
@@ -661,6 +699,7 @@ bool DeleteMLEdge(AMLGraph *G, int u, int v) {
     return true;
 }
 
+// 收集所有共享边结点，每条边只释放一次。
 void ClearAMLGraph(AMLGraph *G) {
     MLEdge *owned[MAX_UNDIRECTED_EDGES];
     int count = 0;
@@ -699,6 +738,7 @@ void ClearAMLGraph(AMLGraph *G) {
 #### 度计算与邻接表顶点读写
 
 ```cpp
+// 统计顶点 u 的出边数，在无向图中即为它的度。
 int ALOutDegree(const ALGraph *G, int u) {
     if (!ALVertexValid(G, u)) { return -1; }
     int count = 0;
@@ -706,6 +746,7 @@ int ALOutDegree(const ALGraph *G, int u) {
     return count;
 }
 
+// 扫描邻接表，统计终点是 v 的边数。
 int ALInDegree(const ALGraph *G, int v) {
     if (!ALVertexValid(G, v)) { return -1; }
     if (!G->directed) { return ALOutDegree(G, v); }
@@ -718,12 +759,14 @@ int ALInDegree(const ALGraph *G, int v) {
     return count;
 }
 
+// 读取邻接表中指定顶点的标签。
 bool GetALVertex(const ALGraph *G, int v, char *out) {
     if (!ALVertexValid(G, v) || out == NULL) { return false; }
     *out = G->vertices[v].data;
     return true;
 }
 
+// 更新邻接表中指定顶点的标签。
 bool SetALVertex(ALGraph *G, int v, char value) {
     if (!ALVertexValid(G, v)) { return false; }
     G->vertices[v].data = value;
@@ -736,6 +779,7 @@ bool SetALVertex(ALGraph *G, int v, char value) {
 #### 邻接矩阵与邻接表的转换
 
 ```cpp
+// 把邻接矩阵转换为邻接表，保留顶点、边及权重。
 // out 要是已初始化的空邻接表，n=0，尚未拥有边结点。
 bool MatrixToAL(const MGraph *G, ALGraph *out) {
     if (G == NULL || out == NULL || out->n != 0) { return false; }
@@ -755,6 +799,7 @@ bool MatrixToAL(const MGraph *G, ALGraph *out) {
     return true;
 }
 
+// 把邻接表转换为邻接矩阵，保留顶点、边及权重。
 bool ALToMatrix(const ALGraph *G, MGraph *out) {
     if (G == NULL || out == NULL) { return false; }
     char labels[MAX_GRAPH_V];
@@ -805,6 +850,7 @@ BFS 从起点出发，先访问距起点一条边的顶点，再访问两条边�
 #### 邻接表BFS与遍历整个图
 
 ```cpp
+// 从 s 广度优先搜索，记录发现顺序、父结点和边数距离。
 void BFSComponentAL(const ALGraph *G, int s, bool visited[],
                       int parent[], int distance[], int order[], int *count) {
     int queue[MAX_GRAPH_V];
@@ -820,7 +866,7 @@ void BFSComponentAL(const ALGraph *G, int s, bool visited[],
         for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
             int v = p->adjvex;
             if (!visited[v]) {
-                visited[v] = true;
+                visited[v] = true; // 入队前标记，避免从其他边重复入队。
                 parent[v] = u;
                 distance[v] = distance[u] + 1;
                 queue[rear++] = v;
@@ -829,6 +875,7 @@ void BFSComponentAL(const ALGraph *G, int s, bool visited[],
     }
 }
 
+// 初始化记录后，从给定起点广度优先搜索。
 bool BFSFromAL(const ALGraph *G, int s, int distance[],
                  int parent[], int order[], int *count) {
     if (!ALVertexValid(G, s) || distance == NULL || parent == NULL ||
@@ -840,6 +887,7 @@ bool BFSFromAL(const ALGraph *G, int s, int distance[],
     return true;
 }
 
+// 从每个尚未访问的顶点启动 BFS，遍历整张图。
 // 返回发起 BFS 的根数；无向图中就是连通分量数，错误返回 -1。
 int BFSTraverseAL(const ALGraph *G, int parent[], int distance[], int order[]) {
     if (G == NULL || parent == NULL || distance == NULL || order == NULL) {
@@ -866,6 +914,7 @@ BFSFromAL 的 distance=-1 表示起点不可达；全图遍历的 distance 则�
 #### 邻接矩阵BFS与复杂度
 
 ```cpp
+// 逐行扫描邻接矩阵做 BFS，记录边数距离和父结点。
 bool BFSFromMatrix(const MGraph *G, int s, int distance[], int parent[]) {
     if (!MatrixVertexValid(G, s) || distance == NULL || parent == NULL) {
         return false;
@@ -908,6 +957,7 @@ bool BFSFromMatrix(const MGraph *G, int s, int distance[], int parent[]) {
 访问 ABCDEF，distance=[0,1,1,2,2,3]，parent=[-1,A,A,B,B,D]。到 F 的一条最短路径是 A→B→D→F；A→B→E→F 或 A→C→E→F 也长 3，算法按发现顺序保存其中一条。
 
 ```cpp
+// 从终点沿父结点回溯，再按起点到终点的顺序输出路径。
 // 可复用于 BFS、Dijkstra 等 parent 结果；必须最终回溯到指定源 s。
 bool BuildParentPath(int n, int s, int t, const int parent[],
                       int path[], int capacity, int *length) {
@@ -942,6 +992,7 @@ parent[t]=-1 不一定表示不可达：t 就是源时也为 -1，要结合源�
 DFS 沿一个未访问邻居深入，直到没有可继续的顶点，再回溯寻找其他分支。进入顶点时立即标记 visited，避免沿环无限递归。
 
 ```cpp
+// 访问 u，再递归深入它尚未访问的邻点。
 void DFSVisitAL(const ALGraph *G, int u, bool visited[],
                   int parent[], int order[], int *count) {
     visited[u] = true;
@@ -955,6 +1006,7 @@ void DFSVisitAL(const ALGraph *G, int u, bool visited[],
     }
 }
 
+// 从各个未访问顶点启动 DFS，返回遍历森林的根数。
 int DFSTraverseAL(const ALGraph *G, int parent[], int order[]) {
     if (G == NULL || parent == NULL || order == NULL) { return -1; }
     bool visited[MAX_GRAPH_V] = { false };
@@ -981,6 +1033,7 @@ typedef struct {
     ArcNode *next;
 } DFSFrame;
 
+// 用显式栈保存搜索进度，从 s 开始深度优先遍历。
 // 从 s 出发；保存下一条待检查的弧，顺序与递归版本一致。
 bool DFSFromIterAL(const ALGraph *G, int s, int parent[],
                      int order[], int *count) {
@@ -1002,7 +1055,7 @@ bool DFSFromIterAL(const ALGraph *G, int s, int parent[],
         if (p == NULL) {
             --top;
         } else {
-            frame->next = p->next;
+            frame->next = p->next; // 保存回溯后要检查的下一条边。
             int v = p->adjvex;
             parent[v] = frame->vertex;
             visited[v] = true;
@@ -1050,6 +1103,7 @@ A → B → D → F → E → C
 下面给出更直观的逐源可达性判定，便于复习条件；它不是线性时间的强连通分量算法。
 
 ```cpp
+// 逐一从每个顶点做 BFS，检查是否都能到达全图。
 bool IsStronglyConnectedSimple(const ALGraph *G) {
     if (G == NULL || !G->directed || G->n == 0) { return false; }
     int distance[MAX_GRAPH_V];
@@ -1073,6 +1127,7 @@ bool IsStronglyConnectedSimple(const ALGraph *G) {
 无向图一条边保存两次，发现父子边后沿反向看到双亲不是新环，应跳过父顶点；遇到已访问、非双亲的邻点才说明有环。本规则以无重边为前提。
 
 ```cpp
+// 深度优先搜索，遇到指向当前递归路径的边时判定有环。
 bool DirectedCycleVisit(const ALGraph *G, int u, int state[]) {
     state[u] = 1;
     for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
@@ -1084,6 +1139,7 @@ bool DirectedCycleVisit(const ALGraph *G, int u, int state[]) {
     return false;
 }
 
+// 从各未访问顶点执行 DFS，判断有向图是否含环。
 bool CheckDirectedCycle(const ALGraph *G, bool *hasCycle) {
     if (G == NULL || !G->directed || hasCycle == NULL) { return false; }
     int state[MAX_GRAPH_V] = { 0 };
@@ -1131,6 +1187,7 @@ Prim 每次跨“已加入顶点 / 未加入顶点”的割选最轻边；Kruska
 key[v] 表示把未选顶点 v 接到当前树上的最小**单条边权**；parent[v] 是对应已选端点。它不是从起点到 v 的累计距离。
 
 ```cpp
+// 从 start 出发，每次选连接树内和树外的最轻边。
 // -1 参数无效；0 不连通（输出只含当前可达部分）；1 成功。
 int PrimMST(const MGraph *G, int start, int parent[],
               long long chosenWeight[], long long *total) {
@@ -1155,6 +1212,7 @@ int PrimMST(const MGraph *G, int start, int parent[],
         chosenWeight[u] = key[u];
         *total += key[u]; // 根的 key=0，不对应真实边。
         for (int v = 0; v < G->n; ++v) {
+            // 只用当前这条边的权重更新 v 的接入代价。
             if (!inTree[v] && G->edge[u][v] && G->weight[u][v] < key[v]) {
                 key[v] = G->weight[u][v];
                 parent[v] = u;
@@ -1180,6 +1238,7 @@ typedef struct {
     long long weight;
 } GraphEdge;
 
+// 先比较边权，权重相同时依次比较两个端点编号。
 int CompareGraphEdges(const void *a, const void *b) {
     const GraphEdge *x = (const GraphEdge *)a;
     const GraphEdge *y = (const GraphEdge *)b;
@@ -1190,6 +1249,7 @@ int CompareGraphEdges(const void *a, const void *b) {
     return 0;
 }
 
+// 沿父指针找到集合的根，并压缩查找路径。
 int GraphFindRoot(int parent[], int x) {
     int root = x;
     while (parent[root] >= 0) { root = parent[root]; }
@@ -1201,6 +1261,7 @@ int GraphFindRoot(int parent[], int x) {
     return root;
 }
 
+// 合并两个不同的集合，将较小集合的根接到较大集合的根下。
 bool GraphUnion(int parent[], int u, int v) {
     int ru = GraphFindRoot(parent, u);
     int rv = GraphFindRoot(parent, v);
@@ -1211,6 +1272,7 @@ bool GraphUnion(int parent[], int u, int v) {
     return true;
 }
 
+// 按边权从小到大选边，用并查集跳过会成环的边。
 // selected 容量至少 n-1；0 时输出最小生成森林，1 为 MST。
 // -1 参数无效。空图按接口要求不求 MST，单顶点成功、总权0。
 int KruskalMST(const MGraph *G, GraphEdge selected[],
@@ -1292,6 +1354,7 @@ Prim 的下一次边权可以小于上一次，因为新顶点会带来新的跨
 每轮从未确定顶点中选 dist 最小者，将其最短距离确定，再松弛其出边。非负边保证以后经过更远的未确定点，不能反而使它更短。
 
 ```cpp
+// 在非负权图上计算起点 s 到各顶点的最短距离。
 bool DijkstraMatrix(const MGraph *G, int s, long long dist[], int parent[]) {
     if (!MatrixVertexValid(G, s) || dist == NULL || parent == NULL) {
         return false;
@@ -1313,6 +1376,7 @@ bool DijkstraMatrix(const MGraph *G, int s, long long dist[], int parent[]) {
         settled[u] = true;
         for (int v = 0; v < G->n; ++v) {
             if (!settled[v] && G->edge[u][v]) {
+                // 把到 u 的距离和 u 到 v 的边权相加，试着缩短 dist[v]。
                 long long candidate = AddDistance(dist[u], G->weight[u][v]);
                 if (candidate < dist[v]) { dist[v] = candidate; parent[v] = u; }
             }
@@ -1356,6 +1420,7 @@ $$
 具体代码编号从 0 开始，把 k 放在最外层；内层 i、j 可交换，但不能随意把 k 移到内层仍声称一轮得到同一结果。
 
 ```cpp
+// 计算所有顶点对的最短距离，标出受负权环影响的点对。
 // dist、nextHop、undefined 均为 MAX_GRAPH_V 列、至少 n 行的数组。
 // undefined[i][j] 表示该顶点对受可达负环影响，不应使用数值作有限最短路。
 bool FloydAllPairs(const MGraph *G, long long dist[][MAX_GRAPH_V],
@@ -1370,6 +1435,7 @@ bool FloydAllPairs(const MGraph *G, long long dist[][MAX_GRAPH_V],
             undefined[i][j] = false;
         }
     }
+    // 每一轮允许再经过一个中转点 k。
     for (int k = 0; k < G->n; ++k) {
         for (int i = 0; i < G->n; ++i) {
             for (int j = 0; j < G->n; ++j) {
@@ -1396,6 +1462,7 @@ bool FloydAllPairs(const MGraph *G, long long dist[][MAX_GRAPH_V],
     return true;
 }
 
+// 根据 nextHop 从起点逐跳还原最短路径。
 bool BuildFloydPath(int n, int s, int t, const int nextHop[][MAX_GRAPH_V],
                      const bool undefined[][MAX_GRAPH_V], int path[],
                      int capacity, int *length) {
@@ -1489,8 +1556,10 @@ typedef struct {
     int n;
 } ExprDAG;
 
+// 初始化空的表达式有向无环图。
 void InitExprDAG(ExprDAG *D) { D->n = 0; }
 
+// 查找同名操作数结点，找不到时创建一个。
 int InternOperand(ExprDAG *D, char name) {
     if (D == NULL) { return -1; }
     for (int i = 0; i < D->n; ++i) {
@@ -1504,6 +1573,7 @@ int InternOperand(ExprDAG *D, char name) {
     return i;
 }
 
+// 复用运算符和左右操作数都相同的结点，否则新建。
 int InternOperator(ExprDAG *D, char op, int left, int right) {
     if (D == NULL || left < 0 || right < 0 || left >= D->n || right >= D->n ||
         (op != '+' && op != '-' && op != '*' && op != '/')) { return -1; }
@@ -1520,6 +1590,7 @@ int InternOperator(ExprDAG *D, char op, int left, int right) {
     return i;
 }
 
+// 递归计算指定结点的值，并缓存已完成的结果。
 bool EvaluateExprNode(const ExprDAG *D, int i, const double variables[],
                        int state[], double cache[]) {
     if (i < 0 || i >= D->n || state[i] == 1) { return false; }
@@ -1543,6 +1614,7 @@ bool EvaluateExprNode(const ExprDAG *D, int i, const double variables[],
     return true;
 }
 
+// 从根结点开始求值，得到整个表达式的结果。
 // variables 有 UCHAR_MAX+1 项，按无符号字符值给变量赋值。
 bool EvaluateExprDAG(const ExprDAG *D, int root,
                        const double variables[], double *out) {
@@ -1580,6 +1652,7 @@ AOV 网用顶点表示活动，弧 u→v 表示 u 必须先于 v。拓扑序是�
 反复取当前入度为 0 的顶点输出，相当于删去它及其出边；把新变为 0 的顶点加入候选队列。本页只改入度副本，不破坏图。
 
 ```cpp
+// 用零入度队列生成拓扑序，并按需判断顺序是否唯一。
 // unique 可为 NULL；count 输出实际排出的数量。
 // false 表示参数无效或有环；有环时 order 保留可排出的前缀。
 bool TopoSortAL(const ALGraph *G, int order[], int *count, bool *unique) {
@@ -1599,7 +1672,7 @@ bool TopoSortAL(const ALGraph *G, int order[], int *count, bool *unique) {
     *count = 0;
     bool oneChoice = true;
     while (front < rear) {
-        if (rear - front > 1) { oneChoice = false; }
+        if (rear - front > 1) { oneChoice = false; } // 同时有多个零入度顶点可选。
         int u = queue[front++];
         order[(*count)++] = u;
         for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
@@ -1619,6 +1692,7 @@ bool TopoSortAL(const ALGraph *G, int order[], int *count, bool *unique) {
 DAG 中，沿 u→v 递归后 v 应先于 u 完成；把 DFS 完成序列反转，就得到拓扑序。必须用状态检测环，不能对有环图也返回一个“看起来像拓扑”的排列。
 
 ```cpp
+// 深搜出边，在结点完成时记录它的编号，并检查有向环。
 bool TopoDFSVisit(const ALGraph *G, int u, int state[], int finish[], int *count) {
     state[u] = 1;
     for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
@@ -1633,6 +1707,7 @@ bool TopoDFSVisit(const ALGraph *G, int u, int state[], int finish[], int *count
     return true;
 }
 
+// 将 DFS 的完成顺序反转，得到拓扑序。
 bool TopoSortDFS(const ALGraph *G, int order[]) {
     if (G == NULL || !G->directed || order == NULL) { return false; }
     int state[MAX_GRAPH_V] = { 0 };
@@ -1670,6 +1745,7 @@ ABCDEF 和 BADCEF 都是合法序列，所以不唯一。Kahn 在任何一步出
 单源最短路初始化源为 0、其他为 ∞；单源最长路初始化源为 0、其他为 -∞，都要跳过不可达源项。关键路径是在特定工程模型下采用最长路径思想，不是把 Dijkstra 的“选最小”改成“选最大”就能用于任意图。
 
 ```cpp
+// 沿拓扑序松弛出边，按 longest 选择求最短或最长路径。
 // longest=false 求最短，true 求最长；只支持 DAG。
 bool DAGPathsAL(const ALGraph *G, int s, bool longest,
                   long long best[], int parent[]) {
@@ -1752,6 +1828,7 @@ e 是弧尾事件的最早时间，l 用弧头事件的最迟时间减去活动�
 #### 关键路径的拓扑计算函数
 
 ```cpp
+// 先按拓扑序求最早事件时间，再逆序求最迟事件时间。
 bool CriticalTimesAL(const ALGraph *G, long long ve[], long long vl[],
                        long long *duration, int topo[]) {
     if (G == NULL || !G->directed || G->n == 0 || ve == NULL || vl == NULL ||
@@ -1767,6 +1844,7 @@ bool CriticalTimesAL(const ALGraph *G, long long ve[], long long vl[],
     for (int k = 0; k < G->n; ++k) {
         int u = topo[k];
         for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
+            // 终点要等所有前置活动完成，因此取最晚完成时间。
             long long candidate = AddDistance(ve[u], p->weight);
             if (candidate > ve[p->adjvex]) { ve[p->adjvex] = candidate; }
         }
@@ -1779,6 +1857,7 @@ bool CriticalTimesAL(const ALGraph *G, long long ve[], long long vl[],
     for (int k = G->n - 1; k >= 0; --k) {
         int u = topo[k];
         for (ArcNode *p = G->vertices[u].first; p != NULL; p = p->next) {
+            // 起点必须满足所有后续活动的时限，因此取最紧的约束。
             long long candidate = vl[p->adjvex] - p->weight;
             if (candidate < vl[u]) { vl[u] = candidate; }
         }
@@ -1797,6 +1876,7 @@ typedef struct {
     bool critical;
 } ActivityTime;
 
+// 逐条计算活动的最早开工、最迟开工和总时差。
 // 前提：ve、vl 来自本图成功的 CriticalTimesAL；result 容量至少 m。
 bool GetActivityTimes(const ALGraph *G, const long long ve[],
                        const long long vl[], ActivityTime result[],
@@ -1852,6 +1932,7 @@ ve[C]=max(3+2,2+4)=6；ve[T]=max(6+3,7+2)=9。反向 vl[A]=min(6-2,7-4)=3，vl[S
 只沿关键活动，从关键源事件到完成工期的汇事件搜索，可列出真实路径，而非随意把所有关键活动拼成一条链。
 
 ```cpp
+// 从当前事件沿关键活动递归，输出到达工期终点的关键路径。
 void PrintCriticalDFS(const ALGraph *G, int u, const long long ve[],
                          const long long vl[], long long duration,
                          int path[], int length) {
@@ -1871,6 +1952,7 @@ void PrintCriticalDFS(const ALGraph *G, int u, const long long ve[],
     }
 }
 
+// 从各个关键源事件出发，枚举并输出全部关键路径。
 // 仅在 CriticalTimesAL 成功后使用，不支持带环输入。
 void PrintAllCriticalPaths(const ALGraph *G, const long long ve[],
                              const long long vl[], long long duration) {

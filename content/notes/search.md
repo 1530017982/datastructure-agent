@@ -27,6 +27,7 @@ typedef struct {
     int value;
 } SearchRecord;
 
+// 比较两个关键字，按小于、等于、大于分别返回 -1、0、1。
 int CompareKeys(int a, int b) {
     if (a < b) { return -1; }
     if (a > b) { return 1; }
@@ -100,6 +101,7 @@ $$
 // 返回 1..n 的匹配位置，0 表示失败；从后向前找。
 int SequentialSentinel(SearchRecord a[], int n, int key) {
     if (a == NULL || n < 0) { return 0; }
+    // 下标 0 的哨兵保证扫描一定能停下来。
     a[0].key = key;
     int i = n;
     while (a[i].key != key) { --i; }
@@ -114,6 +116,7 @@ int SequentialSentinel(SearchRecord a[], int n, int key) {
 升序表遇到第一个比目标大的关键字即可失败，不必继续扫描。
 
 ```cpp
+// 逐项查找升序表，遇到大于目标的关键字就可以结束。
 int OrderedSequentialSearch(const SearchRecord a[], int n, int key) {
     if (n < 0 || (n > 0 && a == NULL)) { return -1; }
     for (int i = 0; i < n; ++i) {
@@ -142,6 +145,7 @@ $$
 折半查找要求能高效随机访问，并且记录按比较关系有序；顺序存储升序表是典型场景。普通链表即使有序，找中点也要走链，不能直接获得数组版 O(log n) 的访问代价。
 
 ```cpp
+// 在闭区间内折半查找目标，找不到时返回 -1。
 // 升序数组；重复关键字时返回某一个匹配位置。
 int BinarySearch(const SearchRecord a[], int n, int key) {
     if (n < 0 || (n > 0 && a == NULL)) { return -1; }
@@ -151,6 +155,7 @@ int BinarySearch(const SearchRecord a[], int n, int key) {
         int mid = low + (high - low) / 2;
         int cmp = CompareKeys(a[mid].key, key);
         if (cmp == 0) { return mid; }
+        // 中点已经比较过，缩小区间时将它排除。
         if (cmp < 0) { low = mid + 1; }
         else { high = mid - 1; }
     }
@@ -175,6 +180,7 @@ int LowerBound(const SearchRecord a[], int n, int target) {
     return low;
 }
 
+// 用下界定位第一个匹配位置，找不到时返回 -1。
 int BinarySearchFirst(const SearchRecord a[], int n, int key) {
     if (n < 0 || (n > 0 && a == NULL)) { return -1; }
     int i = LowerBound(a, n, key);
@@ -225,6 +231,7 @@ typedef struct {
     int length;
 } BlockIndex;
 
+// 检查各块的关键字范围，并记录每块的最大关键字、起点和长度。
 bool BuildBlockIndex(const SearchRecord a[], int n, int blockSize,
                        BlockIndex index[], int capacity, int *blocks) {
     if (n < 0 || blockSize < 1 || index == NULL || blocks == NULL ||
@@ -241,6 +248,7 @@ bool BuildBlockIndex(const SearchRecord a[], int n, int blockSize,
             if (a[i].key < minimum) { minimum = a[i].key; }
             if (a[i].key > maximum) { maximum = a[i].key; }
         }
+        // 本块的最小关键字必须大于上一块的最大关键字。
         if (b > 0 && minimum <= previousMax) { return false; }
         index[b].maxKey = maximum;
         index[b].start = start;
@@ -251,6 +259,7 @@ bool BuildBlockIndex(const SearchRecord a[], int n, int blockSize,
     return true;
 }
 
+// 在索引中二分定位候选块，再顺序扫描该块。
 int BlockSearch(const SearchRecord a[], const BlockIndex index[],
                   int blocks, int key) {
     int low = 0;
@@ -311,6 +320,7 @@ typedef struct BSTNode {
     struct BSTNode *right;
 } BSTNode, *BSTree;
 
+// 沿二叉排序树的左右分支查找指定关键字。
 BSTree BSTFind(BSTree T, int key) {
     while (T != NULL) {
         int cmp = CompareKeys(key, T->record.key);
@@ -320,6 +330,7 @@ BSTree BSTFind(BSTree T, int key) {
     return NULL;
 }
 
+// 找到新记录的空位并插入，关键字重复时返回 false。
 bool BSTInsert(BSTree *root, SearchRecord record) {
     if (root == NULL) { return false; }
     BSTree *slot = root;
@@ -335,6 +346,7 @@ bool BSTInsert(BSTree *root, SearchRecord record) {
     return true;
 }
 
+// 按关键字定位结点，只修改其中的数据 value。
 bool BSTUpdateValue(BSTree T, int key, int value) {
     BSTree p = BSTFind(T, key);
     if (p == NULL) { return false; }
@@ -352,6 +364,7 @@ bool BSTUpdateValue(BSTree T, int key, int value) {
 3. 两个孩子：用中序前驱或后继替换记录，再删除前驱/后继原位置；它至多有一个孩子。
 
 ```cpp
+// 删除指定关键字，按结点的孩子数决定怎样接回子树。
 bool BSTDelete(BSTree *root, int key) {
     if (root == NULL) { return false; }
     BSTree *slot = root;
@@ -362,6 +375,7 @@ bool BSTDelete(BSTree *root, int key) {
     BSTree p = *slot;
     if (p->left != NULL && p->right != NULL) {
         BSTree *successorSlot = &p->right;
+        // 右子树最左边的结点就是中序后继。
         while ((*successorSlot)->left != NULL) { successorSlot = &(*successorSlot)->left; }
         BSTree successor = *successorSlot;
         p->record = successor->record; // 关键字和数据一起复制。
@@ -374,6 +388,7 @@ bool BSTDelete(BSTree *root, int key) {
     return true;
 }
 
+// 中序遍历二叉排序树，按升序输出关键字。
 void BSTInOrder(BSTree T) {
     if (T == NULL) { return; }
     BSTInOrder(T->left);
@@ -381,6 +396,7 @@ void BSTInOrder(BSTree T) {
     BSTInOrder(T->right);
 }
 
+// 先释放左右子树，再释放根并清空根指针。
 void DestroyBST(BSTree *T) {
     if (T == NULL || *T == NULL) { return; }
     DestroyBST(&(*T)->left);
@@ -439,14 +455,17 @@ typedef struct AVLNode {
     struct AVLNode *right;
 } AVLNode, *AVLTree;
 
+// 读取结点保存的高度，空树按 0 计算。
 int AVLHeight(AVLTree p) { return p == NULL ? 0 : p->height; }
 
+// 用左右子树中的较大高度加 1，更新当前结点高度。
 void AVLRefresh(AVLTree p) {
     int a = AVLHeight(p->left);
     int b = AVLHeight(p->right);
     p->height = (a > b ? a : b) + 1;
 }
 
+// 右旋子树，让左孩子成为新根并更新高度。
 AVLTree AVLRotateRight(AVLTree a) {
     AVLTree b = a->left;
     a->left = b->right;
@@ -456,6 +475,7 @@ AVLTree AVLRotateRight(AVLTree a) {
     return b;
 }
 
+// 左旋子树，让右孩子成为新根并更新高度。
 AVLTree AVLRotateLeft(AVLTree a) {
     AVLTree b = a->right;
     a->right = b->left;
@@ -465,18 +485,21 @@ AVLTree AVLRotateLeft(AVLTree a) {
     return b;
 }
 
+// 根据平衡因子选择旋转，返回调整后的子树根。
 AVLTree AVLRebalance(AVLTree p) {
     if (p == NULL) { return NULL; }
     AVLRefresh(p);
     int bf = AVLHeight(p->left) - AVLHeight(p->right);
     if (bf > 1) {
         if (AVLHeight(p->left->left) < AVLHeight(p->left->right)) {
+            // LR 型先左旋左孩子，再右旋当前结点。
             p->left = AVLRotateLeft(p->left);
         }
         return AVLRotateRight(p);
     }
     if (bf < -1) {
         if (AVLHeight(p->right->right) < AVLHeight(p->right->left)) {
+            // RL 型先右旋右孩子，再左旋当前结点。
             p->right = AVLRotateRight(p->right);
         }
         return AVLRotateLeft(p);
@@ -490,6 +513,7 @@ AVLTree AVLRebalance(AVLTree p) {
 #### AVL查找、插入与数据修改
 
 ```cpp
+// 利用二叉排序树的顺序性质查找 AVL 结点。
 AVLTree AVLFind(AVLTree T, int key) {
     while (T != NULL && T->record.key != key) {
         T = key < T->record.key ? T->left : T->right;
@@ -497,6 +521,7 @@ AVLTree AVLFind(AVLTree T, int key) {
     return T;
 }
 
+// 递归插入记录，回溯时逐层恢复平衡。
 AVLTree AVLInsertRec(AVLTree T, SearchRecord record, bool *ok) {
     if (T == NULL) {
         AVLTree p = (AVLTree)malloc(sizeof(AVLNode));
@@ -512,6 +537,7 @@ AVLTree AVLInsertRec(AVLTree T, SearchRecord record, bool *ok) {
     return *ok ? AVLRebalance(T) : T;
 }
 
+// 将插入后的子树根写回，返回插入是否成功。
 bool AVLInsert(AVLTree *root, SearchRecord record) {
     if (root == NULL) { return false; }
     bool ok = true;
@@ -519,6 +545,7 @@ bool AVLInsert(AVLTree *root, SearchRecord record) {
     return ok;
 }
 
+// 找到 AVL 结点并更新数据 value。
 bool AVLUpdateValue(AVLTree T, int key, int value) {
     AVLTree p = AVLFind(T, key);
     if (p == NULL) { return false; }
@@ -532,6 +559,7 @@ bool AVLUpdateValue(AVLTree T, int key, int value) {
 #### AVL删除与向上继续平衡
 
 ```cpp
+// 递归删除记录，回溯时逐层恢复平衡。
 AVLTree AVLDeleteRec(AVLTree T, int key, bool *deleted) {
     if (T == NULL) { return NULL; }
     if (key < T->record.key) { T->left = AVLDeleteRec(T->left, key, deleted); }
@@ -551,6 +579,7 @@ AVLTree AVLDeleteRec(AVLTree T, int key, bool *deleted) {
     return AVLRebalance(T);
 }
 
+// 将删除后的 AVL 树根写回，返回是否找到并删除目标。
 bool AVLDelete(AVLTree *root, int key) {
     if (root == NULL) { return false; }
     bool deleted = false;
@@ -558,6 +587,7 @@ bool AVLDelete(AVLTree *root, int key) {
     return deleted;
 }
 
+// 释放整棵 AVL 树并清空根指针。
 void DestroyAVL(AVLTree *T) {
     if (T == NULL || *T == NULL) { return; }
     DestroyAVL(&(*T)->left);
@@ -617,12 +647,14 @@ typedef struct {
     RBNode nil;
 } RBTree;
 
+// 初始化黑色 NIL 哨兵，让空树的根指向它。
 void InitRBTree(RBTree *T) {
     T->nil.color = RB_BLACK;
     T->nil.left = T->nil.right = T->nil.parent = &T->nil;
     T->root = &T->nil;
 }
 
+// 按关键字查找红黑树结点，走到 NIL 时返回 NULL。
 RBNode *RBFind(RBTree *T, int key) {
     RBNode *p = T->root;
     while (p != &T->nil) {
@@ -632,6 +664,7 @@ RBNode *RBFind(RBTree *T, int key) {
     return NULL; // 对外失败为 NULL，内部空链接仍用 &nil。
 }
 
+// 围绕 x 旋转，并更新受影响的父子指针。
 // left=true 左旋，false 右旋；相应旋转孩子必须非 NIL。
 void RBRotate(RBTree *T, RBNode *x, bool left) {
     RBNode *y = left ? x->right : x->left;
@@ -667,6 +700,7 @@ nil 放在 RBTree 对象内部，其地址是所有空链接的目标；**不可
 左右对称，最后根强制黑。
 
 ```cpp
+// 通过变色和旋转消除插入后相邻红结点的冲突。
 void RBInsertFix(RBTree *T, RBNode *z) {
     while (z->parent->color == RB_RED) {
         bool left = z->parent == z->parent->parent->left;
@@ -674,6 +708,7 @@ void RBInsertFix(RBTree *T, RBNode *z) {
         if (uncle->color == RB_RED) {
             z->parent->color = uncle->color = RB_BLACK;
             z->parent->parent->color = RB_RED;
+            // 父结点和叔父变黑后，从祖父结点继续检查红色冲突。
             z = z->parent->parent;
         } else {
             if (z == (left ? z->parent->right : z->parent->left)) {
@@ -689,6 +724,7 @@ void RBInsertFix(RBTree *T, RBNode *z) {
     T->root->parent = &T->nil;
 }
 
+// 按二叉排序树的规则插入红结点，再修复红黑性质。
 bool RBInsert(RBTree *T, SearchRecord record) {
     RBNode *parent = &T->nil;
     RBNode *p = T->root;
@@ -727,6 +763,7 @@ bool RBInsert(RBTree *T, SearchRecord record) {
 x 在右时镜像处理。“双黑”是解释不足的概念，本页没有第三种实际颜色字段。
 
 ```cpp
+// 把 u 在父结点或根上的位置交给 v，并更新 v 的父指针。
 void RBTransplant(RBTree *T, RBNode *u, RBNode *v) {
     if (u->parent == &T->nil) { T->root = v; }
     else if (u == u->parent->left) { u->parent->left = v; }
@@ -734,6 +771,7 @@ void RBTransplant(RBTree *T, RBNode *u, RBNode *v) {
     v->parent = u->parent; // v 为 NIL 时也记录此次修复位置的双亲。
 }
 
+// 从替换结点 x 出发，修复删除黑结点造成的黑高不足。
 void RBDeleteFix(RBTree *T, RBNode *x) {
     while (x != T->root && x->color == RB_BLACK) {
         bool left = x == x->parent->left;
@@ -767,6 +805,7 @@ void RBDeleteFix(RBTree *T, RBNode *x) {
     x->color = RB_BLACK;
 }
 
+// 删除目标记录，移出原位置的结点为黑色时修复黑高。
 bool RBDelete(RBTree *T, int key) {
     RBNode *z = RBFind(T, key);
     if (z == NULL) { return false; }
@@ -792,6 +831,7 @@ bool RBDelete(RBTree *T, int key) {
         y->color = z->color;
     }
     free(z);
+    // 按从原位置移出的结点原色判断是否需要修复。
     if (oldColor == RB_BLACK) { RBDeleteFix(T, x); }
     T->nil.color = RB_BLACK;
     T->nil.parent = &T->nil;
@@ -799,6 +839,7 @@ bool RBDelete(RBTree *T, int key) {
     return true;
 }
 
+// 按关键字查找红黑树结点并更新数据 value。
 bool RBUpdateValue(RBTree *T, int key, int value) {
     RBNode *p = RBFind(T, key);
     if (p == NULL) { return false; }
@@ -806,6 +847,7 @@ bool RBUpdateValue(RBTree *T, int key, int value) {
     return true;
 }
 
+// 释放子树中的记录结点，遇到共享的 NIL 哨兵就返回。
 void DestroyRBNodes(RBTree *T, RBNode *p) {
     if (p == &T->nil) { return; }
     DestroyRBNodes(T, p->left);
@@ -813,6 +855,7 @@ void DestroyRBNodes(RBTree *T, RBNode *p) {
     free(p);
 }
 
+// 释放红黑树的所有记录结点，再恢复为空树。
 void ClearRBTree(RBTree *T) {
     DestroyRBNodes(T, T->root);
     InitRBTree(T);
@@ -896,6 +939,7 @@ typedef struct BNode {
     struct BNode *child[BT_ORDER];
 } BNode, *BTree;
 
+// 申请并初始化一个暂时没有关键字的 B 树结点。
 BNode *NewBNode(bool leaf) {
     BNode *p = (BNode *)malloc(sizeof(BNode));
     if (p == NULL) { return NULL; }
@@ -909,6 +953,7 @@ BNode *NewBNode(bool leaf) {
     return p;
 }
 
+// 逐层定位关键字所在的结点，命中时返回记录地址。
 SearchRecord *BFind(BTree T, int key) {
     while (T != NULL) {
         int i = 0;
@@ -920,6 +965,7 @@ SearchRecord *BFind(BTree T, int key) {
     return NULL;
 }
 
+// 拆开已满的孩子，将中间记录提升到父结点。
 // 父结点未满，child[i] 已满。分配失败时本次分裂不改变树。
 bool BSplitChild(BNode *parent, int i) {
     BNode *left = parent->child[i];
@@ -952,6 +998,7 @@ bool BSplitChild(BNode *parent, int i) {
 #### B树插入、数据修改与分配失败
 
 ```cpp
+// 向未满的子树插入记录，需要下降时先分裂已满的孩子。
 // p 未满，r.key 在整棵树中不存在。
 bool BInsertNonFull(BNode *p, SearchRecord r) {
     int i = p->n - 1;
@@ -966,6 +1013,7 @@ bool BInsertNonFull(BNode *p, SearchRecord r) {
     }
     while (i >= 0 && r.key < p->item[i].key) { --i; }
     ++i;
+    // 先分裂已满的孩子，再按提升后的关键字选择下降方向。
     if (p->child[i]->n == BT_MAX_KEYS) {
         if (!BSplitChild(p, i)) { return false; }
         if (r.key > p->item[i].key) { ++i; }
@@ -973,6 +1021,7 @@ bool BInsertNonFull(BNode *p, SearchRecord r) {
     return BInsertNonFull(p->child[i], r);
 }
 
+// 在 B 树中插入新记录，必要时分裂原根。
 bool BInsert(BTree *T, SearchRecord r) {
     if (BFind(*T, r.key) != NULL) { return false; }
     if (*T == NULL) {
@@ -996,6 +1045,7 @@ bool BInsert(BTree *T, SearchRecord r) {
     return BInsertNonFull(*T, r);
 }
 
+// 按关键字找到 B 树记录并更新数据 value。
 bool BUpdateValue(BTree T, int key, int value) {
     SearchRecord *p = BFind(T, key);
     if (p == NULL) { return false; }
@@ -1067,6 +1117,7 @@ void BMergeChildren(BNode *p, int i) {
 #### B树删除、根缩减与销毁函数
 
 ```cpp
+// 删除已存在的关键字，必要时先借用或合并结点。
 // key 确实存在。每次下降前，尽量保证目标孩子至少有 t 个关键字。
 void BDeleteExisting(BNode *p, int key) {
     int i = 0;
@@ -1108,6 +1159,7 @@ void BDeleteExisting(BNode *p, int key) {
     BDeleteExisting(p->child[i], key);
 }
 
+// 确认关键字存在后删除，原根变空时缩减树高或清空树。
 bool BDelete(BTree *T, int key) {
     if (BFind(*T, key) == NULL) { return false; }
     BDeleteExisting(*T, key);
@@ -1119,6 +1171,7 @@ bool BDelete(BTree *T, int key) {
     return true;
 }
 
+// 沿孩子指针递归释放 B 树结点。
 void DestroyBNodes(BNode *p) {
     if (p == NULL) { return; }
     if (!p->leaf) {
@@ -1127,6 +1180,7 @@ void DestroyBNodes(BNode *p) {
     free(p);
 }
 
+// 释放整棵 B 树并清空根指针。
 void ClearBTree(BTree *T) {
     DestroyBNodes(*T);
     *T = NULL;
@@ -1218,6 +1272,7 @@ typedef struct BPNode {
     struct BPNode *next;         // 仅用于叶链。
 } BPNode, *BPTree;
 
+// 申请并初始化一个空的 B+ 树结点。
 BPNode *NewBPNode(bool leaf) {
     BPNode *p = (BPNode *)malloc(sizeof(BPNode));
     if (p == NULL) { return NULL; }
@@ -1231,6 +1286,7 @@ BPNode *NewBPNode(bool leaf) {
     return p;
 }
 
+// 从严格升序的记录建立叶链，再自底向上建立索引。
 // *T 必须为 NULL。失败时释放本次分配的所有结点，*T 仍为 NULL。
 bool BuildBPlusSorted(BPTree *T, const SearchRecord a[], int n) {
     if (*T != NULL || n < 0 || n > MAX_SEARCH_RECORDS) { return false; }
@@ -1255,6 +1311,7 @@ bool BuildBPlusSorted(BPTree *T, const SearchRecord a[], int n) {
         level[g] = p;
         p->count = base + (g < extra ? 1 : 0);
         for (int j = 0; j < p->count; ++j) { p->item[j] = a[pos++]; }
+        // 将叶结点按关键字顺序串起来，供范围查找。
         if (g > 0) { level[g - 1]->next = p; }
     }
     int width = groups;
@@ -1291,6 +1348,7 @@ bool BuildBPlusSorted(BPTree *T, const SearchRecord a[], int n) {
 #### B+树的单值查找、范围查找与数据修改
 
 ```cpp
+// 沿第一个最大关键字不小于目标的分支下降，找到候选叶结点。
 BPNode *BPlusLowerLeaf(BPTree T, int key) {
     if (T == NULL) { return NULL; }
     while (!T->leaf) {
@@ -1302,6 +1360,7 @@ BPNode *BPlusLowerLeaf(BPTree T, int key) {
     return T;
 }
 
+// 在候选叶结点内查找目标，命中时返回记录地址。
 SearchRecord *BPlusFind(BPTree T, int key) {
     BPNode *p = BPlusLowerLeaf(T, key);
     if (p == NULL) { return NULL; }
@@ -1312,6 +1371,7 @@ SearchRecord *BPlusFind(BPTree T, int key) {
     return NULL;
 }
 
+// 定位下界所在的叶结点，再沿叶链输出范围内的记录。
 // 取闭区间 [low, high]。空间不足返回 false，out 保留已输出前缀。
 bool BPlusRange(BPTree T, int low, int high,
                 SearchRecord out[], int capacity, int *written) {
@@ -1334,6 +1394,7 @@ bool BPlusRange(BPTree T, int low, int high,
     return true;
 }
 
+// 在叶结点定位记录并更新数据 value。
 bool BPlusUpdateValue(BPTree T, int key, int value) {
     SearchRecord *p = BPlusFind(T, key);
     if (p == NULL) { return false; }
@@ -1341,6 +1402,7 @@ bool BPlusUpdateValue(BPTree T, int key, int value) {
     return true;
 }
 
+// 沿孩子指针逐个释放 B+ 树结点。
 void DestroyBPlusNodes(BPNode *p) {
     if (p == NULL) { return; }
     if (!p->leaf) {
@@ -1349,6 +1411,7 @@ void DestroyBPlusNodes(BPNode *p) {
     free(p); // 不再沿 next 释放，叶已通过孩子关系访问一次。
 }
 
+// 释放整棵 B+ 树并清空根指针。
 void ClearBPlusTree(BPTree *T) {
     DestroyBPlusNodes(*T);
     *T = NULL;
@@ -1398,6 +1461,7 @@ C/C++ 的负数 `%` 结果可能为负，不能直接当数组下标。下面把
 ```cpp
 enum { HASH_CAPACITY = 11 };
 
+// 把任意整数关键字映射到有效槽下标，包括负关键字。
 int KeyHash(int key) {
     int r = key % HASH_CAPACITY;
     return r < 0 ? r + HASH_CAPACITY : r;
@@ -1455,6 +1519,7 @@ typedef struct {
     int count;
 } OpenHash;
 
+// 将所有开放定址槽设为空，并清零记录数。
 void InitOpenHash(OpenHash *H) {
     H->count = 0;
     for (int i = 0; i < HASH_CAPACITY; ++i) {
@@ -1463,6 +1528,7 @@ void InitOpenHash(OpenHash *H) {
     }
 }
 
+// 从初始散列地址开始线性探测目标关键字。
 // 返回槽下标或 -1；probes 可为 NULL，否则记录访问槽的次数，空槽也算一次。
 int OpenHashFind(const OpenHash *H, int key, int *probes) {
     if (probes != NULL) { *probes = 0; }
@@ -1470,6 +1536,7 @@ int OpenHashFind(const OpenHash *H, int key, int *probes) {
     for (int i = 0; i < HASH_CAPACITY; ++i) {
         int pos = (start + i) % HASH_CAPACITY;
         if (probes != NULL) { ++(*probes); }
+        // 遇到从未使用的空槽才提前停止，遇到删除槽继续探测。
         if (H->slot[pos].state == SLOT_EMPTY) { return -1; }
         if (H->slot[pos].state == SLOT_USED && H->slot[pos].record.key == key) {
             return pos;
@@ -1484,6 +1551,7 @@ int OpenHashFind(const OpenHash *H, int key, int *probes) {
 #### 线性探测的插入、删除与数据修改
 
 ```cpp
+// 线性探测可用槽并检查重复，优先复用遇到的第一个删除槽。
 bool OpenHashInsert(OpenHash *H, SearchRecord r) {
     int firstDeleted = -1;
     int start = KeyHash(r.key);
@@ -1492,6 +1560,7 @@ bool OpenHashInsert(OpenHash *H, SearchRecord r) {
         if (H->slot[pos].state == SLOT_USED) {
             if (H->slot[pos].record.key == r.key) { return false; }
         } else if (H->slot[pos].state == SLOT_DELETED) {
+            // 先记下可复用的位置，继续检查后面是否有重复关键字。
             if (firstDeleted == -1) { firstDeleted = pos; }
         } else {
             int target = firstDeleted == -1 ? pos : firstDeleted;
@@ -1510,6 +1579,7 @@ bool OpenHashInsert(OpenHash *H, SearchRecord r) {
     return false; // 没有空槽、没有删除槽：表满。
 }
 
+// 找到目标槽并标记为已删除，保留后续查找的探测链。
 bool OpenHashDelete(OpenHash *H, int key) {
     int pos = OpenHashFind(H, key, NULL);
     if (pos == -1) { return false; }
@@ -1518,6 +1588,7 @@ bool OpenHashDelete(OpenHash *H, int key) {
     return true;
 }
 
+// 在线性探测表中找到目标并更新数据 value。
 bool OpenHashUpdateValue(OpenHash *H, int key, int value) {
     int pos = OpenHashFind(H, key, NULL);
     if (pos == -1) { return false; }
@@ -1559,11 +1630,13 @@ typedef struct {
     int count;
 } ChainHash;
 
+// 清空所有桶的链表头，并清零记录数。
 void InitChainHash(ChainHash *H) {
     H->count = 0;
     for (int i = 0; i < HASH_CAPACITY; ++i) { H->bucket[i] = NULL; }
 }
 
+// 只在关键字对应的桶链中查找，可同时统计关键字比较次数。
 HashNode *ChainHashFind(const ChainHash *H, int key, int *comparisons) {
     if (comparisons != NULL) { *comparisons = 0; }
     HashNode *p = H->bucket[KeyHash(key)];
@@ -1579,6 +1652,7 @@ HashNode *ChainHashFind(const ChainHash *H, int key, int *comparisons) {
 #### 链地址法的插入、删除、修改与清空
 
 ```cpp
+// 检查关键字是否重复，再将新结点插到对应桶的链首。
 bool ChainHashInsert(ChainHash *H, SearchRecord r) {
     if (ChainHashFind(H, r.key, NULL) != NULL) { return false; }
     HashNode *p = (HashNode *)malloc(sizeof(HashNode));
@@ -1591,6 +1665,7 @@ bool ChainHashInsert(ChainHash *H, SearchRecord r) {
     return true;
 }
 
+// 从对应的桶链中摘下并释放匹配结点。
 bool ChainHashDelete(ChainHash *H, int key) {
     HashNode **link = &H->bucket[KeyHash(key)];
     while (*link != NULL && (*link)->record.key != key) {
@@ -1604,6 +1679,7 @@ bool ChainHashDelete(ChainHash *H, int key) {
     return true;
 }
 
+// 在对应的桶链中找到记录并更新数据 value。
 bool ChainHashUpdateValue(ChainHash *H, int key, int value) {
     HashNode *p = ChainHashFind(H, key, NULL);
     if (p == NULL) { return false; }
@@ -1611,6 +1687,7 @@ bool ChainHashUpdateValue(ChainHash *H, int key, int value) {
     return true;
 }
 
+// 释放各个桶链上的结点，并清空散列表。
 void ClearChainHash(ChainHash *H) {
     for (int i = 0; i < HASH_CAPACITY; ++i) {
         HashNode *p = H->bucket[i];
