@@ -20,7 +20,7 @@
 | POST /api/algorithms/custom-array/runs | 本机 Windows，编译并执行自定义数组代码，200 返回实际执行 run | 01 |
 | GET /api/runs/:runId | 200，返回与创建接口相同格式的 run | 04 |
 | GET /api/runs/:runId/steps/:stepIndex | 200，返回 `{runId,step}` | 04 |
-| GET /api/exercises | 200，返回 `{exercises:[...]}`；默认二分查找10题，可用 `topicId=bubble-sort` 读取冒泡排序10题，或 `topicId=all` 读取两个题库 | 04+06 |
+| GET /api/exercises | 200，返回 `{exercises:[...]}`。未指定主题时读取二分查找。支持按 `topicId` 读取专题，`topicId=all` 读取全部题目 | 04+06 |
 | POST /api/exercises/check | 200，程序判分及固定提示 | 04+07 |
 | POST /api/agent/explain | 无Key且未开Mock时503；显式AGENT_MOCK=true优先；否则有Key直接调用DeepSeek，返回真实步骤归属；聊天sourceRefs为空 | 05，04整合入口 |
 | GET /api/agent/usage?sessionId=... | 200，当前来源/会话的请求数、失败数、耗时及已知用量；未知值null | 05 |
@@ -112,9 +112,9 @@ Floyd 将边权按共同的十进制精度转换为定点整数，距离矩阵�
 
 ## 题目与判分
 
-GET /api/exercises 当前读取 `content/exercises/binary-search.json`。公开字段只有 id、version、topicId、type、prompt、context、options；不返回 answer、hints 或 explanation。当前数据均为本批已检查题目，但路由没有实现 verified/草稿过滤。可附 `?topicId=binary-search`，当前代码忽略查询参数，不支持按主题筛选。
+GET /api/exercises 读取两份原有过程题和八份章节自拟题。公开字段为 `id`、`version`、`topicId`、`type`、`prompt`、`context`、`options`。未知 `topicId` 返回 400。
 
-context 是题目场景，不是实时 run 的 step：可能含 before-probe，sourceVersion 可为 null，以 algorithmContractId=binary-search-content-v1 标识内容口径；不要强行当成引擎事件或实时状态。
+`context` 保存固定题目情境。二分查找与冒泡排序的原有过程题使用结构化步骤状态。章节自拟题使用 `{kind:"written",title,text}`，其中 `text` 提供可选的固定输入和计算约定。
 
 POST /api/exercises/check 输入示例：
 
@@ -126,7 +126,7 @@ POST /api/exercises/check 输入示例：
 - hintLevel 缺省为数字1，只接受数字1、2、3，不接受字符串。
 - 正确：`{"correct":true}`，包括第三级也不额外返回解析。
 - 错误，一级/二级：`{"correct":false,"hint":"对应固定提示"}`。
-- 错误，第三级：`{"correct":false,"correctAnswer":"B","explanation":"对应解析"}`；correctAnswer 类型随题型变化，此时无 hint 字段。
+- 错误，第三级：`{"correct":false,"correctAnswer":"B","explanation":"对应解析"}`。章节自拟题的 `explanation` 包含第三档提示和解析。答案类型随题型变化。
 - 类型/提示级别/选项非法为400 INVALID_INPUT；题目不存在为404 NOT_FOUND。评分由程序执行，不调用模型，也不保存作答记录。
 - exerciseVersion 可省略以兼容既有调用；提供时必须为非空字符串，否则400 INVALID_INPUT。与服务端题目version不一致时409 EXERCISE_VERSION_MISMATCH，客户端提示刷新题库，不保存作答。07始终发送当前展示版本，并在本机记录中保留题目快照、版本、答案、正确性、提示级别、时间和可选run/步骤关联。旧版本记录仅供回顾，不计入当前版本进度；重练使用当前题库。
 

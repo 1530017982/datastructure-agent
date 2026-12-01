@@ -1,0 +1,1712 @@
+[
+  {
+    "id": "original-bfs-01",
+    "version": "1.0.0",
+    "topicId": "bfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从有向图 A 的顶点 A 开始做 BFS，完整发现顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "发现顺序",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A C B E F D"
+      },
+      {
+        "id": "B",
+        "text": "A B C D E F"
+      },
+      {
+        "id": "C",
+        "text": "A B D F E C"
+      },
+      {
+        "id": "D",
+        "text": "A B C D E F G"
+      }
+    ],
+    "answer": "B",
+    "explanation": "从 A 发现 B、C，从 B 发现 D、E，从 C 发现 F。G 不可达，结果为 A B C D E F。",
+    "hints": [
+      "先把起点标记并入队。",
+      "A 的出邻点按顶点表顺序是 B、C。",
+      "B 入队更早，所以先处理 B，再处理 C。"
+    ]
+  },
+  {
+    "id": "original-bfs-02",
+    "version": "1.0.0",
+    "topicId": "bfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 中从 A 做 BFS，处理完 B 的所有出边后，队列从队首到队尾是什么？",
+    "context": {
+      "kind": "written",
+      "title": "队尾追加新顶点",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D E C"
+      },
+      {
+        "id": "B",
+        "text": "B C D E"
+      },
+      {
+        "id": "C",
+        "text": "C E D"
+      },
+      {
+        "id": "D",
+        "text": "C D E"
+      }
+    ],
+    "answer": "D",
+    "explanation": "B 出队后，D、E 依次入队，C 还在等待处理，所以队列为 C D E。",
+    "hints": [
+      "处理 B 之前，队列是 B C。",
+      "B 出队后，C 仍在队首。",
+      "按顶点表顺序将 B 新发现的两个邻点加到队尾。"
+    ]
+  },
+  {
+    "id": "original-bfs-03",
+    "version": "1.0.0",
+    "topicId": "bfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 A 从 A 做 BFS。扫描到 C→E 时，E 已处于什么状态，算法如何处理？",
+    "context": {
+      "kind": "written",
+      "title": "两条边指向同一顶点",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "已标记且仍在队中，跳过这次入队"
+      },
+      {
+        "id": "B",
+        "text": "尚未标记，把 E 加到队尾"
+      },
+      {
+        "id": "C",
+        "text": "已出队，把 E 再入队"
+      },
+      {
+        "id": "D",
+        "text": "已标记，把 E 移到队首"
+      }
+    ],
+    "answer": "A",
+    "explanation": "E 已经由 B 发现并入队。C→E 只触发检查，E 保留在原队列位置。",
+    "hints": [
+      "B 在 C 之前出队。",
+      "B→E 已使 E 入队，工作台在入队前标记顶点。",
+      "C 出队时，排在它之后的 E 还未出队。"
+    ]
+  },
+  {
+    "id": "original-bfs-04",
+    "version": "1.0.0",
+    "topicId": "bfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 从 A 开始做 BFS，处理完 A 本身后，已经标记的顶点有哪些？",
+    "context": {
+      "kind": "written",
+      "title": "跨过一条边可到达的顶点",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A B"
+      },
+      {
+        "id": "B",
+        "text": "A C"
+      },
+      {
+        "id": "C",
+        "text": "A B C"
+      },
+      {
+        "id": "D",
+        "text": "A B C D"
+      }
+    ],
+    "answer": "C",
+    "explanation": "A 起初已标记，扫描 A 的出边时又标记 B、C，因此已标记的顶点是 A、B、C。",
+    "hints": [
+      "起点一开始就标记。",
+      "处理 A 只检查 A 的直接出邻点。",
+      "D 要等 B 出队后才会被发现。"
+    ]
+  },
+  {
+    "id": "original-bfs-05",
+    "version": "1.0.0",
+    "topicId": "bfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 改从 F 开始做 BFS，发现顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "从无出边的顶点开始",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "F C D"
+      },
+      {
+        "id": "B",
+        "text": "F"
+      },
+      {
+        "id": "C",
+        "text": "F D C B A"
+      },
+      {
+        "id": "D",
+        "text": "F G"
+      }
+    ],
+    "answer": "B",
+    "explanation": "F 没有出边，起点 F 出队后队列就空了，结果只有 F。",
+    "hints": [
+      "图 A 的边有方向。",
+      "找出从 F 指向其他顶点的边。",
+      "指向 F 的边无法让搜索从 F 走回它们的起点。"
+    ]
+  },
+  {
+    "id": "original-dfs-01",
+    "version": "1.0.0",
+    "topicId": "dfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从图 A 的顶点 A 开始做 DFS，完整发现顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "发现顺序",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A B C D E F"
+      },
+      {
+        "id": "B",
+        "text": "A C E B D F"
+      },
+      {
+        "id": "C",
+        "text": "A B E D F C"
+      },
+      {
+        "id": "D",
+        "text": "A B D F E C"
+      }
+    ],
+    "answer": "D",
+    "explanation": "沿 A→B→D→F 深入，回溯至 B 再发现 E，最后回到 A 发现 C。",
+    "hints": [
+      "先按顶点表选择 A 的第一个未访问出邻点。",
+      "沿 B、D 一直深入，直到 F 无法继续。",
+      "回到 B 处理 E，再回到 A 处理尚未访问的 C。"
+    ]
+  },
+  {
+    "id": "original-dfs-02",
+    "version": "1.0.0",
+    "topicId": "dfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 中从 A 做 DFS，首次把 F 压入栈后，从栈底到栈顶依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "最深处的栈",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A C F"
+      },
+      {
+        "id": "B",
+        "text": "A B E F"
+      },
+      {
+        "id": "C",
+        "text": "A B D F"
+      },
+      {
+        "id": "D",
+        "text": "F D B A"
+      }
+    ],
+    "answer": "C",
+    "explanation": "当前搜索沿 A→B→D→F 深入，路径上的四个顶点都还在栈里。",
+    "hints": [
+      "只保留还没回溯退出的顶点。",
+      "F 是沿 D 的出边第一次到达的。",
+      "向前追踪 D 的父顶点 B，再追到起点 A。"
+    ]
+  },
+  {
+    "id": "original-dfs-03",
+    "version": "1.0.0",
+    "topicId": "dfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 从 A 做 DFS，第一次弹出 F 后，新的栈顶是谁？",
+    "context": {
+      "kind": "written",
+      "title": "首次回溯到哪里",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D"
+      },
+      {
+        "id": "B",
+        "text": "B"
+      },
+      {
+        "id": "C",
+        "text": "E"
+      },
+      {
+        "id": "D",
+        "text": "C"
+      }
+    ],
+    "answer": "A",
+    "explanation": "首次压入 F 后栈为 A B D F。弹出 F 后栈为 A B D，栈顶是 D。",
+    "hints": [
+      "沿进栈路径看 F 的上一层。",
+      "F 出栈只弹出一个顶点。",
+      "栈顶以下紧邻 F 的是进入 F 前正在深入的顶点。"
+    ]
+  },
+  {
+    "id": "original-dfs-04",
+    "version": "1.0.0",
+    "topicId": "dfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 从 A 做 DFS，第一次到达 E 时，此时唯一的出边 E→B 会导致什么操作？",
+    "context": {
+      "kind": "written",
+      "title": "从返回边判断下一步",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "再把 B 压栈并深入"
+      },
+      {
+        "id": "B",
+        "text": "跳过已访问的 B，弹出 E"
+      },
+      {
+        "id": "C",
+        "text": "重置 B 的标记，再扫描 E→B"
+      },
+      {
+        "id": "D",
+        "text": "沿该边直接访问 A"
+      }
+    ],
+    "answer": "B",
+    "explanation": "唯一的出邻点 B 已访问，E 无法继续深入，因此出栈回到 B。",
+    "hints": [
+      "E 是回溯到 B 后由 B 发现的。",
+      "B 在栈中，也已经被标记。",
+      "E 找不到未访问邻点时，应该回溯。"
+    ]
+  },
+  {
+    "id": "original-dfs-05",
+    "version": "1.0.0",
+    "topicId": "dfs",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 A 改从 C 开始做 DFS，发现顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "更换起点后的发现顺序",
+      "text": "图 A（有向无权图）\n顶点顺序 A B C D E F G\n边 A→C、A→B、B→D、B→E、C→E、C→F、D→F、E→B\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "C F E B D"
+      },
+      {
+        "id": "B",
+        "text": "C E B D F A"
+      },
+      {
+        "id": "C",
+        "text": "C B E D F"
+      },
+      {
+        "id": "D",
+        "text": "C E B D F"
+      }
+    ],
+    "answer": "D",
+    "explanation": "从 C 沿 E、B、D、F 深入。回溯后没有新出邻点，发现顺序为 C E B D F。",
+    "hints": [
+      "C 的出邻点按顺序是 E、F。",
+      "从 E 沿出边能到 B，从 B 优先去 D。",
+      "回到 C 时，F 已被 D 发现过。"
+    ]
+  },
+  {
+    "id": "original-prim-01",
+    "version": "1.0.0",
+    "topicId": "prim",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在无向带权图 B 中，从 A 开始运行 Prim，加入生成树的第一条边是什么？",
+    "context": {
+      "kind": "written",
+      "title": "第一条入树边",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A—B，权重 6"
+      },
+      {
+        "id": "B",
+        "text": "B—C，权重 1"
+      },
+      {
+        "id": "C",
+        "text": "A—C，权重 8"
+      },
+      {
+        "id": "D",
+        "text": "D—E，权重 2"
+      }
+    ],
+    "answer": "A",
+    "explanation": "初始候选是 A—B 和 A—C，其中 A—B 权重 6 更小，先通过它加入 B。",
+    "hints": [
+      "初始树只包含起点 A。",
+      "候选边要从树中顶点连到树外。",
+      "比较 A—B 与 A—C 的权重。"
+    ]
+  },
+  {
+    "id": "original-prim-02",
+    "version": "1.0.0",
+    "topicId": "prim",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对图 B 从 A 运行 Prim。B 加入生成树，且已处理它的邻边后，C 的候选权重和父顶点分别是什么？",
+    "context": {
+      "kind": "written",
+      "title": "更新候选边的代价与来源",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "8、A"
+      },
+      {
+        "id": "B",
+        "text": "7、B"
+      },
+      {
+        "id": "C",
+        "text": "1、B"
+      },
+      {
+        "id": "D",
+        "text": "3、B"
+      }
+    ],
+    "answer": "C",
+    "explanation": "A—C 权重 8，B—C 权重 1。选更轻的 B—C，因而 key 为 1，父顶点是 B。",
+    "hints": [
+      "处理起点后，C 的候选边来自 A。",
+      "B 入树后再检查 B—C 这条边。",
+      "Prim 用单条连边的权重更新 C 的候选值。"
+    ]
+  },
+  {
+    "id": "original-prim-03",
+    "version": "1.0.0",
+    "topicId": "prim",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 B 改从 E 开始做 Prim，最先通过一条边加入的顶点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "从另一个顶点起步",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "C"
+      },
+      {
+        "id": "B",
+        "text": "D"
+      },
+      {
+        "id": "C",
+        "text": "B"
+      },
+      {
+        "id": "D",
+        "text": "A"
+      }
+    ],
+    "answer": "B",
+    "explanation": "E—D 更轻，因此第一条边连到 D。",
+    "hints": [
+      "E 自身首先进入树。",
+      "下一步只比较和 E 相连的候选边。",
+      "E—D 的权重为 2，E—C 的权重为 7。"
+    ]
+  },
+  {
+    "id": "original-prim-04",
+    "version": "1.0.0",
+    "topicId": "prim",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对图 B 从 A 运行 Prim，最后生成树的总权重是多少？",
+    "context": {
+      "kind": "written",
+      "title": "生成树的总权重",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "10"
+      },
+      {
+        "id": "B",
+        "text": "15"
+      },
+      {
+        "id": "C",
+        "text": "18"
+      },
+      {
+        "id": "D",
+        "text": "12"
+      }
+    ],
+    "answer": "D",
+    "explanation": "依次选中 A—B、B—C、B—D、D—E，权重相加为 6 + 1 + 3 + 2 = 12。",
+    "hints": [
+      "从 A 连接最便宜的外部顶点。",
+      "B 加入后，C 的候选权重降为 1，D 有权重 3 的候选边。",
+      "D 加入后，用权重 2 的边连接 E。"
+    ]
+  },
+  {
+    "id": "original-prim-05",
+    "version": "1.0.0",
+    "topicId": "prim",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 B 的顶点表末尾加入孤立顶点 F。从 A 运行工作台的 Prim，最终如何处理 F？",
+    "context": {
+      "kind": "written",
+      "title": "有不可达顶点时的结果",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "将 F 作为下一个起点并继续"
+      },
+      {
+        "id": "B",
+        "text": "通过一条权重为 0 的边加入 F"
+      },
+      {
+        "id": "C",
+        "text": "报告图不连通，F 未加入"
+      },
+      {
+        "id": "D",
+        "text": "将 F 加入树后报告连通"
+      }
+    ],
+    "answer": "C",
+    "explanation": "F 始终没有可用的入树边，工作台报告图不连通，已加入的顶点仍是 A、B、C、D、E。",
+    "hints": [
+      "F 没有任何相邻边。",
+      "处理完 A 所在分量后，F 的候选权重仍为无穷。",
+      "工作台在没有有限候选边时终止。"
+    ]
+  },
+  {
+    "id": "original-kruskal-01",
+    "version": "1.0.0",
+    "topicId": "kruskal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对图 B 运行 Kruskal，第一条入选边是什么？",
+    "context": {
+      "kind": "written",
+      "title": "按权重选择首边",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A—B，权重 6"
+      },
+      {
+        "id": "B",
+        "text": "B—C，权重 1"
+      },
+      {
+        "id": "C",
+        "text": "D—E，权重 2"
+      },
+      {
+        "id": "D",
+        "text": "B—D，权重 3"
+      }
+    ],
+    "answer": "B",
+    "explanation": "B—C 的权重 1 最小，两个端点起初不连通，因此首先入选。",
+    "hints": [
+      "初始每个顶点各自成一个集合。",
+      "按权重递增检查全部边。",
+      "最轻边的两个端点起初分属不同集合。"
+    ]
+  },
+  {
+    "id": "original-kruskal-02",
+    "version": "1.0.0",
+    "topicId": "kruskal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 B 的 Kruskal 已选入 B—C 和 D—E。接下来哪条边将这两个连通分量合在一起？",
+    "context": {
+      "kind": "written",
+      "title": "合并了哪两组顶点",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "B—D，权重 3"
+      },
+      {
+        "id": "B",
+        "text": "C—D，权重 5"
+      },
+      {
+        "id": "C",
+        "text": "A—B，权重 6"
+      },
+      {
+        "id": "D",
+        "text": "C—E，权重 7"
+      }
+    ],
+    "answer": "A",
+    "explanation": "B—D 是最先检查的跨分量边，加入后将这两组顶点连成同一个分量。",
+    "hints": [
+      "已形成的两个分量分别含 B、C 和 D、E。",
+      "找一条边，其端点分属这两个分量。",
+      "其中权重 3 的边早于权重 5 和 7 的边。"
+    ]
+  },
+  {
+    "id": "original-kruskal-03",
+    "version": "1.0.0",
+    "topicId": "kruskal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 B 的 Kruskal 处理权重 5 的 C—D 时，应该如何处理？",
+    "context": {
+      "kind": "written",
+      "title": "识别会成环的候选边",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "选入，因为它比 A—B 轻"
+      },
+      {
+        "id": "B",
+        "text": "选入，因为两端顶点不同"
+      },
+      {
+        "id": "C",
+        "text": "跳过，因为 C 和 D 已经连通"
+      },
+      {
+        "id": "D",
+        "text": "跳过，因为 C 还有更轻的出边"
+      }
+    ],
+    "answer": "C",
+    "explanation": "C 已经能沿 C—B—D 到达 D。加入 C—D 会成环，所以跳过。",
+    "hints": [
+      "先列出比 5 小的三条边。",
+      "由已选边检查 C 是否能到 D。",
+      "如果可达，再加 C—D 会闭合出一个环。"
+    ]
+  },
+  {
+    "id": "original-kruskal-04",
+    "version": "1.0.0",
+    "topicId": "kruskal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "输入顶点 A、B、C，按 B—C、A—C、A—B 的顺序输入三条权重都为 1 的无向边。工作台 Kruskal 前两条选中的边依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "同权边按什么顺序处理",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A—B、A—C"
+      },
+      {
+        "id": "B",
+        "text": "A—C、B—C"
+      },
+      {
+        "id": "C",
+        "text": "B—C、A—B"
+      },
+      {
+        "id": "D",
+        "text": "B—C、A—C"
+      }
+    ],
+    "answer": "D",
+    "explanation": "同权边保持输入顺序，B—C 先入选，A—C 再把 A 接入，得到两条边后已连通。",
+    "hints": [
+      "三条边权重相同。",
+      "工作台按输入顺序处理同权边。",
+      "检查前两条依次加入是否已经会成环。"
+    ]
+  },
+  {
+    "id": "original-kruskal-05",
+    "version": "1.0.0",
+    "topicId": "kruskal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在图 B 的顶点表末尾加入孤立顶点 F。运行工作台的 Kruskal，结果类型和选中边数分别是什么？",
+    "context": {
+      "kind": "written",
+      "title": "不连通图的结果",
+      "text": "图 B（无向带权图）\n顶点顺序 A B C D E\n边 A—C（8）、B—C（1）、A—B（6）、C—D（5）、B—D（3）、D—E（2）、C—E（7）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "最小生成森林，4 条"
+      },
+      {
+        "id": "B",
+        "text": "最小生成树，5 条"
+      },
+      {
+        "id": "C",
+        "text": "最小生成森林，5 条"
+      },
+      {
+        "id": "D",
+        "text": "最小生成树，4 条"
+      }
+    ],
+    "answer": "A",
+    "explanation": "F 无任何边，不能与其他顶点合并。其余 5 个顶点靠 4 条边连通，因此返回含两棵树的最小生成森林。",
+    "hints": [
+      "即使有孤立顶点，Kruskal 仍会扫描可选边。",
+      "F 自成一棵只有一个顶点的树。",
+      "另外 5 个顶点构成一棵生成树，需要 4 条边。"
+    ]
+  },
+  {
+    "id": "original-dijkstra-01",
+    "version": "1.0.0",
+    "topicId": "dijkstra",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从有向带权图 C 的 A 开始做 Dijkstra，依次确定最短距离的顶点有哪些？",
+    "context": {
+      "kind": "written",
+      "title": "最短距离的确定顺序",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A B C D E"
+      },
+      {
+        "id": "B",
+        "text": "A C D B E"
+      },
+      {
+        "id": "C",
+        "text": "A C B D E F"
+      },
+      {
+        "id": "D",
+        "text": "A C B D E"
+      }
+    ],
+    "answer": "D",
+    "explanation": "A 确定后选距离为 2 的 C，C 将 B 的距离降到 4。接下来 D 的距离降到 7，E 的距离降到 8。F 始终不可达。",
+    "hints": [
+      "先从距离为 0 的 A 开始。",
+      "松弛 A 的出边后，未确定顶点中 C 的暂定距离最小。",
+      "从 C 改善 B 的距离，再比较 B、D、E。"
+    ]
+  },
+  {
+    "id": "original-dijkstra-02",
+    "version": "1.0.0",
+    "topicId": "dijkstra",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 C 从 A 做 Dijkstra。扫描 C→B 并完成松弛后，B 的暂定距离与前驱是什么？",
+    "context": {
+      "kind": "written",
+      "title": "松弛后的距离和前驱",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "7、A"
+      },
+      {
+        "id": "B",
+        "text": "4、C"
+      },
+      {
+        "id": "C",
+        "text": "2、C"
+      },
+      {
+        "id": "D",
+        "text": "4、A"
+      }
+    ],
+    "answer": "B",
+    "explanation": "经 C 到 B 的路径长为 2 + 2 = 4，比原来的 7 小，故将 B 的距离改为 4，前驱改为 C。",
+    "hints": [
+      "从 A 直接去 B 的长度是 7。",
+      "从 A 到 C 的最短距离为 2。",
+      "将 C 到 B 的权重加到到达 C 的距离上。"
+    ]
+  },
+  {
+    "id": "original-dijkstra-03",
+    "version": "1.0.0",
+    "topicId": "dijkstra",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 C 从 A 完整运行 Dijkstra 后，从 A 到 E 的最短路径是哪一条？",
+    "context": {
+      "kind": "written",
+      "title": "利用前驱还原路径",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A→C→B→D→E"
+      },
+      {
+        "id": "B",
+        "text": "A→B→D→E"
+      },
+      {
+        "id": "C",
+        "text": "A→C→D→E"
+      },
+      {
+        "id": "D",
+        "text": "A→E"
+      }
+    ],
+    "answer": "A",
+    "explanation": "从 E 回溯得到 E、D、B、C、A，倒序就是 A→C→B→D→E，路径长度为 8。",
+    "hints": [
+      "还原路径要从 E 沿前驱反向走。",
+      "E 的最短距离通过 D 的出边得到。",
+      "D 的前驱是 B，B 的前驱是 C。"
+    ]
+  },
+  {
+    "id": "original-dijkstra-04",
+    "version": "1.0.0",
+    "topicId": "dijkstra",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 C 从 A 做 Dijkstra。算法结束时，F 的距离显示为什么？",
+    "context": {
+      "kind": "written",
+      "title": "孤立点的最终距离",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "15"
+      },
+      {
+        "id": "C",
+        "text": "∞"
+      },
+      {
+        "id": "D",
+        "text": "8"
+      }
+    ],
+    "answer": "C",
+    "explanation": "F 无法从 A 到达，它的初始值无穷保持到结束，工作台显示 ∞。",
+    "hints": [
+      "F 没有任何关联边。",
+      "只有起点 A 的距离在初始化时被设为 0。",
+      "没有边能松弛 F 的距离。"
+    ]
+  },
+  {
+    "id": "original-dijkstra-05",
+    "version": "1.0.0",
+    "topicId": "dijkstra",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "有向图只有 A、B 两个顶点与权重为 −2 的边 A→B。从 A 运行工作台的 Dijkstra，会得到什么？",
+    "context": {
+      "kind": "written",
+      "title": "负权输入的处理",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "提示输入包含负权边"
+      },
+      {
+        "id": "B",
+        "text": "返回 B 的距离为 −2"
+      },
+      {
+        "id": "C",
+        "text": "把负权当成 0"
+      },
+      {
+        "id": "D",
+        "text": "忽略该边并报告 B 不可达"
+      }
+    ],
+    "answer": "A",
+    "explanation": "边 A→B 的权重为负，工作台在输入校验阶段提示存在负权边。",
+    "hints": [
+      "先检查 Dijkstra 对输入边权的要求。",
+      "检查图中是否有小于 0 的边权。",
+      "工作台在运行松弛步骤前校验输入。"
+    ]
+  },
+  {
+    "id": "original-floyd-01",
+    "version": "1.0.0",
+    "topicId": "floyd",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "用 Floyd 处理图 C。算法结束后，从 A 到 E 的最短距离是多少？",
+    "context": {
+      "kind": "written",
+      "title": "读出指定点对的距离",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "10"
+      },
+      {
+        "id": "B",
+        "text": "11"
+      },
+      {
+        "id": "C",
+        "text": "8"
+      },
+      {
+        "id": "D",
+        "text": "15"
+      }
+    ],
+    "answer": "C",
+    "explanation": "A→C→B→D→E 的长度为 2 + 2 + 3 + 1 = 8，是最终矩阵中 A 行 E 列的值。",
+    "hints": [
+      "保留直达边 A→E 作为初始距离。",
+      "试用 C、B 和 D 作为中转点。",
+      "把 A→C→B→D→E 各边权重相加，再和其他可达路线比较。"
+    ]
+  },
+  {
+    "id": "original-floyd-02",
+    "version": "1.0.0",
+    "topicId": "floyd",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按图 C 的顶点表顺序做 Floyd。处理完中转点 B 的整轮更新后，矩阵中 A 到 D 的距离是多少？",
+    "context": {
+      "kind": "written",
+      "title": "一次中转更新",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "7"
+      },
+      {
+        "id": "B",
+        "text": "8"
+      },
+      {
+        "id": "C",
+        "text": "∞"
+      },
+      {
+        "id": "D",
+        "text": "10"
+      }
+    ],
+    "answer": "D",
+    "explanation": "A 到 D 由 A→B→D 更新为 10。经 C 缩短 A 到 B 的机会要在后续轮次处理。",
+    "hints": [
+      "这时允许的中转点只有 A、B。",
+      "A 此时到 B 的矩阵值是 7。",
+      "加上 B→D 的权重 3。"
+    ]
+  },
+  {
+    "id": "original-floyd-03",
+    "version": "1.0.0",
+    "topicId": "floyd",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "用 Floyd 处理图 C。算法结束后，从 E 到 A 的距离是多少？",
+    "context": {
+      "kind": "written",
+      "title": "距离矩阵的方向",
+      "text": "图 C（有向带权图）\n顶点顺序 A B C D E F\n边 A→B（7）、A→C（2）、C→B（2）、C→D（8）、B→D（3）、D→E（1）、A→E（15）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "8"
+      },
+      {
+        "id": "B",
+        "text": "∞"
+      },
+      {
+        "id": "C",
+        "text": "15"
+      },
+      {
+        "id": "D",
+        "text": "0"
+      }
+    ],
+    "answer": "B",
+    "explanation": "E 没有出边，不能到达 A，故 E 行 A 列仍为 ∞。",
+    "hints": [
+      "矩阵行标表示起点，列标表示终点。",
+      "图 C 的边按箭头方向使用。",
+      "检查 E 是否有任何出边。"
+    ]
+  },
+  {
+    "id": "original-floyd-04",
+    "version": "1.0.0",
+    "topicId": "floyd",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "有向图顶点依次为 A、B、C，边为 A→B（4）、B→C（−6）、A→C（1）。Floyd 结束后，A 到 C 的最短距离是多少？",
+    "context": {
+      "kind": "written",
+      "title": "含负边但无环",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "−2"
+      },
+      {
+        "id": "B",
+        "text": "1"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "−6"
+      }
+    ],
+    "answer": "A",
+    "explanation": "A→B→C 的长度为 4 − 6 = −2，比直达距离 1 更小。图无有向环，Floyd 可以返回该距离。",
+    "hints": [
+      "初始直达距离是 1。",
+      "考虑以 B 为中转点的路线。",
+      "将 4 与 −6 相加，并与 1 比较。"
+    ]
+  },
+  {
+    "id": "original-floyd-05",
+    "version": "1.0.0",
+    "topicId": "floyd",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "有向图顶点依次为 A、B、C，边为 A→B（2）、B→C（−5）、C→A（1）。Floyd 最终报告什么？",
+    "context": {
+      "kind": "written",
+      "title": "用对角线判断负权环",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "存在零权环，返回正常距离矩阵"
+      },
+      {
+        "id": "B",
+        "text": "只有负边，没有负权环"
+      },
+      {
+        "id": "C",
+        "text": "存在负权环"
+      },
+      {
+        "id": "D",
+        "text": "图中没有有向环"
+      }
+    ],
+    "answer": "C",
+    "explanation": "环 A→B→C→A 的总权为 2 − 5 + 1 = −2，Floyd 检测到负对角项后报告存在负权环。",
+    "hints": [
+      "按箭头从 A 出发，看能否回到 A。",
+      "把组成有向环的三条边权相加。",
+      "小于 0 的闭合路径会使矩阵出现负的对角项。"
+    ]
+  },
+  {
+    "id": "original-topological-sort-01",
+    "version": "1.0.0",
+    "topicId": "topological-sort",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对图 D 做拓扑排序，初始队列从队首到队尾是什么？",
+    "context": {
+      "kind": "written",
+      "title": "初始零入度队列",
+      "text": "图 D（有向无权图）\n顶点顺序 A B C D E F\n边 A→D、B→D、A→E、C→E、D→F、E→F\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A B C"
+      },
+      {
+        "id": "B",
+        "text": "A B"
+      },
+      {
+        "id": "C",
+        "text": "D E F"
+      },
+      {
+        "id": "D",
+        "text": "C B A"
+      }
+    ],
+    "answer": "A",
+    "explanation": "D、E、F 各有两条入边，A、B、C 没有入边，因此初始队列为 A B C。",
+    "hints": [
+      "统计每个顶点被多少条边指向。",
+      "只把入度为 0 的顶点放进初始队列。",
+      "工作台按顶点列表顺序将这些顶点入队。"
+    ]
+  },
+  {
+    "id": "original-topological-sort-02",
+    "version": "1.0.0",
+    "topicId": "topological-sort",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对图 D 做拓扑排序。A 已出队并处理完所有出边，此时 E 的剩余入度是多少？",
+    "context": {
+      "kind": "written",
+      "title": "移去一个前驱后的入度",
+      "text": "图 D（有向无权图）\n顶点顺序 A B C D E F\n边 A→D、B→D、A→E、C→E、D→F、E→F\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "1"
+      },
+      {
+        "id": "D",
+        "text": "3"
+      }
+    ],
+    "answer": "C",
+    "explanation": "E 的初始入度为 2，处理 A→E 后减为 1，还要等 C 出队。",
+    "hints": [
+      "E 的两条入边分别来自 A 和 C。",
+      "出队处理一个顶点时，将其每个后继的剩余入度减 1。",
+      "这时只有 A 对应的入边已处理。"
+    ]
+  },
+  {
+    "id": "original-topological-sort-03",
+    "version": "1.0.0",
+    "topicId": "topological-sort",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "图 D 拓扑排序中，B 出队并处理完它的出边后，零入度队列是什么？",
+    "context": {
+      "kind": "written",
+      "title": "新变成零入度的顶点进入队尾",
+      "text": "图 D（有向无权图）\n顶点顺序 A B C D E F\n边 A→D、B→D、A→E、C→E、D→F、E→F\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D C"
+      },
+      {
+        "id": "B",
+        "text": "C E"
+      },
+      {
+        "id": "C",
+        "text": "D E"
+      },
+      {
+        "id": "D",
+        "text": "C D"
+      }
+    ],
+    "answer": "D",
+    "explanation": "D 的两个前驱是 A、B。B 处理完后 D 可入队，排在等待中的 C 后面。",
+    "hints": [
+      "A 处理后，队列剩下 B、C。",
+      "B 出队时，C 仍在队列中。",
+      "此时 D 的剩余入度变为 0，追加到队尾。"
+    ]
+  },
+  {
+    "id": "original-topological-sort-04",
+    "version": "1.0.0",
+    "topicId": "topological-sort",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按图 D 的顶点列表和工作台队列规则运行，实际输出哪一个拓扑序列？",
+    "context": {
+      "kind": "written",
+      "title": "本次实现生成的序列",
+      "text": "图 D（有向无权图）\n顶点顺序 A B C D E F\n边 A→D、B→D、A→E、C→E、D→F、E→F\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A C B E D F"
+      },
+      {
+        "id": "B",
+        "text": "A B C D E F"
+      },
+      {
+        "id": "C",
+        "text": "A B D C E F"
+      },
+      {
+        "id": "D",
+        "text": "C B A D E F"
+      }
+    ],
+    "answer": "B",
+    "explanation": "先出队 A、B、C，随后依次出队 D、E。F 的两个前驱均处理后，F 才入队并最后输出。",
+    "hints": [
+      "初始队列是 A B C。",
+      "B 处理后，D 排在 C 后面。",
+      "C 处理后 E 追加在 D 后，最后才轮到 F。"
+    ]
+  },
+  {
+    "id": "original-topological-sort-05",
+    "version": "1.0.0",
+    "topicId": "topological-sort",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "给图 D 增加边 F→A，再做拓扑排序。以下哪项描述了最终结果？",
+    "context": {
+      "kind": "written",
+      "title": "部分顶点出队后的环检测",
+      "text": "图 D（有向无权图）\n顶点顺序 A B C D E F\n边 A→D、B→D、A→E、C→E、D→F、E→F\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "没有顶点可出队，直接报告存在环"
+      },
+      {
+        "id": "B",
+        "text": "只输出 B 和 C，随后报告存在环"
+      },
+      {
+        "id": "C",
+        "text": "输出所有顶点，F 排在 A 前面"
+      },
+      {
+        "id": "D",
+        "text": "只输出 D 和 E，随后报告存在环"
+      }
+    ],
+    "answer": "B",
+    "explanation": "B、C 出队后，队列已经为空，A、D、E、F 仍未输出。工作台报告图中存在环。",
+    "hints": [
+      "F→A 使 A 的入度变为 1。",
+      "初始只有 B 和 C 为零入度。",
+      "移去 B、C 的出边后，剩余顶点仍互相依赖。"
+    ]
+  },
+  {
+    "id": "original-expression-dag-01",
+    "version": "1.0.0",
+    "topicId": "expression-dag",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "为表达式 (4+2)*(4+2) 构图，共生成多少个不同的节点？",
+    "context": {
+      "kind": "written",
+      "title": "共享重复子表达式",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5"
+      },
+      {
+        "id": "B",
+        "text": "4"
+      },
+      {
+        "id": "C",
+        "text": "6"
+      },
+      {
+        "id": "D",
+        "text": "7"
+      }
+    ],
+    "answer": "B",
+    "explanation": "两个数字节点、一个共享的加法节点和一个乘法节点，共 4 个节点。",
+    "hints": [
+      "数字节点也参与共享。",
+      "左右两个 4+2 对应相同的运算及有序操作数。",
+      "统计 4、2、加法与乘法分别占几个节点。"
+    ]
+  },
+  {
+    "id": "original-expression-dag-02",
+    "version": "1.0.0",
+    "topicId": "expression-dag",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "为表达式 (8-3)+(3-8) 构图，其中有多少个减法节点？",
+    "context": {
+      "kind": "written",
+      "title": "操作数顺序影响共享",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "2"
+      }
+    ],
+    "answer": "D",
+    "explanation": "两个减法的左、右操作数对调，因此各建一个减法节点，总计 2 个。",
+    "hints": [
+      "比较两个减法的左操作数。",
+      "构图时，左右操作数的顺序参与判断。",
+      "8−3 与 3−8 要分别记录各自的两个依赖。"
+    ]
+  },
+  {
+    "id": "original-expression-dag-03",
+    "version": "1.0.0",
+    "topicId": "expression-dag",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "为表达式 (2+5)*3 构图，加法节点与乘法节点之间的依赖边是什么？",
+    "context": {
+      "kind": "written",
+      "title": "读取依赖边的方向",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "从加法指向乘法，表示左操作数"
+      },
+      {
+        "id": "B",
+        "text": "从乘法指向加法，表示左操作数"
+      },
+      {
+        "id": "C",
+        "text": "从加法指向乘法，表示右操作数"
+      },
+      {
+        "id": "D",
+        "text": "两者之间没有依赖边"
+      }
+    ],
+    "answer": "A",
+    "explanation": "加法结果是乘法的左操作数，因此边从加法节点指向乘法节点，并标为左操作数。",
+    "hints": [
+      "先看乘法的左、右操作数。",
+      "乘法要等加法结果才能求值。",
+      "工作台的依赖边从操作数节点指向使用它的运算节点。"
+    ]
+  },
+  {
+    "id": "original-expression-dag-04",
+    "version": "1.0.0",
+    "topicId": "expression-dag",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对表达式 (9-5)*(9-5)+2 构图并求值，根节点的值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "从共享节点算根值",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "8"
+      },
+      {
+        "id": "B",
+        "text": "20"
+      },
+      {
+        "id": "C",
+        "text": "18"
+      },
+      {
+        "id": "D",
+        "text": "36"
+      }
+    ],
+    "answer": "C",
+    "explanation": "共享减法节点的值为 4，乘法节点得 16，根节点再加 2，结果为 18。",
+    "hints": [
+      "先计算两处共同引用的 9−5。",
+      "将同一子表达式结果用于乘法的两个操作数。",
+      "乘积算完后，再执行最外层的加法。"
+    ]
+  },
+  {
+    "id": "original-expression-dag-05",
+    "version": "1.0.0",
+    "topicId": "expression-dag",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "工作台对 (6/3)+(6/3) 进行构图和求值。求值阶段实际执行除法几次？",
+    "context": {
+      "kind": "written",
+      "title": "已求出的值被多次引用",
+      "text": "队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0 次"
+      },
+      {
+        "id": "B",
+        "text": "2 次"
+      },
+      {
+        "id": "C",
+        "text": "3 次"
+      },
+      {
+        "id": "D",
+        "text": "1 次"
+      }
+    ],
+    "answer": "D",
+    "explanation": "除法节点只求值一次，得到 2。加法节点两次读取同一结果，因此除法只执行 1 次。",
+    "hints": [
+      "相同的 6/3 对应同一个除法节点。",
+      "求值阶段按依赖顺序计算各节点，并缓存结果。",
+      "两个加数都可读取同一个缓存值。"
+    ]
+  },
+  {
+    "id": "original-critical-path-01",
+    "version": "1.0.0",
+    "topicId": "critical-path",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在活动网络 E 中，事件 C 的最早发生时刻是多少？",
+    "context": {
+      "kind": "written",
+      "title": "等待所有前置活动",
+      "text": "活动网络 E（有向活动网络）\n顶点顺序 S A B C T\n边 S→A（3）、S→B（2）、A→C（4）、B→C（5）、A→T（5）、C→T（3）、B→T（4）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4"
+      },
+      {
+        "id": "B",
+        "text": "5"
+      },
+      {
+        "id": "C",
+        "text": "9"
+      },
+      {
+        "id": "D",
+        "text": "7"
+      }
+    ],
+    "answer": "D",
+    "explanation": "经 A 到 C 用时 3 + 4 = 7，经 B 到 C 用时 2 + 5 = 7。两条分支都完成时，C 的最早时刻是 7。",
+    "hints": [
+      "先算 A 与 B 的最早时刻。",
+      "分别计算 S→A→C 和 S→B→C 的到达时刻。",
+      "事件要等所有入边对应的活动完成。"
+    ]
+  },
+  {
+    "id": "original-critical-path-02",
+    "version": "1.0.0",
+    "topicId": "critical-path",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "活动网络 E 的最短完工时间是多少？",
+    "context": {
+      "kind": "written",
+      "title": "总工期",
+      "text": "活动网络 E（有向活动网络）\n顶点顺序 S A B C T\n边 S→A（3）、S→B（2）、A→C（4）、B→C（5）、A→T（5）、C→T（3）、B→T（4）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "8"
+      },
+      {
+        "id": "B",
+        "text": "7"
+      },
+      {
+        "id": "C",
+        "text": "10"
+      },
+      {
+        "id": "D",
+        "text": "17"
+      }
+    ],
+    "answer": "C",
+    "explanation": "T 的三种最早候选完成时刻是 3 + 5、2 + 4、7 + 3。取最大值 10 即总工期。",
+    "hints": [
+      "先算 C 的最早时刻。",
+      "T 可以由 A、B、C 三个事件各结束一项活动后到达。",
+      "比较三条入边对应活动的最早完成时刻，取最大值。"
+    ]
+  },
+  {
+    "id": "original-critical-path-03",
+    "version": "1.0.0",
+    "topicId": "critical-path",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "总工期固定为最短完工时间。活动网络 E 中，事件 B 最迟可以在什么时刻发生？",
+    "context": {
+      "kind": "written",
+      "title": "逆推事件最迟时刻",
+      "text": "活动网络 E（有向活动网络）\n顶点顺序 S A B C T\n边 S→A（3）、S→B（2）、A→C（4）、B→C（5）、A→T（5）、C→T（3）、B→T（4）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "6"
+      },
+      {
+        "id": "D",
+        "text": "7"
+      }
+    ],
+    "answer": "B",
+    "explanation": "T 最迟在 10 发生，C 最迟在 10 − 3 = 7 发生。由 B→C 与 B→T 得到上界 7 − 5 = 2、10 − 4 = 6，取 2。",
+    "hints": [
+      "从 T 的最迟时刻向前倒推。",
+      "先求 C 的最迟时刻，再分别沿 B→C 与 B→T 计算约束。",
+      "B 要同时满足两条出边的工期限制，取更早的那个上界。"
+    ]
+  },
+  {
+    "id": "original-critical-path-04",
+    "version": "1.0.0",
+    "topicId": "critical-path",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在活动网络 E 中，活动 A→T 的总时差是多少？",
+    "context": {
+      "kind": "written",
+      "title": "计算活动的总时差",
+      "text": "活动网络 E（有向活动网络）\n顶点顺序 S A B C T\n边 S→A（3）、S→B（2）、A→C（4）、B→C（5）、A→T（5）、C→T（3）、B→T（4）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "0"
+      },
+      {
+        "id": "C",
+        "text": "3"
+      },
+      {
+        "id": "D",
+        "text": "5"
+      }
+    ],
+    "answer": "A",
+    "explanation": "A→T 最早在 3 开工，最迟在 10 − 5 = 5 开工，所以总时差为 5 − 3 = 2。",
+    "hints": [
+      "活动的最早开工时刻等于起点事件的最早时刻。",
+      "活动的最迟开工时刻等于终点事件的最迟时刻减工期。",
+      "分别求出最迟和最早开工时刻，再相减。"
+    ]
+  },
+  {
+    "id": "original-critical-path-05",
+    "version": "1.0.0",
+    "topicId": "critical-path",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "活动网络 E 中，从起点 S 到终点 T 的关键路径有哪些？",
+    "context": {
+      "kind": "written",
+      "title": "识别多条关键路径",
+      "text": "活动网络 E（有向活动网络）\n顶点顺序 S A B C T\n边 S→A（3）、S→B（2）、A→C（4）、B→C（5）、A→T（5）、C→T（3）、B→T（4）\n\n队列按队首到队尾书写，栈按栈底到栈顶书写。BFS、DFS 和拓扑排序扫描邻点时按给出的顶点列表顺序。Floyd 按同一顺序选中转点。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "S→A→C→T 与 S→B→C→T"
+      },
+      {
+        "id": "B",
+        "text": "只有 S→A→C→T"
+      },
+      {
+        "id": "C",
+        "text": "S→A→T 与 S→B→T"
+      },
+      {
+        "id": "D",
+        "text": "S→A→C→T 与 S→A→T"
+      }
+    ],
+    "answer": "A",
+    "explanation": "S→A→C→T 的长度为 3 + 4 + 3 = 10，S→B→C→T 的长度为 2 + 5 + 3 = 10。两条路径都达到总工期，其余两条更短。",
+    "hints": [
+      "关键路径由总时差为 0 的活动连接而成。",
+      "比较从 S 到 T 的几条有向路径长度。",
+      "经 A 到 C 和经 B 到 C 的用时相同，C→T 是它们共用的关键活动。"
+    ]
+  }
+]

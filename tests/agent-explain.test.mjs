@@ -166,7 +166,7 @@ test('static assets and existing exercise routes still work with mock enabled', 
     assert.equal(response.status, 200); await response.arrayBuffer();
   }
   const questions = await call('/api/exercises');
-  assert.equal(questions.body.exercises.length, 10);
+  assert.equal(questions.body.exercises.length, 15);
   assert.ok(questions.body.exercises.every(question => !Object.hasOwn(question, 'answer')));
   assert.deepEqual((await call('/api/exercises/check', { exerciseId: 'bs-q01', answer: 3 })).body, { correct: true });
 });

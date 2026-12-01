@@ -1,0 +1,572 @@
+[
+  {
+    "id": "original-naive-string-match-01",
+    "version": "1.0.0",
+    "topicId": "naive-string-match",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 cababa，模式串 aba。按候选起点从小到大比较，首次匹配从哪个下标开始？",
+    "context": {
+      "kind": "written",
+      "title": "找出首次匹配位置",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "1"
+      },
+      {
+        "id": "C",
+        "text": "2"
+      },
+      {
+        "id": "D",
+        "text": "3"
+      }
+    ],
+    "answer": "B",
+    "explanation": "起点 0 的 c 与 a 失配。起点 1 开始的连续三个字符是 aba，所以首次匹配从下标 1 开始。",
+    "hints": [
+      "先看候选起点 0 的第一个字符。",
+      "起点 0 失配后，把模式串整体右移一位。",
+      "比较主串下标 1 到 3 的三个字符。"
+    ]
+  },
+  {
+    "id": "original-naive-string-match-02",
+    "version": "1.0.0",
+    "topicId": "naive-string-match",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 aabaac，模式串 aba。起点 0 的第二对字符失配后，下一次实际比较的下标 (i, j) 是多少？",
+    "context": {
+      "kind": "written",
+      "title": "失配后重新对齐",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "(0, 0)"
+      },
+      {
+        "id": "B",
+        "text": "(1, 1)"
+      },
+      {
+        "id": "C",
+        "text": "(2, 0)"
+      },
+      {
+        "id": "D",
+        "text": "(1, 0)"
+      }
+    ],
+    "answer": "D",
+    "explanation": "在 (1, 1) 处，主串的 a 与模式串的 b 失配。新起点是 1，模式串从下标 0 重新比较，所以下一对是 (1, 0)。",
+    "hints": [
+      "失配发生在候选起点 0。",
+      "朴素匹配把候选起点右移一位，再从模式串第一个字符比较。",
+      "把新的起点填到 i，把模式串首位下标填到 j。"
+    ]
+  },
+  {
+    "id": "original-naive-string-match-03",
+    "version": "1.0.0",
+    "topicId": "naive-string-match",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 aaaaa，模式串 aaa。工作台返回哪些匹配起点？",
+    "context": {
+      "kind": "written",
+      "title": "找全重叠匹配",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[0, 1, 2]"
+      },
+      {
+        "id": "B",
+        "text": "[0, 2]"
+      },
+      {
+        "id": "C",
+        "text": "[0, 1, 2, 3]"
+      },
+      {
+        "id": "D",
+        "text": "[0]"
+      }
+    ],
+    "answer": "A",
+    "explanation": "合法起点为 0、1、2，三个窗口都等于 aaa。每次检查完只把起点右移一位，因此重叠的两处匹配也会被记录。",
+    "hints": [
+      "每个候选起点都需要容纳 3 个字符。",
+      "最靠右的可用起点是 5 - 3。",
+      "从 0 到这个上界逐个检查，每个窗口里的字符都是 a。"
+    ]
+  },
+  {
+    "id": "original-naive-string-match-04",
+    "version": "1.0.0",
+    "topicId": "naive-string-match",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 ab，模式串 abcd。运行中会出现多少次候选起点对齐，最终返回什么？",
+    "context": {
+      "kind": "written",
+      "title": "模式串比主串长",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1 次，[]"
+      },
+      {
+        "id": "B",
+        "text": "2 次，[]"
+      },
+      {
+        "id": "C",
+        "text": "0 次，[]"
+      },
+      {
+        "id": "D",
+        "text": "1 次，[0]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "在最小候选起点 0，0 + 4 <= 2 已经不成立。对齐循环执行 0 次，结果为 []。",
+    "hints": [
+      "合法候选起点需要能完整放下模式串。",
+      "把主串长度 2 和模式串长度 4 代入 start + m <= n。",
+      "先检查最小的候选起点 start = 0 能否进入循环。"
+    ]
+  },
+  {
+    "id": "original-naive-string-match-05",
+    "version": "1.0.0",
+    "topicId": "naive-string-match",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 zbc，模式串为空字符串。按本项目工作台的约定，最终匹配结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "空模式串的约定",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[]"
+      },
+      {
+        "id": "B",
+        "text": "[0, 1, 2, 3]"
+      },
+      {
+        "id": "C",
+        "text": "[3]"
+      },
+      {
+        "id": "D",
+        "text": "[0]"
+      }
+    ],
+    "answer": "D",
+    "explanation": "空模式串分支把下标 0 放入结果并立即返回，结果为 [0]。",
+    "hints": [
+      "先判断模式串长度是否为 0。",
+      "工作台为空模式串设置了提前返回的分支。",
+      "该分支只记录主串起始下标。"
+    ]
+  },
+  {
+    "id": "original-kmp-01",
+    "version": "1.0.0",
+    "topicId": "kmp",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "模式串 ababa 的 next 数组是什么？",
+    "context": {
+      "kind": "written",
+      "title": "计算 next 数组",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[-1, 0, 1, 2, 3]"
+      },
+      {
+        "id": "B",
+        "text": "[-1, 0, 0, 1, 2]"
+      },
+      {
+        "id": "C",
+        "text": "[0, 0, 1, 2, 3]"
+      },
+      {
+        "id": "D",
+        "text": "[-1, 0, -1, 0, -1]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "这四段前缀的最长相等真前后缀长度依次为 0、0、1、2。加上第一项 -1，得到 [-1, 0, 0, 1, 2]。",
+    "hints": [
+      "第一项固定为 -1。",
+      "next[j] 对应下标 j 之前的前缀。",
+      "依次检查 a、ab、aba、abab 的最长相等真前后缀。"
+    ]
+  },
+  {
+    "id": "original-kmp-02",
+    "version": "1.0.0",
+    "topicId": "kmp",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 ababababd，模式串 abababd。第一次失配发生在 (i, j) = (6, 6)。下一次实际比较的 (i, j) 是多少？",
+    "context": {
+      "kind": "written",
+      "title": "失配时保留主串位置",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "(6, 2)"
+      },
+      {
+        "id": "B",
+        "text": "(4, 4)"
+      },
+      {
+        "id": "C",
+        "text": "(6, 4)"
+      },
+      {
+        "id": "D",
+        "text": "(7, 4)"
+      }
+    ],
+    "answer": "C",
+    "explanation": "ababab 的最长相等真前后缀是 abab，长度为 4，所以只把 j 回退到 4。下一次用主串下标 6 和模式串下标 4 比较。",
+    "hints": [
+      "先圈出失配前已经对上的 ababab。",
+      "主串下标保持在失配位置，模式串下标改为 next[6]。",
+      "找 ababab 最长的相等真前后缀，注意它可以重叠。"
+    ]
+  },
+  {
+    "id": "original-kmp-03",
+    "version": "1.0.0",
+    "topicId": "kmp",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 ababa，模式串 baba。起始位置失配，j 回退到 -1。处理哨兵后，下一次实际比较的 (i, j) 是多少？",
+    "context": {
+      "kind": "written",
+      "title": "处理 -1 哨兵",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "(1, 0)"
+      },
+      {
+        "id": "B",
+        "text": "(0, 0)"
+      },
+      {
+        "id": "C",
+        "text": "(0, -1)"
+      },
+      {
+        "id": "D",
+        "text": "(1, 1)"
+      }
+    ],
+    "answer": "A",
+    "explanation": "处理哨兵时，i 从 0 前进到 1，j 从 -1 回到 0，因此下一次实际比较使用 (1, 0)。",
+    "hints": [
+      "起始位置比较的是 a 和 b。",
+      "j = -1 时会执行一次推进。",
+      "将当前的 i = 0 和 j = -1 分别加一。"
+    ]
+  },
+  {
+    "id": "original-kmp-04",
+    "version": "1.0.0",
+    "topicId": "kmp",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 abababa，模式串 aba。工作台记录第一次完整匹配时，当前的 (i, j) 是多少？",
+    "context": {
+      "kind": "written",
+      "title": "完整匹配后继续寻找",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "(2, 2)"
+      },
+      {
+        "id": "B",
+        "text": "(3, 0)"
+      },
+      {
+        "id": "C",
+        "text": "(3, 3)"
+      },
+      {
+        "id": "D",
+        "text": "(3, 1)"
+      }
+    ],
+    "answer": "D",
+    "explanation": "首次命中覆盖主串下标 0 到 2，接下来 i = 3。模式串 aba 的最长相等真前后缀是 a，所以 j = 1。",
+    "hints": [
+      "主串下标 i 指向刚匹配子串之后的字符。",
+      "工作台在记录这一步前，会让 j 保留整个模式串的最长相等真前后缀长度。",
+      "aba 的首尾都有 a，而长度为 2 的前缀和后缀分别为 ab、ba。"
+    ]
+  },
+  {
+    "id": "original-kmp-05",
+    "version": "1.0.0",
+    "topicId": "kmp",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 baba，模式串 a。使用 next 版 KMP，最终返回哪些匹配起点？",
+    "context": {
+      "kind": "written",
+      "title": "匹配单字符模式",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[0, 2]"
+      },
+      {
+        "id": "B",
+        "text": "[1, 3]"
+      },
+      {
+        "id": "C",
+        "text": "[1]"
+      },
+      {
+        "id": "D",
+        "text": "[2, 4]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "主串下标 1 和 3 的字符都是 a。每次匹配后都可以继续扫描，因此返回 [1, 3]。",
+    "hints": [
+      "模式串长度为 1，模式位置 0 匹配就能记录一个结果。",
+      "每次命中后继续扫描主串剩下的字符。",
+      "按从 0 开始的下标标出主串中两个 a。"
+    ]
+  },
+  {
+    "id": "original-kmp-nextval-01",
+    "version": "1.0.0",
+    "topicId": "kmp-nextval",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "模式串 aaaa 的 nextval 数组是什么？",
+    "context": {
+      "kind": "written",
+      "title": "连续相同字符的修正表",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[-1, 0, 1, 2]"
+      },
+      {
+        "id": "B",
+        "text": "[-1, 0, 0, 0]"
+      },
+      {
+        "id": "C",
+        "text": "[-1, -1, -1, -1]"
+      },
+      {
+        "id": "D",
+        "text": "[-1, -1, 0, 1]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "普通 next 为 [-1, 0, 1, 2]。下标 1、2、3 都会回退到相同的模式字符 a，从左到右继续复用修正值，三项均为 -1。",
+    "hints": [
+      "先固定 nextval[0] = -1。",
+      "普通回退后的模式字符仍是 a。",
+      "逐项复用普通回退位置已经算出的 nextval。"
+    ]
+  },
+  {
+    "id": "original-kmp-nextval-02",
+    "version": "1.0.0",
+    "topicId": "kmp-nextval",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "模式串 ababa 的 nextval[3] 是多少？",
+    "context": {
+      "kind": "written",
+      "title": "沿修正表再跳一步",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "-1"
+      },
+      {
+        "id": "C",
+        "text": "1"
+      },
+      {
+        "id": "D",
+        "text": "2"
+      }
+    ],
+    "answer": "A",
+    "explanation": "next[3] = 1，下标 3 和 1 都是 b。而下标 1 的 b 与下标 0 的 a 不同，所以 nextval[1] = 0，进而得到 nextval[3] = 0。",
+    "hints": [
+      "next[3] 由 aba 的最长相等真前后缀长度决定。",
+      "比较下标 3 和普通回退位置上的模式字符。",
+      "两处都是 b 时，取 nextval[1]。"
+    ]
+  },
+  {
+    "id": "original-kmp-nextval-03",
+    "version": "1.0.0",
+    "topicId": "kmp-nextval",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 aabaaa，模式串 aaa。第一次失配发生在 (2, 2)。用普通 next 和用 nextval 时，这次失配各自把模式串下标 j 设为多少？",
+    "context": {
+      "kind": "written",
+      "title": "比较两种回退的目标",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "(-1, 1)"
+      },
+      {
+        "id": "B",
+        "text": "(0, -1)"
+      },
+      {
+        "id": "C",
+        "text": "(1, 0)"
+      },
+      {
+        "id": "D",
+        "text": "(1, -1)"
+      }
+    ],
+    "answer": "D",
+    "explanation": "普通版用 next[2] = 1。主串当前是 b，而普通回退途经的模式字符都是 a。修正版直接用 nextval[2] = -1 跳过这些比较。",
+    "hints": [
+      "普通回退先看失配前的两个字符 aa。",
+      "aa 的最长相等真前后缀长度是 1。",
+      "修正版沿着相同的模式字符继续跳，直到越过模式串首位。"
+    ]
+  },
+  {
+    "id": "original-kmp-nextval-04",
+    "version": "1.0.0",
+    "topicId": "kmp-nextval",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 aabaabaaba，模式串 aaba。使用 nextval 版 KMP，最终返回哪些匹配起点？",
+    "context": {
+      "kind": "written",
+      "title": "优化后仍能找全重叠匹配",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[0, 4]"
+      },
+      {
+        "id": "B",
+        "text": "[0, 3, 6]"
+      },
+      {
+        "id": "C",
+        "text": "[0, 3]"
+      },
+      {
+        "id": "D",
+        "text": "[1, 4, 7]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "aaba 出现在主串下标 0 到 3、3 到 6、6 到 9。每次完整匹配后保留长度为 1 的前缀，三个起点都能被记录。",
+    "hints": [
+      "先找第一处完整的 aaba。",
+      "aaba 的最长相等真前后缀只有一个 a。",
+      "前一处命中的最后一个 a 可以充当后一处命中的第一个字符。"
+    ]
+  },
+  {
+    "id": "original-kmp-nextval-05",
+    "version": "1.0.0",
+    "topicId": "kmp-nextval",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "主串 aaacaaaa，模式串 aaaa。从开始匹配到结束，普通 next 版和 nextval 版分别实际比较多少对字符？",
+    "context": {
+      "kind": "written",
+      "title": "统计修正表省下的字符比较",
+      "text": "下标从 0 开始，i 指主串下标，j 指模式串下标。KMP 的 next[0] 和 nextval[0] 都取 -1。比较次数按匹配阶段实际比较的字符对计数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "(8, 11)"
+      },
+      {
+        "id": "B",
+        "text": "(10, 8)"
+      },
+      {
+        "id": "C",
+        "text": "(11, 8)"
+      },
+      {
+        "id": "D",
+        "text": "(12, 8)"
+      }
+    ],
+    "answer": "C",
+    "explanation": "普通版在 c 上比较 4 次，总计 3 + 4 + 4 = 11 次。修正版在 c 上比较 1 次便回退到 -1，总计 3 + 1 + 4 = 8 次。",
+    "hints": [
+      "把前面的三个 a、中间的 c、最后的四个 a 分开统计。",
+      "两版在开头和结尾的 a 上都各比较 3 + 4 次。",
+      "在 c 上，普通版会逐个试模式串下标 3、2、1、0，修正版第一次失败后就进入哨兵。"
+    ]
+  }
+]

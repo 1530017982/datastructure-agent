@@ -126,6 +126,7 @@ export function createStringMatchAnimation(host, explainHost, run, config, text,
   labels.className = 'f-string-match-row-labels';
   labels.append(label('主串'), label('模式串'));
   const track = scrollTrack('主串与模式串对齐');
+  track.classList.toggle('is-following', kmp);
   const strip = document.createElement('div');
   strip.className = 'f-string-match-strip';
   const connector = document.createElement('span');
@@ -153,6 +154,26 @@ export function createStringMatchAnimation(host, explainHost, run, config, text,
   const { explain, caption, status } = createExplanationPanel();
   explainHost.replaceChildren(explain);
   let current = null;
+  let focusColumn = 0;
+  let scrollTarget = null;
+  track.addEventListener('scrollend', () => { scrollTarget = null; });
+
+  function followMatch() {
+    if (!kmp) {
+      if (!current?.stepIndex) track.scrollLeft = 0;
+      else reveal(track, focusColumn);
+      return;
+    }
+    const center = current?.stepIndex ? cellCenter + focusColumn * pitch - track.clientWidth / 2 : 0;
+    const left = Math.round(Math.max(0, Math.min(center, track.scrollWidth - track.clientWidth)));
+    // Consecutive trace steps often describe the same comparison column.
+    if (left === scrollTarget || (scrollTarget === null && Math.abs(track.scrollLeft - left) < 1)) return;
+    track.scrollTo({ left });
+    scrollTarget = Math.abs(track.scrollLeft - left) < 1 ? null : left;
+  }
+
+  const trackObserver = kmp ? new ResizeObserver(followMatch) : null;
+  trackObserver?.observe(track);
 
   function render(step, slide) {
     const v = step.variables;
@@ -176,8 +197,8 @@ export function createStringMatchAnimation(host, explainHost, run, config, text,
     jumps?.show(step);
     matches.textContent = '匹配起点' + (v.matches.length ? '  ' + v.matches.join('、') : '  暂无');
     matches.dataset.positions = v.matches.join(',');
-    if (step.stepIndex === 0) track.scrollLeft = 0;
-    else reveal(track, Math.min(focus ?? 0, Math.max(0, Math.max(text.length, offset + pattern.length) - 1)));
+    focusColumn = Math.min(focus ?? 0, Math.max(0, Math.max(text.length, offset + pattern.length) - 1));
+    followMatch();
   }
 
   return {
@@ -195,6 +216,7 @@ export function createStringMatchAnimation(host, explainHost, run, config, text,
       render(current, false);
     },
     destroy() {
+      trackObserver?.disconnect();
       strips.forEach(row => row.clear());
       element.remove();
       explain.remove();

@@ -238,7 +238,7 @@ try {
   await page.keyboard.press('Home');
   for (let step = 0; step < enqueue.stepIndex; step++) await page.keyboard.press('ArrowRight');
   await page.click('#tutor-toggle');
-  assert.equal(await page.locator('.tutor-practice').isHidden(), true);
+  assert.equal(await page.locator('.tutor-practice').isVisible(), true);
   assert.match(await page.locator('#question-input').getAttribute('placeholder'), /为什么放到队尾/);
   await page.fill('#question-input', '为什么这个顶点入队？');
   const explainPending = page.waitForResponse(response => response.url().endsWith('/api/agent/explain'));

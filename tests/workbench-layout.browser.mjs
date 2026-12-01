@@ -14,7 +14,7 @@ try {
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failures.push(r.url());});
  await page.addInitScript(()=>{window.__steps=[];document.addEventListener('workbench:step',e=>window.__steps.push(e.detail));});
  await page.goto(customCodeEnabled ? base : base + '/#workbench?algorithm=custom-array');
- await page.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('10'));
+ await page.waitForFunction(()=>document.querySelector('#exercise-select').options.length>0);
  if (!customCodeEnabled) {
   assert.equal(new URL(page.url()).hash, '#workbench');
   assert.equal(await page.locator('#algorithm-trigger').getAttribute('data-algorithm'), 'binary-search');

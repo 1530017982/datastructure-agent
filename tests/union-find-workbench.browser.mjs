@@ -47,7 +47,14 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(base + '/#workbench?algorithm=union-find');
+  await page.goto(base);
+  const choice = page.locator('[data-algorithm-choice="union-find"]');
+  assert.equal(await choice.count(), 1);
+  assert.equal(await choice.evaluate(button => button.closest('.algorithm-submenu').getAttribute('aria-label')),
+    '第五章 · 树与二叉树');
+  await selectWorkbenchAlgorithm(page, 'union-find');
+  assert.equal(new URL(page.url()).hash, '#workbench?algorithm=union-find');
+  assert.equal(await page.locator('#exercise-chapter').inputValue(), '7');
   await page.click('#fillDemo');
   await page.click('#uf-next');
   assert.equal(await page.locator('.uf-operation').count(), 3);

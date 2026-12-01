@@ -9,7 +9,7 @@ let browser;const passed=[];
 try {
  const base=await new Promise((resolve,reject)=>{let out='';const timer=setTimeout(()=>reject(Error('server timeout')),10000);child.on('error',reject);child.stdout.on('data',b=>{out+=b;const m=out.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);resolve(m[0]);}});});
  const health=await (await fetch(base+'/api/health')).json();assert.equal(health.modelCallsEnabled,false);
- const catalog=(await(await fetch(base+'/api/exercises')).json()).exercises;assert.equal(catalog.length,10);
+ const catalog=(await(await fetch(base+'/api/exercises')).json()).exercises;assert.equal(catalog.length,15);
  assert.ok(catalog.every(q=>!('answer'in q)&&!('hints'in q)&&!('explanation'in q)));
  async function check(body){const res=await fetch(base+'/api/exercises/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:res.status,data:await res.json()};}
  assert.equal((await check({exerciseId:'bs-q01',answer:3})).data.correct,true);
@@ -21,7 +21,7 @@ try {
  browser=await chromium.launch({channel:process.env.TEST_BROWSER_CHANNEL||'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[],posts=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().endsWith('/api/exercises/check'))posts.push(r.postDataJSON());});
- const ready=()=>page.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('已读取 10'));
+ const ready=()=>page.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('已读取 15'));
  const status=text=>page.waitForFunction(text=>document.querySelector('#exercise-status').textContent.includes(text),text);
  const select=id=>page.selectOption('#exercise-select',id);
  const submit=async()=>{await page.click('#submit-exercise');await page.waitForFunction(()=>!document.querySelector('#submit-exercise').disabled);};
@@ -94,5 +94,38 @@ try {
  if(process.env.TEST_SCREENSHOT_DIR)await page.screenshot({path:process.env.TEST_SCREENSHOT_DIR+'/exercises-mobile.png',fullPage:true});
  const denied=await browser.newPage();await denied.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('SecurityError');}}));await denied.goto(base+'/#practice');await denied.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('已读取'));await denied.fill('#exercise-value','3');await denied.click('#submit-exercise');await denied.waitForFunction(()=>document.querySelectorAll('.learning-record').length===1);assert.match(await denied.locator('#storage-warning').innerText(),/当前页面有效/);await denied.close();
  assert.deepEqual(errors,[]);passed.push('corrupt storage is preserved, permission-denied storage falls back visibly; desktop/mobile have no overflow or uncaught errors');
+ await page.selectOption('#exercise-chapter','1');
+ assert.equal(await page.locator('#exercise-topic').inputValue(),'intro');
+ assert.equal(await page.locator('#exercise-select option').count(),5);
+ assert.equal(await page.locator('#exercise-scenario').isHidden(),true);
+ await page.selectOption('#exercise-chapter','6');
+ assert.equal(await page.locator('#exercise-topic').inputValue(),'bfs');
+ assert.match(await page.locator('#exercise-scenario').innerText(),/顶点顺序 A B C D E F G/);
+ await page.locator('#exercise-references summary').click();
+ assert.equal(await page.locator('#exercise-references a').count(),4);
+ await page.check('input[name=answer][value=A]');await submit();
+ await page.click('#next-hint-btn');await status('下一级');
+ await page.click('#next-hint-btn');await status('完整解析');
+ assert.match(await page.locator('#exercise-feedback').innerText(),/提示 3/);
+ assert.match(await page.locator('#exercise-feedback').innerText(),/解析：/);
+ const saved=(await records()).at(-1);
+ assert.deepEqual(saved.hintsUsed,[1,2,3]);assert.equal(saved.question.topicId,'bfs');
+ await page.reload();await ready();
+ await page.selectOption('#records-filter','wrong');
+ await page.getByRole('button',{name:'重练此题',exact:true}).click();
+ assert.equal(await page.locator('#exercise-chapter').inputValue(),'6');
+ assert.equal(await page.locator('#exercise-select').inputValue(),saved.question.id);
+ await page.goto(base+'/#workbench?algorithm=kmp-nextval');
+ await page.click('#fillDemo');await page.click('#startBtn');
+ await page.waitForFunction(()=>document.querySelector('#stepText').textContent.includes('第 1 步'));
+ await page.click('#tutor-toggle');
+ await page.locator('.tutor-practice').click();
+ assert.equal(await page.locator('#exercise-topic').inputValue(),'kmp-nextval');
+ await page.check('input[name=answer][value=A]');await submit();
+ const linked=(await records()).at(-1);
+ assert.equal(linked.question.topicId,'kmp-nextval');
+ assert.ok(linked.origin.runId);
+ assert.deepEqual(errors,[]);
+ passed.push('chapter filters, shared graph input, source links, third hint, cross-chapter retry and KMP variant workbench link');
  console.log(JSON.stringify({passed:passed.length,checks:passed},null,2));
 } finally {await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

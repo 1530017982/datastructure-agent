@@ -20,7 +20,7 @@ try {
   window.addEventListener=function(type,fn,...args){if(type==='keydown')window.__keys.add(fn);return add.call(this,type,fn,...args);};
   window.removeEventListener=function(type,fn,...args){if(type==='keydown')window.__keys.delete(fn);return remove.call(this,type,fn,...args);};
  });
- await page.goto(base);await page.waitForFunction(()=>document.querySelector('.vizwin')&&document.querySelector('#exercise-load-status').textContent.includes('10'));
+ await page.goto(base);await page.waitForFunction(()=>document.querySelector('.vizwin')&&document.querySelector('#exercise-select').options.length>0);
  assert.equal(await page.locator('.win-actions button').count(),1);assert.equal(await page.locator('[data-viz-fit],[data-viz-reset]').count(),0);assert.equal(await page.locator('[data-viz-full]').innerText(),'全屏');assert.equal(await page.locator('#playBtn').isDisabled(),true);assert.equal(await page.locator('[data-tl-ruler]').getAttribute('aria-disabled'),'true');
  const keyCount=await page.evaluate(()=>window.__keys.size);
  await page.click('#fillDemo');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);
@@ -137,8 +137,9 @@ try {
  assert.deepEqual(await chartValues(),['1','2','4','5']);
  assert.equal(await page.locator('.prototype-array-cell.is-sorted').count(),4);
  await page.goto(base+'/#practice');
+ await page.selectOption('#exercise-chapter','8');
  await page.selectOption('#exercise-topic','bubble-sort');
- await page.waitForFunction(()=>document.querySelector('#exercise-select').options.length===10);
+ await page.waitForFunction(()=>document.querySelector('#exercise-select').options.length===15);
  await page.selectOption('#exercise-select','bubble-q02');
  await page.locator('#exercise-answer input[value="A"]').check();
  await page.click('#submit-exercise');

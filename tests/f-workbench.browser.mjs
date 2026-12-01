@@ -556,6 +556,70 @@ try {
   assert.deepEqual(longKmp.result, longMatch.result);
   await assertStep(page, longKmp, 0);
   assert.equal(await preprocessing.locator('[data-avc-key="gv-47"]').textContent(), '—');
+  const middle = longKmp.steps.find(step => step.event === 'compare' && step.variables.i === 40);
+  await ruler.scrollIntoViewIfNeeded();
+  const rulerSize = await ruler.boundingBox();
+  await page.mouse.click(
+    rulerSize.x + (middle.stepIndex + 0.5) * rulerSize.width / longKmp.steps.length,
+    rulerSize.y + rulerSize.height / 2,
+  );
+  assert.equal(await ruler.getAttribute('aria-valuenow'), String(middle.stepIndex + 1));
+  await assertStep(page, longKmp, middle.stepIndex);
+  const assertCentered = step => page.waitForFunction(({ i, j }) => {
+    const track = document.querySelector('.f-string-match-alignment .f-string-match-track');
+    const main = track.querySelector(`[data-avc-svg="f-kmp-text"] [data-avc-key="g-${i}"] rect`).getBoundingClientRect();
+    const pattern = track.querySelector(`[data-avc-svg="f-kmp-pattern"] [data-avc-key="g-${j}"] rect`).getBoundingClientRect();
+    const view = track.getBoundingClientRect();
+    return Math.abs((main.left + main.right) / 2 - (view.left + view.width / 2)) <= 2 &&
+      Math.abs(main.left - pattern.left) <= 2;
+  }, step.variables, { timeout: 3000 });
+  await assertCentered(middle);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const positions = await ruler.evaluate(async control => {
+    const track = document.querySelector('.f-string-match-alignment .f-string-match-track');
+    const controller = new AbortController();
+    const positions = [track.scrollLeft];
+    const finished = new Promise(resolve => {
+      const finish = () => { clearTimeout(timeout); controller.abort(); resolve(); };
+      const timeout = setTimeout(finish, 2000);
+      track.addEventListener('scroll', () => positions.push(track.scrollLeft), { signal: controller.signal });
+      track.addEventListener('scrollend', finish, { signal: controller.signal });
+    });
+    control.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await finished;
+    return [...positions, track.scrollLeft];
+  });
+  assert.ok(positions.some(left => left > positions[0] + 1 && left < positions.at(-1) - 1),
+    'KMP follow scroll passes through intermediate positions');
+  await assertStep(page, longKmp, middle.stepIndex + 1);
+  await assertCentered(longKmp.steps[middle.stepIndex + 1]);
+  await ruler.press('ArrowLeft');
+  await assertStep(page, longKmp, middle.stepIndex);
+  await assertCentered(middle);
+  await ruler.evaluate(control => {
+    for (let step = 0; step < 3; step++) {
+      control.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    }
+  });
+  await assertStep(page, longKmp, middle.stepIndex + 3);
+  await assertCentered(longKmp.steps[middle.stepIndex + 3]);
+  await ruler.press('ArrowLeft');
+  await ruler.press('ArrowLeft');
+  await ruler.press('ArrowLeft');
+  await assertStep(page, longKmp, middle.stepIndex);
+  await assertCentered(middle);
+  await page.click('#playBtn');
+  await assertStep(page, longKmp, middle.stepIndex + 1);
+  await page.click('#playBtn');
+  const paused = longKmp.steps[Number(await ruler.getAttribute('aria-valuenow')) - 1];
+  await assertCentered(paused);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertCentered(paused);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ruler.press('Home');
+  await assertStep(page, longKmp, 0);
+  await page.waitForFunction(() => document.querySelector('.f-string-match-alignment .f-string-match-track').scrollLeft === 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await ruler.press('End');
   await assertStep(page, longKmp, longKmp.steps.length - 1);
   assert.match(await preprocessing.locator('[data-avc-key="g-47"] title').textContent(), /前缀长度 47/);

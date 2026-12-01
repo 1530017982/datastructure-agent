@@ -16,7 +16,6 @@ function validAttempt(record) {
     Number.isFinite(Date.parse(record.createdAt)) && Number.isFinite(Date.parse(record.updatedAt)) &&
     record.question && ['id', 'version', 'topicId', 'prompt'].every(key => typeof record.question[key] === 'string') &&
     ['value', 'choice', 'judgement'].includes(record.question.type) && Array.isArray(record.question.options) &&
-    record.question.context && Array.isArray(record.question.context.array) &&
     ['string', 'boolean', 'number'].includes(typeof record.answer) && typeof record.correct === 'boolean' &&
     Array.isArray(record.hintsUsed) && record.hintsUsed.every(level => [1, 2, 3].includes(level)) &&
     new Set(record.hintsUsed).size === record.hintsUsed.length &&

@@ -6,6 +6,7 @@ import { graphAlgorithm } from './graph-algorithms.js';
 import { isPlus, plusCase } from '../visualization/ext/plus-bridge.js';
 import { createNoteOutline } from './note-outline.js';
 import { customCodeEnabled } from './algorithm-menu.js';
+import { exerciseTopic } from '../exercises/catalog.js';
 
 export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
   const $ = id => document.getElementById(id);
@@ -242,8 +243,7 @@ export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
     navigate,
     setAlgorithm(value) {
       algorithm = value;
-      /* 合并（PR #66 §1）：主分支把 G/C/并查集也算"无练习"；我们另加 plus 预览不接问答 */
-      panel.querySelector('.tutor-practice').hidden = Boolean(graphAlgorithm(value) || arraySearch(value) || cAlgorithm(value) || value === 'union-find' || gAlgorithm(value) || eAlgorithm(value));
+      panel.querySelector('.tutor-practice').hidden = !exerciseTopic(value);
       /* plus 示例是本地预览：后端没有这次运行的记录，步骤问答必然 404（评审报告 §3.10）→ 直接关掉入口 */
       const tutorUnavailable = value === 'custom-array' || isPlus(value);
       if (tutorUnavailable && open) show(false, false);
