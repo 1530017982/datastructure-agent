@@ -165,7 +165,7 @@ export function describeGraphStep(run, step) {
       if (done) detail = '从 ' + start + ' 可达的顶点距离已确定。标为 ∞ 的顶点从起点不可达。';
       else if (event === 'check-relax' || event === 'update-dist') {
         const oldDistance = (previous.dist ?? state.dist)[neighbor];
-        const candidate = state.dist[node] + weight;
+        const candidate = state.candidateDistance ?? (Number(state.dist[node]) + weight);
         detail = '经 ' + node + ' 到 ' + neighbor + ' 的候选距离为 ' + state.dist[node] + ' + ' + weight + ' = ' + candidate + '。' +
           (event === 'update-dist' ? '距离由 ' + oldDistance + ' 更新为 ' + state.dist[neighbor] + '，前驱改为 ' + node + '。'
             : '当前记录为 ' + state.dist[neighbor] + '，只有候选距离更小时才更新。');

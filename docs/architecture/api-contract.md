@@ -1,6 +1,6 @@
 # API 契约 v1
 
-更新：2026-11-03。核对至 `main` 的 `8a909c2`（PR #42）。同源前后端，请求使用 JSON 与 `Content-Type: application/json`。联调状态见[接口对齐清单](contract-alignment.md)。
+2026 年 12 月 1 日核对至主分支 `196cca2`（PR #86）。前后端同源，带请求体的接口使用 JSON 与 `Content-Type: application/json`。 [历史接口对齐清单](contract-alignment.md)
 
 ## 当前接口
 
@@ -11,13 +11,15 @@
 | POST /api/algorithms/linear-search/runs | 200，创建并返回顺序查找 run | 01 |
 | POST /api/algorithms/block-search/runs | 200，创建并返回分块查找 run | 01 |
 | POST /api/algorithms/bubble-sort/runs | 200，创建并返回冒泡排序 run | 01 |
+| POST /api/algorithms/{A包排序算法}/runs | 200，创建比较排序运行 | 01 |
 | POST /api/algorithms/{D包树或哈希算法}/runs | 200，创建树或哈希运行 | 01 |
 | POST /api/algorithms/{C包算法}/runs | 200，创建归并或多路查找树运行 | 01 |
 | POST /api/algorithms/{E包算法}/runs | 200，创建线性表、矩阵或分配排序运行 | 01 |
+| POST /api/algorithms/{F包算法}/runs | 200，创建栈、字符串或有向无环图应用运行 | 01 |
 | POST /api/algorithms/{G包算法}/runs | 200，创建 G 包运行。二叉排序树返回紧凑回放 | 01 |
 | POST /api/algorithms/union-find/runs | 200，创建并查集运行 | 01 |
 | POST /api/algorithms/{图算法}/runs | 200，创建并返回图算法 run | 01 |
-| POST /api/algorithms/custom-array/runs | 本机 Windows，编译并执行自定义数组代码，200 返回实际执行 run | 01 |
+| POST /api/algorithms/custom-array/runs | 保留本机 Windows 编译接口，200 返回实际执行 run。工作台入口暂时隐藏 | 01 |
 | GET /api/runs/:runId | 200，返回与创建接口相同格式的 run | 04 |
 | GET /api/runs/:runId/steps/:stepIndex | 200，返回 `{runId,step}` | 04 |
 | GET /api/exercises | 200，返回 `{exercises:[...]}`。未指定主题时读取二分查找。支持按 `topicId` 读取专题，`topicId=all` 读取全部题目 | 04+06 |
@@ -44,9 +46,11 @@
 | steps | 完整步骤数组；schemaVersion=1.0，格式见[状态契约](trace-contract.md) |
 | result | 匹配下标或-1，与最终步骤一致 |
 
-闭区间、零下标、mid 向下取整；重复值返回实际命中的任一下标，不承诺首个或末个。run 存在服务进程内存 Map 中，保留1小时，每60秒清理；查询过期 run 也会删除。重启丢失，没有持久化或容量上限策略。输入数组位于每个 step 的 array 中，顶层没有单独 array/target 字段。
+闭区间、零下标、mid 向下取整。重复值返回实际命中的任一下标。输入数组位于每个 step 的 array 中，顶层没有单独 array/target 字段。
 
-stepIndex 使用十进制非负整数字符串；超出已存在 run 的步骤范围返回400 STEP_OUT_OF_RANGE。负数、小数和非数字路径不匹配当前路由，返回404 NOT_FOUND。不存在或已过期的 run 返回404 RUN_NOT_FOUND。
+所有算法共用进程内缓存。运行最长保留 1 小时，过期记录在查询、创建新运行或每 60 秒的定时检查时被清除。缓存最多保留 128 次运行，按 V8 序列化体积估算，总量上限为 32 MiB。达到任一上限时优先淘汰最早创建的运行。单次运行超过体积上限时返回 400 `INVALID_INPUT`，提示缩小输入。服务重启会清空缓存。
+
+stepIndex 使用十进制非负整数字符串。超出已存在 run 的步骤范围返回 400 `STEP_OUT_OF_RANGE`。负数、小数和非数字路径返回 404 `NOT_FOUND`。不存在、已过期或被淘汰的 run 返回 404 `RUN_NOT_FOUND`，可重新运行算法。
 
 冒泡排序使用 `{"array":[5,1,4,2]}` 创建运行。接受 0 到 24 个安全整数，允许乱序、负数和重复值。它共用运行和步骤查询接口，`algorithm` 为 `bubble-sort`，`sourceVersion` 为 `bubble-c-v1`，最终 `result` 为升序数组。每一步保存当前 `array`、说明 `description` 和 `variables: {pass, index, sortedFrom}`。其中 `index` 是相邻比较的左下标，无比较时为 `null`，`sortedFrom` 起为已就位区间。事件为 `init`、`compare`、`swap`、`pass-end`、`sorted`。步骤问答使用当前和上一步的数组，回复的 `stepRefs` 包含 `algorithm`、`array` 和排序变量。冒泡排序题可独立作答，和二分查找共用判分接口与本机记录。
 
@@ -54,7 +58,7 @@ stepIndex 使用十进制非负整数字符串；超出已存在 run 的步骤�
 
 D 包新增 `avl-tree`、`red-black-tree`、`hash-linear-probing`、`hash-quadratic-probing`、`hash-double-hashing` 和 `hash-chaining`。树请求为 `{keys,target?}`，三种探测为 `{keys,capacity,target?}`，拉链法为 `{keys,bucketCount,target?}`。沿用已有 D 包实现及限制，最多 64 个插入键，容量／桶数 1～1024。平方探测容量须为奇素数，双散列容量须为不小于 2 的素数。工作台先展示槽位、桶链和节点状态表，支持建表／建树后查询一个键，留空查询则只执行插入。运行保留输入快照 `input`，与现有接口共用步骤查询及问答。
 
-C 包运行标识为 `optimal-merge-tree`、`multiway-merge`、`replacement-selection`、`b-tree`、`b-plus-tree`。请求分别为 `{weights}`、`{runs,k}`、`{array,capacity}`、`{keys,queries,t}`、`{keys,queries}`。沿用 C 包现有上限及校验，见 [C 包接口](../../shared/algorithms/final/c/README.md)。运行保存输入快照 `input`，共用运行查询、步骤查询和问答接口。主工作台先展示状态表，树结构由引擎自动构建，动画待接入。
+C 包运行标识为 `optimal-merge-tree`、`multiway-merge`、`replacement-selection`、`b-tree`、`b-plus-tree`。请求分别为 `{weights}`、`{runs,k}`、`{array,capacity}`、`{keys,queries,t}`、`{keys,queries}`。运行保存输入快照 `input`，共用运行查询、步骤查询和问答接口。工作台根据同一步骤绘制归并或树结构动画及状态表。 [参数上限与校验](../../shared/algorithms/final/c/README.md)
 
 E 包复用运行、单步查询及步骤问答。合法输入返回 `{runId,createdAt,algorithm,input,sourceVersion,sourceLines,steps,result}`。参数错误或引擎拒绝输入时返回 400 INVALID_INPUT。
 
@@ -70,7 +74,7 @@ E 包复用运行、单步查询及步骤问答。合法输入返回 `{runId,cre
 
 顺序表和链表最多 64 个元素，两个排序最多 24 个元素，序列元素均为 32 位有符号整数。链表快照保留 `headId` 和结点的稳定编号。转置从 `variables.triples[k]` 读取本步的三元组，使用 `pos` 标记输出位置。计数排序使用 `countDiff` 记录本步增量，工作台按当前步回放增量还原计数表。
 
-二叉树层序遍历接受 `{root,nodes}`，每个节点为 `{id,left,right}`，最多 64 个唯一非空字符串 ID。孩子为空时使用 null，非空孩子须引用已定义的节点。空树为 `{root:null,nodes:[]}`。拒绝环、共享孩子及从根不可达的节点。运行保留输入快照 `input`，步骤与 G 包引擎一致，包含节点关系、FIFO 队列及层号（根为第 1 层）、当前节点、访问顺序和分层结果。主工作台使用节点、队列和分层状态表，支持单步、回看和问答；树形动画待接入。
+二叉树层序遍历接受 `{root,nodes}`，每个节点为 `{id,left,right}`，最多 64 个唯一非空字符串 ID。孩子为空时使用 `null`，非空孩子须引用已定义的节点。空树为 `{root:null,nodes:[]}`。拒绝环、共享孩子及从根不可达的节点。运行保留输入快照 `input`，步骤包含节点关系、FIFO 队列及层号（根为第 1 层）、当前节点、访问顺序和分层结果。工作台同步显示树形动画和遍历状态。
 
 其余 G 包运行接口共用以下格式。创建成功保留输入快照 `input`。非法结构、超出算法上限或非法模式返回 400 INVALID_INPUT。各算法继续使用已合并的轨迹字段，见 [G 包算法验收](../team/final/g-validation.md)。
 
@@ -100,19 +104,21 @@ F 包复用 `POST /api/algorithms/<算法标识>/runs`、运行查询、步骤�
 
 主串和模式串分别最多 120 和 48 个 Unicode 字符，下标从 0 开始。表达式最多 256 字符、64 个词元。表达式错误返回 `{error,index}`。关键路径最多 30 个顶点和 120 项活动，按千分之一的单位计算，接受 0 至 10 亿且最多三位小数的工期，保留平行活动。若有更多关键路径，`morePaths` 为 true。边界样例见 [F 包验收](../team/final/f-validation.md)。
 
-并查集接受 `{elements, operations}`，1 至 30 个唯一非空字符串元素，最多 60 个操作。操作格式为 `["union", x, y]` 或 `["find", x]`，引用未知元素时返回 400。空操作序列可运行。运行保存输入快照 `input`，步骤使用现有引擎的 `parent`、`rank`、`setCount`、`currentOp` 和 `findPath`。工作台使用父节点表，单步、回看、源码高亮和问答共用当前步骤；树形动画待接入。
+并查集接受 `{elements, operations}`，1 至 30 个唯一非空字符串元素，最多 60 个操作。操作格式为 `["union", x, y]` 或 `["find", x]`，引用未知元素时返回 400。空操作序列可运行。运行保存输入快照 `input`，步骤使用 `parent`、`rank`、`setCount`、`currentOp` 和 `findPath`。第五章工作台入口同步显示父节点表、父指针森林和源码高亮，问答引用当前步骤。
 
 图算法标识为 `bfs`、`dfs`、`prim`、`kruskal`、`dijkstra`、`floyd` 和 `topological-sort`。请求接受 `{nodes, edges, directed, start}`。顶点名须唯一，最多 30 个（Floyd 最多 8 个），边最多 120 条。BFS、DFS、拓扑排序使用 `[from, to]`；其他图算法使用 `[from, to, weight]`，权重为有限数值，绝对值不超过 10¹²。Dijkstra 拒绝负权。BFS、DFS、Prim、Dijkstra 需要起点；Prim、Kruskal 固定无向，拓扑排序固定有向。可选方向默认无向。边端点和起点须在顶点列表内。
 
 运行结果的 `graph` 保存去重后的边和完整顶点列表，包括孤立顶点。各算法共用运行与步骤查询接口。步骤使用引擎原有的 `variables`、`description` 和 `result`。Floyd 距离矩阵的行列按顶点输入顺序排列。拓扑排序检测到环时，运行正常结束，结果为 `Has Cycle`。
 
-Floyd 将边权按共同的十进制精度转换为定点整数，距离矩阵和 `variables.candidateDistance` 使用十进制显示字符串，`∞` 表示不可达。Kruskal 的 `result.selectedEdges`、`variables.selectedEdges` 和 `variables.sortedEdges` 保留边的 `[from, to, weight]` 结构。
+Dijkstra 和 Floyd 将边权按共同的十进制精度转换为定点整数。Dijkstra 的 `result`、`variables.dist` 和 `variables.candidateDistance` 中，有限距离能保留完整十进制值时使用 JSON 数字，否则使用精确的十进制字符串。Floyd 的距离矩阵和 `variables.candidateDistance` 使用十进制字符串。两者都以 `∞` 表示不可达。Kruskal 的 `result.selectedEdges`、`variables.selectedEdges` 和 `variables.sortedEdges` 保留边的 `[from, to, weight]` 结构。
 
-自定义数组代码接受 `{language, source, array}`，语言为 `c` 或 `cpp`，代码最多 5000 字符，数组最多 24 个 32 位整数。入口为单个 `void sort(int a[], int n)` 函数，支持初始化的整数变量、数组读写、带花括号的条件和循环。后端检查语法后插入数组访问检查与记录，再调用 `third_party/open-watcom` 下的本机编译器。运行只接受回环连接，支持用 `http://127.0.0.1:3000` 打开。结果共用运行与步骤查询接口，`algorithm` 为 `custom-array`，事件为 `init`、`condition`、`write` 和 `finished`。每步包含原始源码行、数组和 `variables: {line, index, writes}`。数组越界、运算错误或超出执行限制返回 422，编译器缺失返回 503。
+自定义数组和自动识别接口默认关闭。仅在 `HOST=127.0.0.1` 且 `ENABLE_LOCAL_CUSTOM_CODE=true` 时启用，启用后仍仅接受合规的本机回环连接。关闭时 `/api/algorithms/custom-array/runs`、`/api/detect`、`/api/detect/health` 和 `/api/detect/trace` 返回 404 `NOT_FOUND`。
+
+自定义数组代码接受 `{language, source, array}`，语言为 `c` 或 `cpp`，代码最多 5000 字符，数组最多 24 个 32 位整数。入口为单个 `void sort(int a[], int n)` 函数，支持初始化的整数变量、数组读写、带花括号的条件和循环。后端检查语法后插入数组访问检查与记录，再调用 `third_party/open-watcom` 下的本机编译器。结果共用运行与步骤查询接口，`algorithm` 为 `custom-array`，事件为 `init`、`condition`、`write` 和 `finished`。每步包含原始源码行、数组和 `variables: {line, index, writes}`。数组越界、运算错误或超出执行限制返回 422，编译器缺失返回 503。
 
 ## 题目与判分
 
-GET /api/exercises 读取两份原有过程题和八份章节自拟题。公开字段为 `id`、`version`、`topicId`、`type`、`prompt`、`context`、`options`。未知 `topicId` 返回 400。
+`GET /api/exercises` 读取两份原有过程题和八份章节自拟题。缺省专题是 `binary-search`，`topicId=all` 返回全部 310 道题，未知 `topicId` 返回 400。二分查找和冒泡排序各含 10 道原有过程题和 5 道分章自拟题。公开字段为 `id`、`version`、`topicId`、`type`、`prompt`、`context` 和 `options`。
 
 `context` 保存固定题目情境。二分查找与冒泡排序的原有过程题使用结构化步骤状态。章节自拟题使用 `{kind:"written",title,text}`，其中 `text` 提供可选的固定输入和计算约定。
 

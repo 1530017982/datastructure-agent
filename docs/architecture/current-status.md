@@ -1,6 +1,6 @@
 # 当前项目状态
 
-截至 2026 年 12 月 1 日，主分支已合入课程笔记更新和工作台分步辅导更新。A–G 包的 54 项算法已接入，加上二分查找和冒泡排序共 56 项。KMP 的 `next` 和 `nextval` 各有一个入口，菜单共 57 个内置入口。 [PR #80](https://github.com/tw1l1ghtcc/datastructure-agent/pull/80) · [PR #82](https://github.com/tw1l1ghtcc/datastructure-agent/pull/82) · [最终进度](../team/final/progress.md)
+截至 2026 年 12 月 1 日，主分支 `196cca2` 已合入八章笔记示例注释、自定义入口隐藏和分章题库。A–G 包的 54 项算法已接入，加上二分查找和冒泡排序共 56 项。KMP 的 `next` 和 `nextval` 各有一个入口，菜单共 57 个内置入口。 [PR #84](https://github.com/tw1l1ghtcc/datastructure-agent/pull/84) · [PR #85](https://github.com/tw1l1ghtcc/datastructure-agent/pull/85) · [PR #86](https://github.com/tw1l1ghtcc/datastructure-agent/pull/86)
 
 ## 已接入的程序
 
@@ -8,33 +8,35 @@
 |---|---|---|
 | 内置算法 | 步骤由服务端生成，工作台共用播放器、步骤查询和源码高亮 | [最终进度](../team/final/progress.md)、[A 包验收](../team/final/a-validation.md) |
 | 五页导航 | 课程目录、算法工作台、学习笔记、过程练习、错题与记录；支持地址直达及浏览器历史导航 | [工作台说明](../../frontend/src/features/workbench/README.md) |
-| 课程目录与笔记 | 八章、71 个目录入口。各章提供小节目录，57 个内置工作台入口都可从对应笔记打开并选中算法 | [工作台说明](../../frontend/src/features/workbench/README.md) |
+| 课程目录与笔记 | 八章、71 个目录入口。各章提供可跳转的小节目录和带注释的代码示例，57 个内置工作台入口均有对应笔记链接 | [工作台说明](../../frontend/src/features/workbench/README.md) |
 | 动画与代码 | A 包主图使用 Plus 帧适配器，堆排序和归并排序使用双栏动画。B、C、E、F、G 及 D 包平衡树和哈希使用 Plus SVG 舞台。二分、顺序和分块查找使用数组视图。源码面板平滑跟随高亮行 | [动画说明](../../frontend/src/features/visualization/README.md) |
-| 自定义代码 | 工作台入口暂时隐藏，保留 Windows x64 本地编译和回放实现 | [自定义代码说明](../../backend/src/custom-code/README.md) |
+| 自定义代码 | 工作台入口暂时隐藏，后端接口默认关闭。Windows x64 本机调试需显式启用 | [自定义代码说明](../../backend/src/custom-code/README.md) |
 | 步骤聊天 | 「问一步」用当前和上一步快照、高亮源码、算法步骤提示及最近最多 10 轮历史组织上下文。每条问题发送所选档位，界面默认第 2 档 | [Agent 说明](../../backend/src/agent/README.md) |
 | 聊天窗口 | 接近整屏高度；点击外部、缩小键或Escape收起，保留草稿/历史/等待中的回答；未运行或等待回复时也能写草稿，发送需有效运行且无进行中的请求 | PR #29/#30；对话球回弹PR #31已撤回并关闭 |
 | 独立知识接口 | 保留自编二分查找知识卡的目录和查询；网页「学习笔记」读取章节笔记 | [知识接口](../../backend/src/knowledge/README.md) |
-| 练习与记录 | 310 道固定题覆盖 8 章和 58 个专题，支持程序判分、逐级提示和错题重练。最近 200 次作答保存在当前浏览器 | [练习说明](../../frontend/src/features/exercises/README.md)、[记录说明](../../frontend/src/features/records/README.md) |
+| 练习与记录 | 310 道固定题覆盖 8 章和 58 个专题，支持程序判分、逐级提示和错题重练。同组答对后可继续下一题，最近 200 次作答保存在当前浏览器 | [练习说明](../../frontend/src/features/exercises/README.md)、[记录说明](../../frontend/src/features/records/README.md) |
 
 切页保留同次打开期间的运行、聊天及练习状态，离开工作台暂停播放。刷新可恢复地址指定的页面、算法和本机练习记录。程序负责轨迹与判分，模型负责辅导。
 
-工作台的「本步解释」位于动画上方，随播放和回看更新比较值、区间、节点等本步状态。长解释可在面板内滚动。第 2 至第 8 章和并查集的 C/C++ 展示源码已逐章检查，按独立语句整理密集代码并同步高亮行。开启系统「减少动态效果」时，源码直接定位到高亮行。
+工作台的「本步解释」随播放和回看更新比较值、区间和节点等状态。源码框平滑跟随高亮行，长串 KMP 横向跟随当前比较位置。开启系统「减少动态效果」时，两处直接定位到目标位置。并查集的笔记和工作台入口在第五章，练习专题在第七章「查找与并查集」。
 
 ## 模型与资料口径
 
 显式设置 `AGENT_MOCK=true` 时服务使用开发模板。关闭 Mock 并配置 Key 后调用 DeepSeek，缺少配置时问答返回 503。内置算法、笔记和程序判分可独立使用。空回复或上游调用失败时支持重试。
 
-二分查找卡片与两套过程题采用项目自编。聊天的 `sourceRefs` 为空，`knowledgeUsed` 为 `false`，`retrieval` 标为 `disabled`。独立知识查询保留原来源信息，后续引用教材时仍需核验出处。
+八章题库包括 290 道分章自拟题和 20 道原有过程题。真题出处区域显示相关题号、考点和试卷页码链接。聊天的 `sourceRefs` 为空，`knowledgeUsed` 为 `false`，`retrieval` 标为 `disabled`。独立知识查询保留原来源信息。
 
-## 仍需完成的工作
+## 程序验收与课程收尾
 
-- 用干净环境复核安装、启动、编译器和完整演示流程，补团队交叉复核记录。
-- 用真实模型验收三档提示和跨步骤追问，留存可复核的输出与用量。已有问答回归使用 Mock 或本地模型桩。
-- 确认答辩 PPT、讲稿、备用录屏和课程平台提交状态。仓库已有两份设计说明书及展示材料的提纲和脚本。
+程序的主要功能已基本完成。问答已完成 Mock 和本地模型桩的回归，待用真实 DeepSeek 验收三档提示和跨步骤追问，并记录实际回复与用量。
+
+团队交叉复核、换机演示、答辩 PPT、讲稿、备用录屏与课程平台提交按最终进度单独登记。 [团队最终进度](../team/final/progress.md)
 
 ## 本轮验收
 
-PR #82 提交通过 `npm run check`、286 项自动化测试及 26 组后端验收。Edge 回归覆盖 57 个内置入口的「本步解释」、单步与首末步高亮，以及自定义代码和源码平滑滚动。代表性 C/C++ 展示源码使用 Open Watcom 编译运行。 [本轮改动与验收](https://github.com/tw1l1ghtcc/datastructure-agent/pull/82) · [复现命令](../../tests/README.md)
+本轮本地通过静态检查、内容检查、296 项自动化测试、27 组后端验收和 18 个 Edge 浏览器测试脚本。专项回归覆盖 Dijkstra 小数路径、算法末步标色、同组练习续题、跨标签页作答、普通 HTTP 问答与保存，以及共享演示下的自定义代码开关和运行缓存。 [复现命令](../../tests/README.md)
+
+PR #86 基线通过 287 项自动化测试及 27 组后端验收。后端核对了 310 道题的公开目录，并验证了 290 道分章自拟题的判分和三级提示。PR #85 回归了 57 个内置入口的本步解释、单步与首末步源码高亮。 [PR #86 验收](https://github.com/tw1l1ghtcc/datastructure-agent/pull/86)
 
 ## 文档和检查的适用范围
 

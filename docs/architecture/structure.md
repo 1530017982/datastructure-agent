@@ -1,6 +1,6 @@
 # 模块结构与依赖
 
-技术方案为原生 HTML/CSS/JavaScript 和 Node.js。内置算法与练习可直接运行，步骤问答可配置 DeepSeek。Windows x64 本机自定义代码使用[随仓库提供的 Open Watcom](../../third_party/open-watcom/README.md)。浏览器回归需要 Playwright 和浏览器。
+技术方案为原生 HTML/CSS/JavaScript 和 Node.js。内置算法与练习可直接运行，步骤问答可配置 DeepSeek。自定义工作台入口暂时隐藏，Windows x64 本机编译实现使用随仓库提供的 Open Watcom。浏览器回归使用 Playwright。 [工具链说明](../../third_party/open-watcom/README.md)
 
 | 目录 | 职责 | 负责人 |
 |---|---|---|
@@ -28,7 +28,7 @@
 
 ## 当前接入
 
-57 个内置工作台入口共用播放状态、源码高亮和步骤辅导。二分查找和冒泡排序另有过程题及本机记录。学习笔记以 `content/notes/` 的 Markdown 为源，`npm run build:notes` 生成 `frontend/assets/notes/` 的八章 HTML，供正式页面直接读取。 [当前状态](current-status.md)
+57 个内置工作台入口共用播放状态、源码高亮和步骤辅导。练习页从题库接口读取八章 310 道题，服务端判分，作答保存在浏览器。学习笔记以 `content/notes/` 的 Markdown 为源，`npm run build:notes` 生成 `frontend/assets/notes/` 的八章 HTML，供正式页面直接读取。 [当前状态](current-status.md)
 
 `drivenengine/` 保存引擎来源、独立演示和样例，部分测试直接读取其中的样例。应用使用 `backend/src/custom-code/source-engine/` 和 `frontend/vendor/plus/` 下的运行时副本。历史原型和验收证据分别位于 `docs/prototype/` 和 `docs/architecture/evidence/`。 [引擎来源与副本](../../drivenengine/README.md)
 

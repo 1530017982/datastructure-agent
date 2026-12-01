@@ -8,6 +8,7 @@ import { graphStepPrompt } from '../workbench/graph-step-prompts.js';
 import { describeSearchStep } from '../workbench/search-step.js';
 import { listStepPrompt } from '../workbench/list-step.js';
 import { stackMatrixStepPrompt } from '../workbench/stack-matrix-step.js';
+import { createClientId } from '../../services/client-id.js';
 
 const markup = `
 <header class="chat-header"><h2>步骤辅导</h2><span id="status-badge" class="badge mock">正在连接…</span><a href="/" class="back-link">返回工作台</a></header>
@@ -35,9 +36,9 @@ export function createAgentChat(container, { embedded = false, onBeforeSend = ()
   function resetConversation() { conversationRun = null; conversationId = null; }
   function identify(input) {
     if (!conversationId || conversationRun !== input.runId) {
-      conversationId = crypto.randomUUID(); conversationRun = input.runId;
+      conversationId = createClientId(); conversationRun = input.runId;
     }
-    return { ...input, conversationId, turnId: crypto.randomUUID() };
+    return { ...input, conversationId, turnId: createClientId() };
   }
   const listen = (node, type, handler) => node.addEventListener(type, handler, { signal: lifetime.signal });
 

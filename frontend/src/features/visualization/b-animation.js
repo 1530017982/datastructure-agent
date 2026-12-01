@@ -202,7 +202,8 @@ function createDistanceMatrix(nodes) {
         cell.textContent = distance;
         const from = nodes[row], to = nodes[col];
         const negativeDiagonal = negativeCycle && row === col && distance.startsWith('-');
-        cell.dataset.active = negativeDiagonal ? 'negative-cycle' : from === currentI && to === currentJ ? 'target'
+        cell.dataset.active = negativeDiagonal ? 'negative-cycle' : done && !negativeCycle && distance !== '∞' ? 'result'
+          : from === currentI && to === currentJ ? 'target'
           : currentI !== null && currentJ !== null &&
             ((from === currentI && to === currentK) || (from === currentK && to === currentJ)) ? 'via' : '';
         if (negativeDiagonal) cell.title = `从 ${from} 回到自身的距离为 ${distance}，小于 0。`;

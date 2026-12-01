@@ -68,3 +68,48 @@ test('storage modified by another tab is read before write; deleted attempt cann
  const s=storage(),a=make(s),b=make(s),r=wrong(a);wrong(b);assert.equal(make(s).list().length,2);
  a.clear();assert.equal(b.addHint(r.id,2,{correct:false,hint:'x'}),false);assert.deepEqual(b.list(),[]);
 });
+
+test('另一标签的写入保留未保存的作答，下次写入时合并保存', () => {
+  const shared = storage();
+  let blocked = true;
+  const local = make({ ...shared, setItem(key, value) {
+    if (blocked) throw Error('QuotaExceededError');
+    shared.setItem(key, value);
+  } });
+  const remote = make(shared);
+  const unsaved = wrong(local);
+  assert.equal(shared.getItem(STORAGE_KEY), null);
+  const saved = wrong(remote);
+
+  local.reload();
+  assert.deepEqual(new Set(local.list().map(record => record.id)), new Set([unsaved.id, saved.id]));
+  assert.equal(local.status().persistent, false);
+  assert.match(local.status().warning, /写入失败/);
+
+  blocked = false;
+  local.addHint(unsaved.id, 2, { correct: false, hint: '规则' });
+  const persisted = make(shared).list();
+  assert.equal(persisted.length, 2);
+  assert.deepEqual(persisted.find(record => record.id === unsaved.id).hintsUsed, [1, 2]);
+  assert.deepEqual(local.status(), { warning: '', persistent: true });
+});
+
+test('跨标签合并提示进度，明确清除时丢弃待写入记录', () => {
+  const shared = storage();
+  const remote = make(shared);
+  const saved = wrong(remote);
+  const local = make({ ...shared, setItem() { throw Error('QuotaExceededError'); } });
+  local.addHint(saved.id, 2, { correct: false, hint: '本地规则' });
+  remote.addHint(saved.id, 2, { correct: false, hint: '规则' });
+  remote.addHint(saved.id, 3, { correct: false, correctAnswer: 3, explanation: '解析' });
+  local.reload();
+  assert.deepEqual(local.list()[0].hintsUsed, [1, 2, 3]);
+  assert.equal(local.list()[0].feedbackByLevel[3].explanation, '解析');
+
+  wrong(local);
+  remote.clear();
+  const afterClear = wrong(remote);
+  local.reload({ cleared: true });
+  assert.deepEqual(local.list(), [afterClear]);
+  assert.deepEqual(local.status(), { warning: '', persistent: true });
+});

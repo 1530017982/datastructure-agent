@@ -1,41 +1,64 @@
-// backend/src/runs/store.js
-export const runsStore = new Map();
-const RUN_TTL = 1000 * 60 * 60; // 保留 1 小时
+import { serialize } from 'node:v8';
 
-export function createRun(runData) {
-  const runId = 'run_' + Math.random().toString(36).substring(2, 10);
-  const run = {
-    runId,
-    createdAt: Date.now(),
-    ...runData
-  };
-  runsStore.set(runId, run);
-  return run;
-}
+const RUN_TTL = 60 * 60 * 1000;
+const MAX_RUNS = 128;
+const MAX_BYTES = 32 * 1024 * 1024;
 
-export function getRun(runId) {
-  const run = runsStore.get(runId);
-  if (!run) return null;
-  
-  // 查询时也顺便检查一次是否过期
-  if (Date.now() - run.createdAt > RUN_TTL) {
-    runsStore.delete(runId);
-    return null;
+export class RunTooLargeError extends Error {
+  constructor() {
+    super('这次运行的步骤过多，无法缓存。请减少输入后重试。');
   }
-  return run;
 }
 
-// 后台定时主动清理过期数据
-const cleanupTimer = setInterval(() => {
-  const now = Date.now();
-  for (const [id, run] of runsStore.entries()) {
-    if (now - run.createdAt > RUN_TTL) {
-      runsStore.delete(id);
+export function createRunStore({ maxRuns = MAX_RUNS, maxBytes = MAX_BYTES, now = Date.now } = {}) {
+  const runs = new Map();
+  let totalBytes = 0;
+
+  function remove(runId, entry) {
+    runs.delete(runId);
+    totalBytes -= entry.bytes;
+  }
+
+  function pruneExpired(time = now()) {
+    for (const [runId, entry] of runs) {
+      if (time - entry.run.createdAt > RUN_TTL) remove(runId, entry);
     }
   }
-}, 60 * 1000);
 
-// 修复审查意见：unref() 确保定时器不会阻止 Node 进程退出
-if (cleanupTimer.unref) {
-  cleanupTimer.unref();
+  function createRun(runData) {
+    const createdAt = now();
+    let runId;
+    do {
+      runId = 'run_' + Math.random().toString(36).substring(2, 10);
+    } while (runs.has(runId));
+    const run = { ...runData, runId, createdAt };
+    // The encoding accounts for shared snapshots once, as they are stored in memory.
+    const bytes = serialize(run).byteLength;
+    if (bytes > maxBytes) throw new RunTooLargeError();
+
+    pruneExpired(createdAt);
+    while (runs.size >= maxRuns || totalBytes + bytes > maxBytes) {
+      const [oldestId, oldest] = runs.entries().next().value;
+      remove(oldestId, oldest);
+    }
+    runs.set(runId, { run, bytes });
+    totalBytes += bytes;
+    return run;
+  }
+
+  function getRun(runId) {
+    const entry = runs.get(runId);
+    if (!entry) return null;
+    if (now() - entry.run.createdAt > RUN_TTL) {
+      remove(runId, entry);
+      return null;
+    }
+    return entry.run;
+  }
+
+  return { createRun, getRun, pruneExpired };
 }
+
+const runStore = createRunStore();
+export const { createRun, getRun } = runStore;
+setInterval(runStore.pruneExpired, 60 * 1000).unref();

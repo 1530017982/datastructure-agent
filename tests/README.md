@@ -15,11 +15,12 @@ npm run check:content
 
 | 文件 | 用途及保留理由 |
 |---|---|
-| backend-acceptance.mjs | 由原pr10-full-audit.mjs整理；人工oracle、882组输入轨迹不变量、源码映射、真实HTTP、题库判分、TTL和关闭清理，共26组；按当前接口运行，失败返回非零退出码 |
+| backend-acceptance.mjs | 共 27 组。覆盖人工预期、882 组输入的轨迹不变量、源码映射、真实 HTTP、310 道题的公开目录、290 道分章自拟题的判分及三级提示、过期和进程关闭。失败时返回非零退出码 |
 | playback-seek.test.mjs | 时间轴停止原计时器、复用原快照、只广播一次、非法跳步和销毁隔离 |
 | workbench-input.test.mjs | 输入边界及完整run/源码映射校验 |
 | bubble-sort-learning.test.mjs | 冒泡排序人工预期、问答快照与十道练习题格式 |
 | custom-code.test.mjs | 本机请求限制、受限语法、实际 C/C++ 编译、数组写入及运行错误 |
+| deployment.test.mjs | 运行缓存的条数和体积淘汰，以及自定义代码接口在本机和共享监听配置下的开关 |
 | agent-conversation.test.mjs | 十轮/字符/TTL/容量上限、运行/来源隔离、幂等/并发、直接追问与prompt真实状态、空输出处理 |
 | agent-explain.test.mjs | 真实步骤/来源、三档提示、请求限制及缺配置处理 |
 | agent-provider.test.mjs | 超时、用量、来源限流、预算持久预留 |
@@ -31,7 +32,7 @@ npm run check:content
 | fixtures/deepseek-fetch.mjs | Agent真实模式测试使用的本地桩，不是生产模型或效果证据 |
 | *.browser.mjs | 正式入口、动画/代码/变量、聊天、三级提示、错题记录、旧请求隔离及手机布局 |
 
-`npm test` 运行 `tests/` 下的 `.test.mjs`。PR #82 的验收记录为 286 项自动化测试和 26 组后端验收通过。缺少 Windows 工具链时跳过实际编译用例，仍检查自定义代码请求和语法。后端验收可用 `TEST_REPORT_PATH` 将输出保存到 `artifacts/local/`。 [PR #82 验收说明](https://github.com/tw1l1ghtcc/datastructure-agent/pull/82)
+`npm test` 运行 `tests/` 下的 `.test.mjs`。本轮本地通过 296 项自动化测试及 27 组后端检查。并行编译负载较高时可用 `node --test --test-concurrency=2 tests/*.test.mjs` 降低并发。`npm run check:content` 验证首批二分查找资料，分章题库由 `npm run test:backend` 验证。缺少 Windows 工具链时，实际编译用例按各脚本条件跳过。后端验收可用 `TEST_REPORT_PATH` 将输出保存到 `artifacts/local/`。
 
 ## 浏览器检查
 
@@ -48,8 +49,10 @@ node tests/a-workbench.browser.mjs
 node tests/bfs-workbench.browser.mjs
 node tests/union-find-workbench.browser.mjs
 node tests/c-workbench.browser.mjs
+node tests/final-c-preview.browser.mjs
 node tests/d-workbench.browser.mjs
 node tests/g-workbench.browser.mjs
+node tests/level-order-workbench.browser.mjs
 node tests/e-workbench.browser.mjs
 node tests/f-workbench.browser.mjs
 node tests/workbench-layout.browser.mjs
@@ -57,9 +60,9 @@ node tests/workbench-explanation.browser.mjs
 node tests/learning-pages.browser.mjs
 ```
 
-分页面检查覆盖五页导航、71 个笔记入口、57 个内置算法入口的笔记跳转、练习记录、前进后退与窄屏布局。动画窗口检查覆盖二分查找新旧视图、冒泡排序交换和回退、步骤问答、三级提示和错题重练。有本机编译器时也会验证修改代码后的实际回放。
+本轮 18 个 Edge 浏览器测试脚本均通过。分页面检查覆盖五页导航、71 个笔记入口、57 个内置工作台入口的笔记跳转、前进后退与窄屏布局。练习检查覆盖章节筛选、三级提示、跨章重练、题目版本和刷新后的记录。动画窗口检查覆盖二分查找新旧视图、冒泡排序交换和回退及步骤问答。工作台布局检查核对自定义菜单项和旧链接回退，保留的自定义编辑器浏览器用例随功能开关启用。
 
-`workbench-explanation.browser.mjs` 逐项检查 57 个内置入口的「本步解释」、单步和首末步源码可见性。`visualization-window.browser.mjs` 核对代码面板双向平滑滚动、快速切步和系统减少动态效果设置。
+`workbench-explanation.browser.mjs` 逐项检查 57 个内置入口的「本步解释」、单步和首末步源码可见性，并测试末步结果标色。`visualization-window.browser.mjs` 核对代码面板双向平滑滚动、快速切步和系统减少动态效果设置。`f-workbench.browser.mjs` 核对 KMP 两种模式的长串跟随和回退，`union-find-workbench.browser.mjs` 核对第五章入口和父指针森林。`agent-conversation.browser.mjs` 也在普通 HTTP 地址验证连续追问和练习记录刷新后读回。
 
 布局检查覆盖侧栏、330px源码/四变量、白底、自适应同排时间轴、浮窗保留草稿/回答/步骤归属、知识卡及320px适配。恢复窗口检查覆盖真实run、时间轴/源码及05/07同步、平移缩放、窗口拖动/全屏/销毁、100项取景与手机布局；截图输出包括工作区、全屏和手机视口。
 

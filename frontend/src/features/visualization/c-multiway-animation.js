@@ -73,6 +73,7 @@ export function createMultiwayAnimation(host, run, config, explainHost) {
       title: step.done ? '归并结果' : '本批输出',
       detail: writing ? `写入下标 ${last}` : step.event === 'run-end' ? '本批归并完成' : '',
       values: v.output, focus: last >= 0 ? last : null,
+      finished: step.done,
       roles: writing ? { added: [last] } : {},
       emptyText: step.done ? '没有元素' : '尚未输出',
     });

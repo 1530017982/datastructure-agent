@@ -31,7 +31,7 @@ function createTileLane(title, emptyText, scrollAxis) {
 
   function render(animate) {
     if (!current) return;
-    const { id, values, labels, focus, role, details } = current;
+    const { id, values, labels, focus, role, details, finished } = current;
     if (scrollAxis === 'x') {
       canvas.style.width = (tilePitch * values.length + canvasInset) + 'px';
       canvas.style.height = '104px';
@@ -43,7 +43,8 @@ function createTileLane(title, emptyText, scrollAxis) {
     stage.render([gridLayer({
       id, values: [values], cellLabels: labels,
       props: { indexedArray: true },
-      roles: Number.isInteger(focus) ? { [role]: [focus] } : {},
+      roles: finished ? { done: values.map((_, index) => index) }
+        : Number.isInteger(focus) ? { [role]: [focus] } : {},
     })], { animate });
     const svg = canvas.firstElementChild;
     svg.setAttribute('role', 'img');
@@ -95,9 +96,9 @@ function createTileLane(title, emptyText, scrollAxis) {
   };
 }
 
-function tripleTiles(id, triples, focus, role) {
+function tripleTiles(id, triples, focus, role, finished = false) {
   return {
-    id, focus, role,
+    id, focus, role, finished,
     values: triples.map(triple => triple ? compactLabel(triple.e, 14) : '—'),
     labels: triples.map((triple, index) => triple ? compactLabel(`${index} · (${triple.i},${triple.j})`, 15) : String(index)),
     details: triples.map((triple, index) => triple ? `下标 ${index} · (${triple.i}, ${triple.j}, ${triple.e})` : `下标 ${index} · 等待写入`),
@@ -140,7 +141,9 @@ export function createMatrixAnimation(host, explainHost, run, config) {
     const { triples, k, out, pos, col, cpos } = step.variables;
     const num = step.variables.num ?? (startPositions?.stepIndex <= step.stepIndex ? startPositions.variables.num : []);
     input.show(tripleTiles('e-triples', triples, k, 'swap'));
-    output.show(tripleTiles('e-transpose', (out ?? emptySlots).map(triple => triple?.i == null ? null : triple), pos, 'added'));
+    const finished = step.event === 'done';
+    output.show(tripleTiles('e-transpose', finished ? step.result.triples
+      : (out ?? emptySlots).map(triple => triple?.i == null ? null : triple), pos, 'added', finished));
     columns.show(columnTiles(num, cpos, col));
     if (step.stepIndex === 0) lanes.forEach(lane => lane.resetScroll());
   }

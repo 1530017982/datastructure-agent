@@ -113,7 +113,7 @@ export function createReplacementAnimation(host, run, config, explainHost) {
       rows.frozen.clear();
       rows.output.clear();
     }
-    completed.show(runs.map((values, index) => ({ title: '已完成段 ' + index, values })));
+    completed.show(runs.map((values, index) => ({ title: '已完成段 ' + index, values, finished: true })));
     if (step.event === 'run-end' || step.done) completedPanel.scrollTop = completedPanel.scrollHeight;
     if (step.stepIndex === 0) Object.values(rows).forEach(row => row.rewind());
   }
