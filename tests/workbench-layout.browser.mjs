@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {mkdir} from 'node:fs/promises';
+import {customCodeEnabled} from '../frontend/src/features/workbench/algorithm-menu.js';
 const {chromium}=await import(process.env.TEST_PLAYWRIGHT_MODULE?pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href:'playwright');
 const child=spawn(process.execPath,['backend/src/server.js'],{cwd:fileURLToPath(new URL('../',import.meta.url)),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:'0',HOST:'127.0.0.1',AGENT_MOCK:'true',DEEPSEEK_API_KEY:'',RATE_LIMIT:'false'}});
 let browser;const passed=[];
@@ -12,11 +13,17 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[],failures=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failures.push(r.url());});
  await page.addInitScript(()=>{window.__steps=[];document.addEventListener('workbench:step',e=>window.__steps.push(e.detail));});
- await page.goto(base);await page.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('10'));
+ await page.goto(customCodeEnabled ? base : base + '/#workbench?algorithm=custom-array');
+ await page.waitForFunction(()=>document.querySelector('#exercise-load-status').textContent.includes('10'));
+ if (!customCodeEnabled) {
+  assert.equal(new URL(page.url()).hash, '#workbench');
+  assert.equal(await page.locator('#algorithm-trigger').getAttribute('data-algorithm'), 'binary-search');
+  assert.equal(await page.locator('#custom-code-fields').isVisible(), false);
+ }
  const menu = page.locator('#algorithm-chapters');
  assert.equal(await menu.locator('[data-algorithm-choice^="plus:"]').count(), 0);
  assert.equal(await menu.locator('[data-algorithm-choice]:not([data-algorithm-choice="custom-array"])').count(), 57);
- assert.equal(await menu.locator('[data-algorithm-choice="custom-array"]').count(), 1);
+ assert.equal(await menu.locator('[data-algorithm-choice="custom-array"]').count(), Number(customCodeEnabled));
  assert.equal(await page.locator('#tutor-window').isVisible(),false);
  await page.click('#fillDemo');await page.click('#startBtn');await page.waitForFunction(()=>window.__steps.at(-1)?.stepIndex===0);
  await page.click('#nextBtn');await page.waitForTimeout(350);

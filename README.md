@@ -17,9 +17,8 @@
 | 课程目录与笔记 | 八章笔记、71 个目录入口。各章可按小节定位正文，57 个内置工作台入口都可从对应笔记打开。 |
 | 步骤辅导 | 动画上方的「本步解释」随步骤更新。「问一步」支持三级提示和同次运行内的连续追问，真实模型需本地配置。 |
 | 过程练习与错题 | 二分查找、冒泡排序各 10 道固定过程题。程序判分，支持分级提示和错题重练，记录保存在当前浏览器。 |
-| 自定义代码 | Windows x64 本机可编译受限的 C/C++ 整数数组函数，也可运行受支持的整程序示例。回放使用实际执行记录。 |
 
-工作台接入 56 项内置算法，包含 A–G 包的 54 项及原有的二分查找、冒泡排序。KMP 的 `next` 与 `nextval` 在界面上分设入口，因此共有 57 个内置入口。自定义代码另计。 [最终进度表](docs/team/final/progress.md) · [各模块当前状态](docs/architecture/current-status.md)
+工作台接入 56 项内置算法，包含 A–G 包的 54 项及原有的二分查找、冒泡排序。KMP 的 `next` 与 `nextval` 在界面上分设入口，因此共有 57 个入口。 [最终进度表](docs/team/final/progress.md) · [各模块当前状态](docs/architecture/current-status.md)
 
 算法菜单按章节分组。打开「选择算法」并选中章节，即可展开子菜单。运行后可播放、单步回看，或拖动时间轴定位。代码框会随步骤平滑滚动，让高亮行尽量居中。数组和图视图支持 Ctrl 加滚轮缩放，宽结构和状态表可在视口内滚动。
 
@@ -53,9 +52,7 @@ npm.cmd start
 
 ### 自定义代码
 
-Windows x64 所需的 Open Watcom 编译器、链接器、头文件和库随仓库提供。克隆或更新仓库后，用 `npm.cmd start` 启动即可。工具链来源和许可证见 [Open Watcom 说明](third_party/open-watcom/README.md)。
-
-打开[自定义代码工作台](http://127.0.0.1:3000/#workbench?algorithm=custom-array)，点「填入示例」，编辑 `void sort(int a[], int n)` 后点「编译并运行」。支持整数、数组读写、条件和循环。
+工作台暂时隐藏自定义代码入口。Windows x64 本地编译工具链及实现随仓库保留。 [自定义代码实现](backend/src/custom-code/README.md) · [Open Watcom 说明](third_party/open-watcom/README.md)
 
 ## 最终阶段分工
 

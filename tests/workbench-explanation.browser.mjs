@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { customCodeEnabled } from '../frontend/src/features/workbench/algorithm-menu.js';
 
 const { chromium } = await import(process.env.TEST_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -172,22 +173,24 @@ try {
   assert.equal(await panel(page).locator('.bsviz-explain-content').evaluate(content => content.scrollTop), 0);
   console.log('窄屏解释布局、长文滚动与重置通过。');
 
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, base, 'custom-array');
-  await page.fill('#arrInput', '2, 1');
-  await page.fill('#code-input', 'void sort(int a[], int n) {\n  a[0] = -8;\n  a[1] = a[0] + 3;\n}');
-  await page.locator('#startBtn').click();
-  await panel(page).locator('.bsviz-caption').waitFor();
-  await inspectRun(page, desktop);
+  if (customCodeEnabled) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, base, 'custom-array');
+    await page.fill('#arrInput', '2, 1');
+    await page.fill('#code-input', 'void sort(int a[], int n) {\n  a[0] = -8;\n  a[1] = a[0] + 3;\n}');
+    await page.locator('#startBtn').click();
+    await panel(page).locator('.bsviz-caption').waitFor();
+    await inspectRun(page, desktop);
 
-  const program = await readFile(new URL('../drivenengine/base/samples/03_linked_list.c', import.meta.url), 'utf8');
-  await page.fill('#code-input', program);
-  await page.locator('#startBtn').click();
-  await panel(page).locator('.bsviz-caption').waitFor();
-  await inspectRun(page, desktop);
-  assert.match(await panel(page).locator('.bsviz-caption').textContent(), /追踪到源码第 \d+ 行/);
+    const program = await readFile(new URL('../drivenengine/base/samples/03_linked_list.c', import.meta.url), 'utf8');
+    await page.fill('#code-input', program);
+    await page.locator('#startBtn').click();
+    await panel(page).locator('.bsviz-caption').waitFor();
+    await inspectRun(page, desktop);
+    assert.match(await panel(page).locator('.bsviz-caption').textContent(), /追踪到源码第 \d+ 行/);
+    console.log('自定义数组函数和链表整程序的本步解释通过。');
+  }
   assert.deepEqual(errors, []);
-  console.log('自定义数组函数和链表整程序的本步解释通过。');
 } finally {
   await browser?.close();
   server.kill();

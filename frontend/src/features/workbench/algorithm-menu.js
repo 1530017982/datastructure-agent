@@ -6,6 +6,7 @@ import { graphAlgorithm, graphAlgorithmIds } from './graph-algorithms.js';
 import { fAlgorithm, fAlgorithmIds } from './f-algorithms.js';
 
 const fOptions = chapter => fAlgorithmIds.filter(id => fAlgorithm(id).chapter === chapter).map(id => [id, fAlgorithm(id).title]);
+export const customCodeEnabled = false;
 const chapters = [
   ['第二章 · 线性表', eAlgorithmsIn('list')],
   ['第三章 · 栈、队列与数组', [...fOptions(3), ...eAlgorithmsIn('matrix')]],
@@ -26,7 +27,7 @@ const chapters = [
     ...eAlgorithmsIn('sort'),
     ...cAlgorithmIds.filter(id => !cAlgorithm(id).tree).map(id => [id, cAlgorithm(id).title]),
   ]],
-  ['自定义', [['custom-array', '自定义代码']]]
+  ...(customCodeEnabled ? [['自定义', [['custom-array', '自定义代码']]]] : []),
 ];
 
 export function createAlgorithmMenu(root, onSelect) {

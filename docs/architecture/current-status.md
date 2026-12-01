@@ -10,7 +10,7 @@
 | 五页导航 | 课程目录、算法工作台、学习笔记、过程练习、错题与记录；支持地址直达及浏览器历史导航 | [工作台说明](../../frontend/src/features/workbench/README.md) |
 | 课程目录与笔记 | 八章、71 个目录入口。各章提供小节目录，57 个内置工作台入口都可从对应笔记打开并选中算法 | [工作台说明](../../frontend/src/features/workbench/README.md) |
 | 动画与代码 | A 包主图使用 Plus 帧适配器，堆排序和归并排序使用双栏动画。B、C、E、F、G 及 D 包平衡树和哈希使用 Plus SVG 舞台。二分、顺序和分块查找使用数组视图。源码面板平滑跟随高亮行 | [动画说明](../../frontend/src/features/visualization/README.md) |
-| 自定义代码 | Windows x64 本机通过仓库自带的 Open Watcom 编译受限 C/C++ 数组函数或受支持的整程序，按实际执行记录回放 | [本地使用](../../README.md#自定义代码)、[自定义代码说明](../../backend/src/custom-code/README.md) |
+| 自定义代码 | 工作台入口暂时隐藏，保留 Windows x64 本地编译和回放实现 | [自定义代码说明](../../backend/src/custom-code/README.md) |
 | 步骤聊天 | 「问一步」用当前和上一步快照、高亮源码、算法步骤提示及最近最多 10 轮历史组织上下文。每条问题发送所选档位，界面默认第 2 档 | [Agent 说明](../../backend/src/agent/README.md) |
 | 聊天窗口 | 接近整屏高度；点击外部、缩小键或Escape收起，保留草稿/历史/等待中的回答；未运行或等待回复时也能写草稿，发送需有效运行且无进行中的请求 | PR #29/#30；对话球回弹PR #31已撤回并关闭 |
 | 独立知识接口 | 保留自编二分查找知识卡的目录和查询；网页「学习笔记」读取章节笔记 | [知识接口](../../backend/src/knowledge/README.md) |
