@@ -120,21 +120,25 @@ const int SQ_CAPACITY = 100;
 
 typedef struct {
     ElemType data[SQ_CAPACITY];
-    int length;
+    int length;  // 当前有效元素数。
 } SqList;
 
+// 初始化静态顺序表，将有效长度设为 0。
 void InitSqList(SqList *L) {
     L->length = 0;
 }
 
+// 返回顺序表的有效元素个数。
 int SqLength(const SqList *L) {
     return L->length;
 }
 
+// 判断顺序表的有效长度是否为 0。
 bool SqEmpty(const SqList *L) {
     return L->length == 0;
 }
 
+// 清空顺序表，将有效长度置零。
 void SqClear(SqList *L) {
     L->length = 0;
 }
@@ -150,9 +154,10 @@ void SqClear(SqList *L) {
 typedef struct {
     ElemType *data;
     int length;
-    int capacity;
+    int capacity;  // 已分配的槽位数。
 } DynamicSqList;
 
+// 按给定容量申请存储空间，建立空的动态顺序表。
 bool InitDynamicSqList(DynamicSqList *L, int initialCapacity) {
     if (L == NULL || initialCapacity <= 0) {
         return false;
@@ -168,6 +173,7 @@ bool InitDynamicSqList(DynamicSqList *L, int initialCapacity) {
     return true;
 }
 
+// 将动态顺序表的容量扩到至少 newCapacity。
 // 前置条件：L 已成功初始化。
 // 申请新连续空间，复制有效元素，成功后再释放旧空间。
 bool DynamicReserve(DynamicSqList *L, int newCapacity) {
@@ -191,6 +197,7 @@ bool DynamicReserve(DynamicSqList *L, int newCapacity) {
     return true;
 }
 
+// 释放动态顺序表的数组空间，并重置表的状态。
 void DestroyDynamicSqList(DynamicSqList *L) {
     if (L == NULL) {
         return;
@@ -214,14 +221,16 @@ void DestroyDynamicSqList(DynamicSqList *L) {
 #### 顺序表按位查找、按值查找与修改
 
 ```cpp
+// 按位序读取第 i 个元素，通过 value 带回。
 bool SqGet(const SqList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i < 1 || i > L->length) {
         return false;
     }
-    *value = L->data[i - 1];
+    *value = L->data[i - 1];  // 位序 i 对应数组下标 i - 1。
     return true;
 }
 
+// 按值顺序查找，返回首次命中的位序，未命中返回 0。
 int SqLocate(const SqList *L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -234,6 +243,7 @@ int SqLocate(const SqList *L, ElemType value) {
     return 0;
 }
 
+// 将顺序表第 i 个元素改为 value。
 bool SqSet(SqList *L, int i, ElemType value) {
     if (L == NULL || i < 1 || i > L->length) {
         return false;
@@ -248,6 +258,7 @@ bool SqSet(SqList *L, int i, ElemType value) {
 #### 顺序表插入
 
 ```cpp
+// 在静态顺序表的第 i 个位置插入 value。
 bool SqInsert(SqList *L, int i, ElemType value) {
     if (L == NULL || i < 1 || i > L->length + 1) {
         return false;
@@ -282,6 +293,7 @@ $$
 #### 动态顺序表插入
 
 ```cpp
+// 在动态顺序表的第 i 个位置插入 value，容量不足时先扩容。
 // 前置条件：L 已成功初始化。
 bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
     if (L == NULL || i < 1 || i > L->length + 1) {
@@ -311,6 +323,7 @@ bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
 #### 顺序表删除
 
 ```cpp
+// 删除顺序表的第 i 个元素，通过 value 带回被删值。
 bool SqDelete(SqList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i < 1 || i > L->length) {
         return false;
@@ -336,6 +349,7 @@ bool SqDelete(SqList *L, int i, ElemType *value) {
 #### 顺序表遍历与基本操作复杂度
 
 ```cpp
+// 从表头到表尾输出所有有效元素。
 void SqPrint(const SqList *L) {
     if (L == NULL) {
         return;
@@ -364,6 +378,7 @@ void SqPrint(const SqList *L) {
 [进入顺序表区间删除工作台 →](#workbench?algorithm=array-list-delete-range)
 
 ```cpp
+// 从两端向中间交换，原地逆置顺序表。
 void SqReverse(SqList *L) {
     int left = 0;
     int right = L->length - 1;
@@ -381,7 +396,7 @@ bool SqEraseRange(SqList *L, ElemType low, ElemType high) {
     if (L == NULL || low > high) {
         return false;
     }
-    int write = 0;
+    int write = 0;  // 下一个保留元素要写入的位置。
     for (int read = 0; read < L->length; ++read) {
         if (L->data[read] < low || L->data[read] > high) {
             L->data[write++] = L->data[read];
@@ -401,6 +416,7 @@ bool SqEraseRange(SqList *L, ElemType low, ElemType high) {
 #### 顺序表常见算法：有序去重与合并
 
 ```cpp
+// 原地删除有序顺序表中的重复值，每个值只保留一项。
 // 前置条件：L 非空指针，元素按非递减次序排列。
 void SqUniqueSorted(SqList *L) {
     if (L->length <= 1) {
@@ -458,9 +474,10 @@ bool SqMergeSorted(const SqList *A, const SqList *B, SqList *C) {
 ```cpp
 typedef struct LNode {
     ElemType data;
-    struct LNode *next;
+    struct LNode *next;  // 指向后继结点。
 } LNode, *LinkList;
 
+// 申请一个单链表结点，写入数据并把后继置空。
 LNode *NewLNode(ElemType value) {
     LNode *p = (LNode *)malloc(sizeof(LNode));
     if (p == NULL) {
@@ -498,6 +515,7 @@ L → [头结点] → [a1] → [a2] → … → [an] → NULL
 #### 单链表初始化
 
 ```cpp
+// 申请头结点，建立带头结点的空单链表。
 bool InitLinkList(LinkList *L) {
     if (L == NULL) {
         return false;
@@ -514,6 +532,7 @@ bool InitLinkList(LinkList *L) {
 #### 不带头结点时的首位置操作
 
 ```cpp
+// 在无头结点的单链表首位插入新结点。
 // 这里的 *L 直接指向首元结点，空表时为 NULL。
 bool HeadlessPushFront(LinkList *L, ElemType value) {
     if (L == NULL) {
@@ -523,11 +542,12 @@ bool HeadlessPushFront(LinkList *L, ElemType value) {
     if (s == NULL) {
         return false;
     }
-    s->next = *L;
+    s->next = *L;  // 先接回原链，再更新头指针。
     *L = s;
     return true;
 }
 
+// 删除无头结点单链表的首元结点，并带回被删值。
 bool HeadlessPopFront(LinkList *L, ElemType *value) {
     if (L == NULL || *L == NULL || value == NULL) {
         return false;
@@ -561,6 +581,7 @@ LNode *LinkNodeAt(LinkList L, int i) {
     return p;
 }
 
+// 读取单链表的第 i 个数据元素。
 bool LinkGet(LinkList L, int i, ElemType *value) {
     if (i < 1 || value == NULL) {
         return false;
@@ -573,6 +594,7 @@ bool LinkGet(LinkList L, int i, ElemType *value) {
     return true;
 }
 
+// 定位第 i 个数据结点并改写它的值。
 bool LinkSet(LinkList L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -593,6 +615,7 @@ bool LinkSet(LinkList L, int i, ElemType value) {
 #### 单链表按值查找
 
 ```cpp
+// 从首元结点开始按值查找，未命中返回 0。
 int LinkLocate(LinkList L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -617,6 +640,7 @@ int LinkLocate(LinkList L, ElemType value) {
 [进入单链表插入工作台 →](#workbench?algorithm=singly-linked-list-insert)
 
 ```cpp
+// 在给定结点 p 后面插入新结点。
 // 前置条件：p 是目标单链表中的有效结点，可为头结点。
 bool LinkInsertAfter(LNode *p, ElemType value) {
     if (p == NULL) {
@@ -631,6 +655,7 @@ bool LinkInsertAfter(LNode *p, ElemType value) {
     return true;
 }
 
+// 先找到第 i 个位置的前驱，再在它后面插入。
 bool LinkInsert(LinkList L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -659,17 +684,19 @@ bool LinkInsert(LinkList L, int i, ElemType value) {
 [进入单链表删除工作台 →](#workbench?algorithm=singly-linked-list-delete)
 
 ```cpp
+// 删除 p 的后继结点，并通过 value 带回被删值。
 bool LinkDeleteAfter(LNode *p, ElemType *value) {
     if (p == NULL || p->next == NULL || value == NULL) {
         return false;
     }
     LNode *q = p->next;
     *value = q->data;
-    p->next = q->next;
+    p->next = q->next;  // 先绕过 q，再释放 q。
     free(q);
     return true;
 }
 
+// 先定位前驱，再删除单链表的第 i 个数据结点。
 bool LinkDelete(LinkList L, int i, ElemType *value) {
     if (i < 1 || value == NULL) {
         return false;
@@ -699,7 +726,7 @@ bool LinkInsertBeforeByCopy(LNode *p, ElemType value) {
     }
     s->next = p->next;
     p->next = s;
-    p->data = value;
+    p->data = value;  // 原值已复制到新后继。
     return true;
 }
 
@@ -710,7 +737,7 @@ bool LinkDeleteKnownByCopy(LNode *p, ElemType *value) {
     }
     LNode *q = p->next;
     *value = p->data;
-    p->data = q->data;
+    p->data = q->data;  // 后继的值前移，随后释放后继结点。
     p->next = q->next;
     free(q);
     return true;
@@ -727,6 +754,7 @@ bool LinkDeleteKnownByCopy(LNode *p, ElemType *value) {
 #### 单链表长度、遍历、清空与销毁
 
 ```cpp
+// 从首元结点开始计数，返回数据结点个数。
 int LinkLength(LinkList L) {
     if (L == NULL) {
         return 0;
@@ -738,10 +766,12 @@ int LinkLength(LinkList L) {
     return n;
 }
 
+// 检查头结点的后继，判断单链表是否为空。
 bool LinkEmpty(LinkList L) {
     return L != NULL && L->next == NULL;
 }
 
+// 沿 next 依次输出单链表的数据元素。
 void LinkPrint(LinkList L) {
     if (L == NULL) {
         return;
@@ -752,6 +782,7 @@ void LinkPrint(LinkList L) {
     printf("\n");
 }
 
+// 释放所有数据结点，保留头结点。
 void LinkClear(LinkList L) {
     if (L == NULL) {
         return;
@@ -765,6 +796,7 @@ void LinkClear(LinkList L) {
     L->next = NULL;
 }
 
+// 释放数据结点和头结点，将头指针置空。
 void DestroyLinkList(LinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -780,6 +812,7 @@ void DestroyLinkList(LinkList *L) {
 #### 头插法与尾插法建表
 
 ```cpp
+// 用头插法建表，得到与输入相反的次序。
 // 前置条件：L 是已初始化的空表；n >= 0。
 // 申请失败时清除本次已建结点，使 L 恢复为空表。
 bool LinkBuildHead(LinkList L, const ElemType a[], int n) {
@@ -795,6 +828,7 @@ bool LinkBuildHead(LinkList L, const ElemType a[], int n) {
     return true;
 }
 
+// 用尾插法建表，保留输入次序。
 bool LinkBuildTail(LinkList L, const ElemType a[], int n) {
     if (L == NULL || L->next != NULL || n < 0 || (n > 0 && a == NULL)) {
         return false;
@@ -841,6 +875,7 @@ bool LinkBuildTail(LinkList L, const ElemType a[], int n) {
 [进入单链表逆置工作台 →](#workbench?algorithm=singly-linked-list-reverse)
 
 ```cpp
+// 原地逆置单链表的数据结点。
 // 带头结点，头结点保留；原数据结点重新链接。
 void LinkReverse(LinkList L) {
     if (L == NULL) {
@@ -865,6 +900,7 @@ void LinkReverse(LinkList L) {
 #### 单链表常见算法：删除所有指定值
 
 ```cpp
+// 遍历单链表，删除所有值为 value 的结点。
 void LinkEraseValue(LinkList L, ElemType value) {
     if (L == NULL) {
         return;
@@ -893,12 +929,14 @@ void LinkEraseValue(LinkList L, ElemType value) {
 [进入找倒数第 K 个结点工作台 →](#workbench?algorithm=kth-from-end)
 
 ```cpp
+// 用快慢指针定位倒数第 k 个数据结点。
 LNode *LinkKthFromEnd(LinkList L, int k) {
     if (L == NULL || k <= 0) {
         return NULL;
     }
     LNode *fast = L->next;
     LNode *slow = L->next;
+    // 快指针先走 k 步，再让两指针同步前进。
     for (int j = 0; j < k; ++j) {
         if (fast == NULL) {
             return NULL;         // 表长不足 k
@@ -920,6 +958,7 @@ LNode *LinkKthFromEnd(LinkList L, int k) {
 #### 单链表常见算法：有序合并并复用结点
 
 ```cpp
+// 合并两个有序单链表，复用原数据结点。
 // 前置条件：A、*B 是不同且不共享任何结点的带头结点单链表；
 // 两者非递减有序。结果保存在 A，B 的头结点释放，*B 置 NULL。
 // 不复制数据结点，保留所有元素，包括重复值。
@@ -956,6 +995,7 @@ bool LinkMergeSorted(LinkList A, LinkList *B) {
 若两条非循环单链表在某个数据结点处相交，由于每个结点只有一个后继，从相交点起必然共享同一条后缀。元素值相等不代表结点相同，应比较**结点地址**。
 
 ```cpp
+// 按结点地址寻找两条单链表的首个公共结点。
 // 输入允许共享后缀；函数只读取链接，不修改或释放结点。
 LNode *LinkFirstCommon(LinkList A, LinkList B) {
     if (A == NULL || B == NULL) {
@@ -965,6 +1005,7 @@ LNode *LinkFirstCommon(LinkList A, LinkList B) {
     int n = LinkLength(B);
     LNode *p = A->next;
     LNode *q = B->next;
+    // 先让较长的一条链走掉长度差，再同步寻找公共结点。
     while (m > n) {
         p = p->next;
         --m;
@@ -996,6 +1037,7 @@ typedef struct DNode {
     struct DNode *next;
 } DNode, *DLinkList;
 
+// 建立带头结点的空双链表。
 bool InitDLinkList(DLinkList *L) {
     if (L == NULL) {
         return false;
@@ -1018,6 +1060,7 @@ bool InitDLinkList(DLinkList *L) {
 #### 双链表后插
 
 ```cpp
+// 在给定结点 p 后插入新结点，接好双向链接。
 // p 为本表中的有效结点，可为头结点。
 bool DInsertAfter(DNode *p, ElemType value) {
     if (p == NULL) {
@@ -1030,6 +1073,7 @@ bool DInsertAfter(DNode *p, ElemType value) {
     s->data = value;
     s->prior = p;
     s->next = p->next;
+    // 存在原后继时，也要更新它的前驱。
     if (p->next != NULL) {
         p->next->prior = s;
     }
@@ -1050,6 +1094,7 @@ bool DInsertAfter(DNode *p, ElemType value) {
 #### 双链表删除已知结点
 
 ```cpp
+// 摘除给定数据结点，并带回被删值。
 // p 必须是本表中的数据结点，不能是头结点。
 bool DDeleteNode(DNode *p, ElemType *value) {
     if (p == NULL || p->prior == NULL || value == NULL) {
@@ -1070,6 +1115,7 @@ bool DDeleteNode(DNode *p, ElemType *value) {
 #### 双链表按位操作、查找与修改
 
 ```cpp
+// 沿 next 按位序定位双链表结点，i 为 0 时返回头结点。
 DNode *DNodeAt(DLinkList L, int i) {
     if (L == NULL || i < 0) {
         return NULL;
@@ -1081,6 +1127,7 @@ DNode *DNodeAt(DLinkList L, int i) {
     return p;
 }
 
+// 读取双链表的第 i 个数据元素。
 bool DGet(DLinkList L, int i, ElemType *value) {
     if (i < 1 || value == NULL) {
         return false;
@@ -1093,6 +1140,7 @@ bool DGet(DLinkList L, int i, ElemType *value) {
     return true;
 }
 
+// 按值查找首次匹配的数据结点，未命中返回 0。
 int DLocate(DLinkList L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -1106,6 +1154,7 @@ int DLocate(DLinkList L, ElemType value) {
     return 0;
 }
 
+// 将双链表第 i 个数据结点的值改为 value。
 bool DSet(DLinkList L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -1118,6 +1167,7 @@ bool DSet(DLinkList L, int i, ElemType value) {
     return true;
 }
 
+// 定位第 i 个位置的前驱，再完成双链表后插。
 bool DInsert(DLinkList L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -1125,6 +1175,7 @@ bool DInsert(DLinkList L, int i, ElemType value) {
     return DInsertAfter(DNodeAt(L, i - 1), value);
 }
 
+// 定位第 i 个数据结点，再摘除该结点。
 bool DDelete(DLinkList L, int i, ElemType *value) {
     if (i < 1) {
         return false;
@@ -1138,6 +1189,7 @@ bool DDelete(DLinkList L, int i, ElemType *value) {
 #### 双链表清空与销毁
 
 ```cpp
+// 清空双链表的数据结点，保留头结点。
 void DClear(DLinkList L) {
     if (L == NULL) {
         return;
@@ -1151,6 +1203,7 @@ void DClear(DLinkList L) {
     L->next = NULL;
 }
 
+// 释放双链表的所有结点，并将头指针置空。
 void DestroyDLinkList(DLinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -1179,6 +1232,7 @@ L → [头结点] → [a1] → … → [an]
 ```cpp
 typedef LNode *CLinkList;
 
+// 建立空循环单链表，让头结点指向自身。
 bool InitCLinkList(CLinkList *L) {
     if (L == NULL) {
         return false;
@@ -1191,10 +1245,12 @@ bool InitCLinkList(CLinkList *L) {
     return true;
 }
 
+// 检查头结点的 next 是否指回自身，以此判断空表。
 bool CListEmpty(CLinkList L) {
     return L != NULL && L->next == L;
 }
 
+// 沿环计数，回到头结点时结束。
 int CListLength(CLinkList L) {
     if (L == NULL) {
         return 0;
@@ -1212,6 +1268,7 @@ int CListLength(CLinkList L) {
 #### 循环单链表定位与增删改查
 
 ```cpp
+// 沿环按位序定位结点，绕回头结点时判定超界。
 LNode *CNodeAt(CLinkList L, int i) {
     if (L == NULL || i < 0) {
         return NULL;
@@ -1226,6 +1283,7 @@ LNode *CNodeAt(CLinkList L, int i) {
     return p;                     // i == 0 返回头结点
 }
 
+// 读取循环单链表的第 i 个数据元素。
 bool CGet(CLinkList L, int i, ElemType *value) {
     if (i < 1 || value == NULL) {
         return false;
@@ -1238,6 +1296,7 @@ bool CGet(CLinkList L, int i, ElemType *value) {
     return true;
 }
 
+// 沿环按值查找首次命中的位序，绕完仍未找到则返回 0。
 int CLocate(CLinkList L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -1251,6 +1310,7 @@ int CLocate(CLinkList L, ElemType value) {
     return 0;
 }
 
+// 修改循环单链表的第 i 个数据元素。
 bool CSet(CLinkList L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -1263,6 +1323,7 @@ bool CSet(CLinkList L, int i, ElemType value) {
     return true;
 }
 
+// 定位前驱，在循环单链表的第 i 个位置插入。
 bool CInsert(CLinkList L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -1280,11 +1341,13 @@ bool CInsert(CLinkList L, int i, ElemType value) {
     return true;
 }
 
+// 删除循环单链表的第 i 个数据结点，并带回被删值。
 bool CDelete(CLinkList L, int i, ElemType *value) {
     if (i < 1 || value == NULL) {
         return false;
     }
     LNode *p = CNodeAt(L, i - 1);
+    // 后继若是头结点，说明该位序没有数据可删。
     if (p == NULL || p->next == L) {
         return false;
     }
@@ -1301,6 +1364,7 @@ bool CDelete(CLinkList L, int i, ElemType *value) {
 #### 循环单链表遍历、清空与销毁
 
 ```cpp
+// 从首元结点开始输出，回到头结点时结束。
 void CPrint(CLinkList L) {
     if (L == NULL) {
         return;
@@ -1311,6 +1375,7 @@ void CPrint(CLinkList L) {
     printf("\n");
 }
 
+// 释放环中的数据结点，让头结点重新指向自身。
 void CClear(CLinkList L) {
     if (L == NULL) {
         return;
@@ -1324,6 +1389,7 @@ void CClear(CLinkList L) {
     L->next = L;
 }
 
+// 释放循环单链表的所有结点，并将头指针置空。
 void DestroyCLinkList(CLinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -1349,6 +1415,7 @@ void DestroyCLinkList(CLinkList *L) {
 下面把两表连接为 A 在前、B 在后，保留 A 头结点、释放 B 头结点。**此函数参数是尾指针变量的地址，与上面的头指针接口不同。**
 
 ```cpp
+// 利用两个尾指针把循环单链表 B 接到 A 的末尾。
 // 前置条件：两个有效且互不共享结点的带头结点循环单链表。
 // 成功后 *tailA 为结果尾指针，*tailB 置 NULL。
 bool CConcatTails(CLinkList *tailA, CLinkList *tailB) {
@@ -1383,6 +1450,7 @@ bool CConcatTails(CLinkList *tailA, CLinkList *tailB) {
 ```cpp
 typedef DNode *CDLinkList;
 
+// 建立空循环双链表，让头结点的前驱和后继都指向自身。
 bool InitCDLinkList(CDLinkList *L) {
     if (L == NULL) {
         return false;
@@ -1396,6 +1464,7 @@ bool InitCDLinkList(CDLinkList *L) {
     return true;
 }
 
+// 在 p 后插入新结点，并更新两侧的双向链接。
 // p 是本表中的有效结点，允许 p 为头结点。
 bool CDInsertAfter(CDLinkList L, DNode *p, ElemType value) {
     if (L == NULL || p == NULL) {
@@ -1413,6 +1482,7 @@ bool CDInsertAfter(CDLinkList L, DNode *p, ElemType value) {
     return true;
 }
 
+// 摘除给定数据结点，让它的前驱和后继重新相连。
 // p 是本表中的有效数据结点，显式拒绝删除头结点。
 bool CDDeleteNode(CDLinkList L, DNode *p, ElemType *value) {
     if (L == NULL || p == NULL || p == L || value == NULL) {
@@ -1425,6 +1495,7 @@ bool CDDeleteNode(CDLinkList L, DNode *p, ElemType *value) {
     return true;
 }
 
+// 从尾结点沿 prior 逆向输出，直到回到头结点。
 void CDPrintReverse(CDLinkList L) {
     if (L == NULL) {
         return;
@@ -1435,6 +1506,7 @@ void CDPrintReverse(CDLinkList L) {
     printf("\n");
 }
 
+// 释放所有数据结点，将头结点恢复为空环。
 void CDClear(CDLinkList L) {
     if (L == NULL) {
         return;
@@ -1449,6 +1521,7 @@ void CDClear(CDLinkList L) {
     L->prior = L;
 }
 
+// 释放循环双链表的所有结点，并将头指针置空。
 void DestroyCDLinkList(CDLinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -1491,7 +1564,7 @@ enum {
 
 typedef struct {
     ElemType data;
-    int next;
+    int next;  // 后继结点在结点数组中的下标。
 } StaticNode;
 
 typedef struct {
@@ -1500,6 +1573,7 @@ typedef struct {
     int length;
 } StaticList;
 
+// 建立空的主链，并将空闲槽串成备用链。
 void InitStaticList(StaticList *L) {
     L->node[STATIC_HEAD].next = STATIC_NULL;
     L->freeHead = 1;
@@ -1528,6 +1602,7 @@ int StaticAlloc(StaticList *L) {
     return k;
 }
 
+// 把摘下的空闲槽归还到备用链表头。
 // 内部函数：k 为不再属于主链的有效数据槽，不能为头结点。
 void StaticFree(StaticList *L, int k) {
     L->node[k].next = L->freeHead;
@@ -1552,6 +1627,7 @@ int StaticNodeAt(const StaticList *L, int i) {
     return k;
 }
 
+// 按位序读取静态链表的第 i 个数据元素。
 bool StaticGet(const StaticList *L, int i, ElemType *value) {
     if (i < 1 || value == NULL) {
         return false;
@@ -1564,6 +1640,7 @@ bool StaticGet(const StaticList *L, int i, ElemType *value) {
     return true;
 }
 
+// 沿游标按值查找首次匹配的位序，未命中返回 0。
 int StaticLocate(const StaticList *L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -1578,6 +1655,7 @@ int StaticLocate(const StaticList *L, ElemType value) {
     return 0;
 }
 
+// 通过游标找到第 i 个数据槽并改写它的值。
 bool StaticSet(StaticList *L, int i, ElemType value) {
     if (i < 1) {
         return false;
@@ -1596,6 +1674,7 @@ bool StaticSet(StaticList *L, int i, ElemType value) {
 #### 静态链表插入与删除
 
 ```cpp
+// 从备用链申请一个槽，插入主链的第 i 个位置。
 bool StaticInsert(StaticList *L, int i, ElemType value) {
     if (L == NULL || i < 1 || i > L->length + 1) {
         return false;
@@ -1606,12 +1685,13 @@ bool StaticInsert(StaticList *L, int i, ElemType value) {
         return false;
     }
     L->node[k].data = value;
-    L->node[k].next = L->node[prev].next;
+    L->node[k].next = L->node[prev].next;  // 新槽先接上原后继。
     L->node[prev].next = k;
     ++L->length;
     return true;
 }
 
+// 摘下主链的第 i 个槽，带回被删值并回收该槽。
 bool StaticDelete(StaticList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i < 1 || i > L->length) {
         return false;
@@ -1619,12 +1699,13 @@ bool StaticDelete(StaticList *L, int i, ElemType *value) {
     int prev = StaticNodeAt(L, i - 1);
     int k = L->node[prev].next;
     *value = L->node[k].data;
-    L->node[prev].next = L->node[k].next;
+    L->node[prev].next = L->node[k].next;  // 先摘下数据槽，再归还备用链。
     StaticFree(L, k);
     --L->length;
     return true;
 }
 
+// 将主链上的数据槽逐个归还备用链，保留头槽。
 void StaticClear(StaticList *L) {
     int k = L->node[STATIC_HEAD].next;
     while (k != STATIC_NULL) {

@@ -40,7 +40,8 @@
 <td>按学号顺序组织的学生记录及其前后关系</td>
 </tr>
 </tbody></table>
-<pre><code class="language-cpp">typedef struct {
+<pre><code class="language-cpp">// 学生成绩记录，学号和分数是这条记录的两个数据项。
+typedef struct {
     int id;
     int score;
 } Student;
@@ -141,9 +142,10 @@
 <p><strong>典型特点：</strong> 支持按下标随机访问；通常需要一段连续空间。中间位置的插入、删除通常需要移动元素，具体代价还要看位置和实现。</p>
 <h4 id="section-topic-10" tabindex="-1">链式存储</h4>
 <p>元素存放在结点中，通过指针或其他链接信息表示关系。结点在内存中的位置可以不连续。</p>
-<pre><code class="language-cpp">typedef struct Node {
+<pre><code class="language-cpp">// 单链表的结点，存放一个数据元素和指向后继的链接。
+typedef struct Node {
     int data;
-    struct Node *next;
+    struct Node *next;  // 尾结点的 next 为空。
 } Node;
 </code></pre>
 <p><code>data</code> 是数据域，<code>next</code> 是链接信息。<code>next</code> 所保存的联系属于存储表示，不改变线性表的逻辑关系。</p>
@@ -303,9 +305,8 @@
 </tbody></table>
 <p>正确性是前提；评价效率时要在相同的问题要求和分析口径下比较。时间更省与空间更省之间可能存在取舍。</p>
 <h4 id="section-topic-20" tabindex="-1">函数示例与接口约定</h4>
-<pre><code class="language-cpp">// 前置条件：n &gt;= 0；n &gt; 0 时 a 指向至少 n 个有效元素。
-// 返回第一次出现 key 的下标；找不到时返回 -1。
-// 不修改 a；下标从 0 开始。
+<pre><code class="language-cpp">// 顺序查找 key，返回首次命中的下标，查找失败返回 -1。
+// 只读取数组。下标从 0 开始，n &gt;= 0，且 n &gt; 0 时 a 至少有 n 个有效元素。
 int FindFirst(const int a[], int n, int key) {
     for (int i = 0; i &lt; n; ++i) {
         if (a[i] == key) {
@@ -429,12 +430,13 @@ T_{\mathrm{worst}}(n)=\max_{x\in I_n}T(x)</annotation></semantics></math></span>
 <p>先确定输入类型，再计算次数，最后取阶。不要把“平均情况”理解成任选一个看起来普通的输入。</p>
 <h3 id="section-topic-31" tabindex="-1">循环复杂度的典型例题</h3>
 <h4 id="section-topic-32" tabindex="-1">常数次与线性扫描</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 1，a 指向至少 n 个元素。
+<pre><code class="language-cpp">// 读取数组首元素。n &gt;= 1，且 a 至少有 n 个有效元素。
 int ReadFirst(const int a[], int n) {
     return a[0];
 }
 
-// 条件：n &gt;= 0，a 指向相应有效区间。
+// 从头到尾扫描数组，返回前 n 个元素的和。
+// n &gt;= 0，且 n &gt; 0 时 a 至少有 n 个有效元素。
 long long SumArray(const int a[], int n) {
     long long sum = 0;
     for (int i = 0; i &lt; n; ++i) {
@@ -449,10 +451,11 @@ long long SumArray(const int a[], int n) {
 <li>两者辅助空间均为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(1)</annotation></semantics></math></span>；数组参数本身不会复制整段输入数组。</li>
 </ul>
 <h4 id="section-topic-33" tabindex="-1">三角形嵌套循环</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0；count 统计 count++ 的执行次数。
+<pre><code class="language-cpp">// 统计满足 0 &lt;= j &lt; i &lt; n 的下标对个数。n &gt;= 0。
 long long CountPairs(int n) {
     long long count = 0;
     for (int i = 0; i &lt; n; ++i) {
+        // 固定 i 后，内层恰好计入 i 对。
         for (int j = 0; j &lt; i; ++j) {
             ++count;
         }
@@ -465,11 +468,11 @@ long long CountPairs(int n) {
 <p>时间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(n^2)</annotation></semantics></math></span>，辅助空间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(1)</annotation></semantics></math></span>。</p>
 <p><strong>易错点：</strong> 内层不能统一写成执行 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> 次；虽然这样可估计出同一上界，但得不到精确频度。</p>
 <h4 id="section-topic-34" tabindex="-1">倍增或折半循环</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0。
+<pre><code class="language-cpp">// 统计把 n 连续折半直到不大于 1 的次数。n &gt;= 0。
 int CountHalvings(int n) {
     int count = 0;
     while (n &gt; 1) {
-        n /= 2;
+        n /= 2;  // 整数除法舍去余数。
         ++count;
     }
     return count;
@@ -478,11 +481,11 @@ int CountHalvings(int n) {
 <p>对 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge1</annotation></semantics></math></span>，循环执行 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌊</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\log_2n\rfloor</annotation></semantics></math></span> 次。因为每次将规模除以 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span>，经过 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> 次后规模约为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi mathvariant="normal">/</mi><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">n/2^k</annotation></semantics></math></span>，达到常量规模时 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">k=\Theta(\log n)</annotation></semantics></math></span>。</p>
 <p><strong>迁移：</strong> <code>i *= 2</code>、<code>i *= 3</code> 或规模每次除以固定常数 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b&gt;1</annotation></semantics></math></span>，通常也是对数次。实际编码时，倍增变量要注意整数溢出。</p>
 <h4 id="section-topic-35" tabindex="-1">线性外层与对数内层</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0。
+<pre><code class="language-cpp">// 从 n 开始重复做 n 轮折半，统计折半操作的总次数。n &gt;= 0。
 long long CountRepeatedHalvings(int n) {
     long long count = 0;
     for (int i = 0; i &lt; n; ++i) {
-        int j = n;                 // 每轮外层都会重新赋值
+        int j = n;  // 每轮外层都从 n 重新开始。
         while (j &gt; 1) {
             j /= 2;
             ++count;
@@ -494,7 +497,8 @@ long long CountRepeatedHalvings(int n) {
 <p>基本操作频度为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false">⌊</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">n\lfloor\log_2n\rfloor</annotation></semantics></math></span>，时间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(n\log n)</annotation></semantics></math></span>。</p>
 <p><strong>判断关键：</strong> <code>j</code> 在外层循环内部重新初始化，每轮都完整执行对数次内层循环。</p>
 <h4 id="section-topic-36" tabindex="-1">几何级数型嵌套</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 1；理论计数时假定整数范围足够。
+<pre><code class="language-cpp">// 统计大小为 1、2、4 等且不超过 n 的各块所含的元素总数。
+// n &gt;= 1，理论计数时假定整数范围足够。
 long long CountGeometricBlocks(int n) {
     long long count = 0;
     long long size = 1;
@@ -502,7 +506,7 @@ long long CountGeometricBlocks(int n) {
         for (long long j = 0; j &lt; size; ++j) {
             ++count;
         }
-        size *= 2;
+        size *= 2;  // 下一块的大小翻倍。
     }
     return count;
 }
@@ -512,10 +516,10 @@ long long CountGeometricBlocks(int n) {
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><msup><mn>2</mn><mi>k</mi></msup><mo>=</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>=</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(n)=1+2+\cdots+2^k=2^{k+1}-1=\Theta(n)</annotation></semantics></math></span></div>
 <p><strong>易错点：</strong> 不能用“外层 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">\log n</annotation></semantics></math></span>，内层最大 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span>”直接断言紧确阶为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>log</mi><mo>⁡</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\log n</annotation></semantics></math></span>。这样只得到较松的上界。</p>
 <h4 id="section-topic-37" tabindex="-1">共享变量型嵌套</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0。
+<pre><code class="language-cpp">// 统计多轮外层循环共同推进 j 时，内层的累计执行次数。n &gt;= 0。
 long long CountSharedProgress(int n) {
     long long count = 0;
-    int j = 0;                     // 只初始化一次
+    int j = 0;  // 内层进度由各轮共享，只初始化一次。
     for (int i = 0; i &lt; n; ++i) {
         while (j &lt; n) {
             ++j;
@@ -528,13 +532,13 @@ long long CountSharedProgress(int n) {
 <p><code>j</code> 只从 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span> 增长到 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> 一次，<code>++count</code> 总共执行 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> 次。计入外层循环本身，总时间仍为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(n)</annotation></semantics></math></span>。</p>
 <p><strong>判断关键：</strong> 内层进度没有在每轮外层重新开始。两层循环的书写形式不决定二次复杂度。</p>
 <h4 id="section-topic-38" tabindex="-1">累加达到阈值</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 1。
+<pre><code class="language-cpp">// 从 1 开始累加连续整数，返回和首次达到或超过 n 时的项数。n &gt;= 1。
 long long StepsToReach(long long n) {
     long long step = 0;
     long long total = 0;
     while (total &lt; n) {
         ++step;
-        total += step;
+        total += step;  // step 是本轮加上的数，也是已累加的项数。
     }
     return step;
 }
@@ -559,11 +563,12 @@ long long StepsToReach(long long n) {
 </ol>
 <p>时间分析要统计整个递归展开过程中的工作。空间分析要统计同一时刻尚未返回的调用及其占用空间。</p>
 <h4 id="section-topic-41" tabindex="-1">每次减少一个元素</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0；a 指向相应有效区间。
+<pre><code class="language-cpp">// 递归求数组前 n 个元素的和。n &gt;= 0，且 n &gt; 0 时 a 至少有 n 个有效元素。
 long long SumRecursive(const int a[], int n) {
     if (n == 0) {
-        return 0;
+        return 0;  // 空区间的和为 0，递归到此结束。
     }
+    // 先求前 n - 1 项的和，再加上最后一项。
     return SumRecursive(a, n - 1) + a[n - 1];
 }
 </code></pre>
@@ -571,23 +576,24 @@ long long SumRecursive(const int a[], int n) {
 <p>最大调用深度为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math></span>，每层保存常数个参数和局部状态，辅助空间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(n)</annotation></semantics></math></span>。</p>
 <p><strong>易错点：</strong> 没有显式申请数组，不代表辅助空间为常数；递归调用栈也占空间。</p>
 <h4 id="section-topic-42" tabindex="-1">每次规模折半</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 1。
+<pre><code class="language-cpp">// 递归统计从 n 折半到 1 所需的次数。n &gt;= 1。
 int HalvingDepth(int n) {
     if (n &lt;= 1) {
         return 0;
     }
-    return 1 + HalvingDepth(n / 2);
+    return 1 + HalvingDepth(n / 2);  // 本层折半一次，加上后续的次数。
 }
 </code></pre>
 <div class="note-formula"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>T</mi><mo stretchy="false">(</mo><mo stretchy="false">⌊</mo><mi>n</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌋</mo><mo stretchy="false">)</mo><mo>+</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T(n)=T(\lfloor n/2\rfloor)+\Theta(1)=\Theta(\log n)</annotation></semantics></math></span></div>
 <p>每层常数空间，调用深度 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log n)</annotation></semantics></math></span>，辅助空间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log n)</annotation></semantics></math></span>。</p>
 <p>循环版 <code>CountHalvings</code> 与此例有同阶时间，但循环版辅助空间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(1)</annotation></semantics></math></span>。</p>
 <h4 id="section-topic-43" tabindex="-1">两个减一子调用</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0；用于展示重复递归的代价。
+<pre><code class="language-cpp">// 统计整个递归过程的调用次数，包含当前调用。n &gt;= 0。
 long long CountBinaryRecursion(int n) {
     if (n == 0) {
-        return 1;
+        return 1;  // 只计这次到达终止条件的调用。
     }
+    // 相同规模的两个子调用分别执行。
     long long left = CountBinaryRecursion(n - 1);
     long long right = CountBinaryRecursion(n - 1);
     return left + right + 1;
@@ -660,11 +666,11 @@ long long CountBinaryRecursion(int n) {
 </ul>
 <p>空间取的是执行过程中<strong>同时占用的峰值</strong>，不能把已经释放、之后重复使用的空间逐次相加。</p>
 <h4 id="section-topic-47" tabindex="-1">原地逆置示例</h4>
-<pre><code class="language-cpp">// 条件：n &gt;= 0；a 指向相应有效区间。
-// 直接修改原数组。
+<pre><code class="language-cpp">// 原地逆置数组的前 n 项。n &gt;= 0，且 n &gt; 0 时 a 至少有 n 个有效元素。
 void ReverseInPlace(int a[], int n) {
     int left = 0;
     int right = n - 1;
+    // 交换两端后让两指针向内移动，直到相遇或交错。
     while (left &lt; right) {
         int temp = a[left];
         a[left] = a[right];

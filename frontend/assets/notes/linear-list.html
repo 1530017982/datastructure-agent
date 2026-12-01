@@ -174,21 +174,25 @@ typedef int ElemType;
 
 typedef struct {
     ElemType data[SQ_CAPACITY];
-    int length;
+    int length;  // 当前有效元素数。
 } SqList;
 
+// 初始化静态顺序表，将有效长度设为 0。
 void InitSqList(SqList *L) {
     L-&gt;length = 0;
 }
 
+// 返回顺序表的有效元素个数。
 int SqLength(const SqList *L) {
     return L-&gt;length;
 }
 
+// 判断顺序表的有效长度是否为 0。
 bool SqEmpty(const SqList *L) {
     return L-&gt;length == 0;
 }
 
+// 清空顺序表，将有效长度置零。
 void SqClear(SqList *L) {
     L-&gt;length = 0;
 }
@@ -199,9 +203,10 @@ void SqClear(SqList *L) {
 <pre><code class="language-cpp">typedef struct {
     ElemType *data;
     int length;
-    int capacity;
+    int capacity;  // 已分配的槽位数。
 } DynamicSqList;
 
+// 按给定容量申请存储空间，建立空的动态顺序表。
 bool InitDynamicSqList(DynamicSqList *L, int initialCapacity) {
     if (L == NULL || initialCapacity &lt;= 0) {
         return false;
@@ -217,6 +222,7 @@ bool InitDynamicSqList(DynamicSqList *L, int initialCapacity) {
     return true;
 }
 
+// 将动态顺序表的容量扩到至少 newCapacity。
 // 前置条件：L 已成功初始化。
 // 申请新连续空间，复制有效元素，成功后再释放旧空间。
 bool DynamicReserve(DynamicSqList *L, int newCapacity) {
@@ -240,6 +246,7 @@ bool DynamicReserve(DynamicSqList *L, int newCapacity) {
     return true;
 }
 
+// 释放动态顺序表的数组空间，并重置表的状态。
 void DestroyDynamicSqList(DynamicSqList *L) {
     if (L == NULL) {
         return;
@@ -259,14 +266,16 @@ void DestroyDynamicSqList(DynamicSqList *L) {
 </ul>
 <h4 id="section-2-2-2" tabindex="-1">2.2.2 顺序表上基本操作的实现</h4>
 <h5>顺序表按位查找、按值查找与修改</h5>
-<pre><code class="language-cpp">bool SqGet(const SqList *L, int i, ElemType *value) {
+<pre><code class="language-cpp">// 按位序读取第 i 个元素，通过 value 带回。
+bool SqGet(const SqList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i &lt; 1 || i &gt; L-&gt;length) {
         return false;
     }
-    *value = L-&gt;data[i - 1];
+    *value = L-&gt;data[i - 1];  // 位序 i 对应数组下标 i - 1。
     return true;
 }
 
+// 按值顺序查找，返回首次命中的位序，未命中返回 0。
 int SqLocate(const SqList *L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -279,6 +288,7 @@ int SqLocate(const SqList *L, ElemType value) {
     return 0;
 }
 
+// 将顺序表第 i 个元素改为 value。
 bool SqSet(SqList *L, int i, ElemType value) {
     if (L == NULL || i &lt; 1 || i &gt; L-&gt;length) {
         return false;
@@ -289,7 +299,8 @@ bool SqSet(SqList *L, int i, ElemType value) {
 </code></pre>
 <p>按位读取和修改 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>；无序表按值查找最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。只有在元素满足有序等条件时，才可采用相应的更高效查找算法。</p>
 <h5>顺序表插入</h5>
-<pre><code class="language-cpp">bool SqInsert(SqList *L, int i, ElemType value) {
+<pre><code class="language-cpp">// 在静态顺序表的第 i 个位置插入 value。
+bool SqInsert(SqList *L, int i, ElemType value) {
     if (L == NULL || i &lt; 1 || i &gt; L-&gt;length + 1) {
         return false;
     }
@@ -315,7 +326,8 @@ bool SqSet(SqList *L, int i, ElemType value) {
 <p><strong>例：</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>20</mn><mo separator="true">,</mo><mn>30</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(10,20,30)</annotation></semantics></math></span> 在位序 2 插入 15：先把 30 移到下标 3，再把 20 移到下标 2，最后写入 <code>data[1] = 15</code>。</p>
 <p><strong>易错点：</strong> 从前向后右移会覆盖数据；插入前必须检查容量。</p>
 <h5>动态顺序表插入</h5>
-<pre><code class="language-cpp">// 前置条件：L 已成功初始化。
+<pre><code class="language-cpp">// 在动态顺序表的第 i 个位置插入 value，容量不足时先扩容。
+// 前置条件：L 已成功初始化。
 bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
     if (L == NULL || i &lt; 1 || i &gt; L-&gt;length + 1) {
         return false;
@@ -339,7 +351,8 @@ bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
 <p>读、查、删、改的数组操作逻辑与静态顺序表相同，容量检查改用 <code>capacity</code>。不要把 <code>DynamicSqList *</code> 强制转换成 <code>SqList *</code> 来复用函数，二者的结构布局不同。</p>
 <p><strong>扩容考点：</strong> 尾插遇到扩容，单次代价可为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>；若始终按倍增容量扩容，连续尾插的均摊代价可为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。这是补充分析，不能据此把一次扩容写成常数时间。</p>
 <h5>顺序表删除</h5>
-<pre><code class="language-cpp">bool SqDelete(SqList *L, int i, ElemType *value) {
+<pre><code class="language-cpp">// 删除顺序表的第 i 个元素，通过 value 带回被删值。
+bool SqDelete(SqList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i &lt; 1 || i &gt; L-&gt;length) {
         return false;
     }
@@ -360,7 +373,8 @@ bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
 </ul>
 <p><strong>易错点：</strong> 保存被删元素应在覆盖之前；末尾旧值不必清零，减小表长就使它离开有效区间。</p>
 <h5>顺序表遍历与基本操作复杂度</h5>
-<pre><code class="language-cpp">void SqPrint(const SqList *L) {
+<pre><code class="language-cpp">// 从表头到表尾输出所有有效元素。
+void SqPrint(const SqList *L) {
     if (L == NULL) {
         return;
     }
@@ -420,7 +434,8 @@ bool DynamicInsert(DynamicSqList *L, int i, ElemType value) {
 <h5>顺序表常见算法：逆置与区间删除</h5>
 <p><a class="secondary page-link" href="#workbench?algorithm=array-list-reverse">进入顺序表逆置工作台 →</a>
 <a class="secondary page-link" href="#workbench?algorithm=array-list-delete-range">进入顺序表区间删除工作台 →</a></p>
-<pre><code class="language-cpp">void SqReverse(SqList *L) {
+<pre><code class="language-cpp">// 从两端向中间交换，原地逆置顺序表。
+void SqReverse(SqList *L) {
     int left = 0;
     int right = L-&gt;length - 1;
     while (left &lt; right) {
@@ -437,7 +452,7 @@ bool SqEraseRange(SqList *L, ElemType low, ElemType high) {
     if (L == NULL || low &gt; high) {
         return false;
     }
-    int write = 0;
+    int write = 0;  // 下一个保留元素要写入的位置。
     for (int read = 0; read &lt; L-&gt;length; ++read) {
         if (L-&gt;data[read] &lt; low || L-&gt;data[read] &gt; high) {
             L-&gt;data[write++] = L-&gt;data[read];
@@ -451,7 +466,8 @@ bool SqEraseRange(SqList *L, ElemType low, ElemType high) {
 <p><strong>例：</strong> 对 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(4,1,5,2,8)</annotation></semantics></math></span> 删除闭区间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2,5]</annotation></semantics></math></span>，保留 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,8)</annotation></semantics></math></span>。读下标扫描原表，写下标只在保留元素时前进。</p>
 <p><strong>考点：</strong> 删除多个元素时，反复调用单次删除可能造成重复移动，最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></span>；一次扫描集中压缩可以做到 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。</p>
 <h5>顺序表常见算法：有序去重与合并</h5>
-<pre><code class="language-cpp">// 前置条件：L 非空指针，元素按非递减次序排列。
+<pre><code class="language-cpp">// 原地删除有序顺序表中的重复值，每个值只保留一项。
+// 前置条件：L 非空指针，元素按非递减次序排列。
 void SqUniqueSorted(SqList *L) {
     if (L-&gt;length &lt;= 1) {
         return;
@@ -503,9 +519,10 @@ bool SqMergeSorted(const SqList *A, const SqList *B, SqList *C) {
 <p>每个结点包含数据域和指向后继的指针域。逻辑次序由链接表示，结点地址不要求连续。</p>
 <pre><code class="language-cpp">typedef struct LNode {
     ElemType data;
-    struct LNode *next;
+    struct LNode *next;  // 指向后继结点。
 } LNode, *LinkList;
 
+// 申请一个单链表结点，写入数据并把后继置空。
 LNode *NewLNode(ElemType value) {
     LNode *p = (LNode *)malloc(sizeof(LNode));
     if (p == NULL) {
@@ -549,7 +566,8 @@ LNode *NewLNode(ElemType value) {
 </ul>
 <p><strong>作用：</strong> 带头结点后，首位置插入、删除也可以统一为“修改前驱结点的链接”，无需单独修改头指针。</p>
 <h5>单链表初始化</h5>
-<pre><code class="language-cpp">bool InitLinkList(LinkList *L) {
+<pre><code class="language-cpp">// 申请头结点，建立带头结点的空单链表。
+bool InitLinkList(LinkList *L) {
     if (L == NULL) {
         return false;
     }
@@ -561,7 +579,8 @@ LNode *NewLNode(ElemType value) {
 </code></pre>
 <p><strong>指针层次：</strong> <code>L</code> 是输出参数，<code>*L</code> 才是调用者的头指针。若仅按值传入一个空头指针并在函数内给它赋值，不能改变调用者的指针变量。</p>
 <h5>不带头结点时的首位置操作</h5>
-<pre><code class="language-cpp">// 这里的 *L 直接指向首元结点，空表时为 NULL。
+<pre><code class="language-cpp">// 在无头结点的单链表首位插入新结点。
+// 这里的 *L 直接指向首元结点，空表时为 NULL。
 bool HeadlessPushFront(LinkList *L, ElemType value) {
     if (L == NULL) {
         return false;
@@ -570,11 +589,12 @@ bool HeadlessPushFront(LinkList *L, ElemType value) {
     if (s == NULL) {
         return false;
     }
-    s-&gt;next = *L;
+    s-&gt;next = *L;  // 先接回原链，再更新头指针。
     *L = s;
     return true;
 }
 
+// 删除无头结点单链表的首元结点，并带回被删值。
 bool HeadlessPopFront(LinkList *L, ElemType *value) {
     if (L == NULL || *L == NULL || value == NULL) {
         return false;
@@ -603,6 +623,7 @@ LNode *LinkNodeAt(LinkList L, int i) {
     return p;
 }
 
+// 读取单链表的第 i 个数据元素。
 bool LinkGet(LinkList L, int i, ElemType *value) {
     if (i &lt; 1 || value == NULL) {
         return false;
@@ -615,6 +636,7 @@ bool LinkGet(LinkList L, int i, ElemType *value) {
     return true;
 }
 
+// 定位第 i 个数据结点并改写它的值。
 bool LinkSet(LinkList L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -630,7 +652,8 @@ bool LinkSet(LinkList L, int i, ElemType value) {
 <p>定位第 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> 个数据结点需要沿链接走 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> 步，最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。已持有该数据结点的有效指针时，直接读写其数据域为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。</p>
 <p><strong>易错点：</strong> <code>L + i</code> 是地址运算，不是“沿链表走到第 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> 个结点”。链表没有顺序表那样的按位随机访问能力。</p>
 <h5>单链表按值查找</h5>
-<pre><code class="language-cpp">int LinkLocate(LinkList L, ElemType value) {
+<pre><code class="language-cpp">// 从首元结点开始按值查找，未命中返回 0。
+int LinkLocate(LinkList L, ElemType value) {
     if (L == NULL) {
         return 0;
     }
@@ -649,7 +672,8 @@ bool LinkSet(LinkList L, int i, ElemType value) {
 <p>最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。若接口要求返回结点地址，可在命中时返回 <code>p</code>，失败返回 <code>NULL</code>，但不能把位序和指针混为同一种返回值。</p>
 <h5 id="linked-list-insert" tabindex="-1">单链表后插与按位插入</h5>
 <p><a class="secondary page-link" href="#workbench?algorithm=singly-linked-list-insert">进入单链表插入工作台 →</a></p>
-<pre><code class="language-cpp">// 前置条件：p 是目标单链表中的有效结点，可为头结点。
+<pre><code class="language-cpp">// 在给定结点 p 后面插入新结点。
+// 前置条件：p 是目标单链表中的有效结点，可为头结点。
 bool LinkInsertAfter(LNode *p, ElemType value) {
     if (p == NULL) {
         return false;
@@ -663,6 +687,7 @@ bool LinkInsertAfter(LNode *p, ElemType value) {
     return true;
 }
 
+// 先找到第 i 个位置的前驱，再在它后面插入。
 bool LinkInsert(LinkList L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -685,17 +710,19 @@ bool LinkInsert(LinkList L, int i, ElemType value) {
 <p><strong>易错点：</strong> 若先执行 <code>p-&gt;next = s</code>，再写 <code>s-&gt;next = p-&gt;next</code>，会让 <code>s</code> 指向自己，并丢失原来的后继链。</p>
 <h5 id="linked-list-delete" tabindex="-1">单链表删除后继与按位删除</h5>
 <p><a class="secondary page-link" href="#workbench?algorithm=singly-linked-list-delete">进入单链表删除工作台 →</a></p>
-<pre><code class="language-cpp">bool LinkDeleteAfter(LNode *p, ElemType *value) {
+<pre><code class="language-cpp">// 删除 p 的后继结点，并通过 value 带回被删值。
+bool LinkDeleteAfter(LNode *p, ElemType *value) {
     if (p == NULL || p-&gt;next == NULL || value == NULL) {
         return false;
     }
     LNode *q = p-&gt;next;
     *value = q-&gt;data;
-    p-&gt;next = q-&gt;next;
+    p-&gt;next = q-&gt;next;  // 先绕过 q，再释放 q。
     free(q);
     return true;
 }
 
+// 先定位前驱，再删除单链表的第 i 个数据结点。
 bool LinkDelete(LinkList L, int i, ElemType *value) {
     if (i &lt; 1 || value == NULL) {
         return false;
@@ -719,7 +746,7 @@ bool LinkInsertBeforeByCopy(LNode *p, ElemType value) {
     }
     s-&gt;next = p-&gt;next;
     p-&gt;next = s;
-    p-&gt;data = value;
+    p-&gt;data = value;  // 原值已复制到新后继。
     return true;
 }
 
@@ -730,7 +757,7 @@ bool LinkDeleteKnownByCopy(LNode *p, ElemType *value) {
     }
     LNode *q = p-&gt;next;
     *value = p-&gt;data;
-    p-&gt;data = q-&gt;data;
+    p-&gt;data = q-&gt;data;  // 后继的值前移，随后释放后继结点。
     p-&gt;next = q-&gt;next;
     free(q);
     return true;
@@ -744,7 +771,8 @@ bool LinkDeleteKnownByCopy(LNode *p, ElemType *value) {
 <li>要真正删除给定结点，一般仍需从头查找它的前驱，最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。</li>
 </ul>
 <h5>单链表长度、遍历、清空与销毁</h5>
-<pre><code class="language-cpp">int LinkLength(LinkList L) {
+<pre><code class="language-cpp">// 从首元结点开始计数，返回数据结点个数。
+int LinkLength(LinkList L) {
     if (L == NULL) {
         return 0;
     }
@@ -755,10 +783,12 @@ bool LinkDeleteKnownByCopy(LNode *p, ElemType *value) {
     return n;
 }
 
+// 检查头结点的后继，判断单链表是否为空。
 bool LinkEmpty(LinkList L) {
     return L != NULL &amp;&amp; L-&gt;next == NULL;
 }
 
+// 沿 next 依次输出单链表的数据元素。
 void LinkPrint(LinkList L) {
     if (L == NULL) {
         return;
@@ -769,6 +799,7 @@ void LinkPrint(LinkList L) {
     printf(&quot;\n&quot;);
 }
 
+// 释放所有数据结点，保留头结点。
 void LinkClear(LinkList L) {
     if (L == NULL) {
         return;
@@ -782,6 +813,7 @@ void LinkClear(LinkList L) {
     L-&gt;next = NULL;
 }
 
+// 释放数据结点和头结点，将头指针置空。
 void DestroyLinkList(LinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -793,7 +825,8 @@ void DestroyLinkList(LinkList *L) {
 </code></pre>
 <p>本页单链表没有维护额外长度字段，求长度为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>；若维护并正确更新长度字段，可以 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span> 取得长度。清空、销毁都需要逐一释放数据结点，时间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。</p>
 <h5>头插法与尾插法建表</h5>
-<pre><code class="language-cpp">// 前置条件：L 是已初始化的空表；n &gt;= 0。
+<pre><code class="language-cpp">// 用头插法建表，得到与输入相反的次序。
+// 前置条件：L 是已初始化的空表；n &gt;= 0。
 // 申请失败时清除本次已建结点，使 L 恢复为空表。
 bool LinkBuildHead(LinkList L, const ElemType a[], int n) {
     if (L == NULL || L-&gt;next != NULL || n &lt; 0 || (n &gt; 0 &amp;&amp; a == NULL)) {
@@ -808,6 +841,7 @@ bool LinkBuildHead(LinkList L, const ElemType a[], int n) {
     return true;
 }
 
+// 用尾插法建表，保留输入次序。
 bool LinkBuildTail(LinkList L, const ElemType a[], int n) {
     if (L == NULL || L-&gt;next != NULL || n &lt; 0 || (n &gt; 0 &amp;&amp; a == NULL)) {
         return false;
@@ -890,7 +924,8 @@ bool LinkBuildTail(LinkList L, const ElemType a[], int n) {
 <p>以上常见迭代操作辅助空间为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>，新申请的数据结点属于结果链表本身的存储空间。</p>
 <h5>单链表常见算法：原地逆置</h5>
 <p><a class="secondary page-link" href="#workbench?algorithm=singly-linked-list-reverse">进入单链表逆置工作台 →</a></p>
-<pre><code class="language-cpp">// 带头结点，头结点保留；原数据结点重新链接。
+<pre><code class="language-cpp">// 原地逆置单链表的数据结点。
+// 带头结点，头结点保留；原数据结点重新链接。
 void LinkReverse(LinkList L) {
     if (L == NULL) {
         return;
@@ -909,7 +944,8 @@ void LinkReverse(LinkList L) {
 <p>每轮把一个结点接到已逆置部分之前，最后头结点指向原尾结点。时间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>、辅助空间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>，不申请新数据结点。</p>
 <p><strong>边界：</strong> 空表与单元素表同样可用。原首元结点成为尾结点，<code>next</code> 最终为 <code>NULL</code>。</p>
 <h5>单链表常见算法：删除所有指定值</h5>
-<pre><code class="language-cpp">void LinkEraseValue(LinkList L, ElemType value) {
+<pre><code class="language-cpp">// 遍历单链表，删除所有值为 value 的结点。
+void LinkEraseValue(LinkList L, ElemType value) {
     if (L == NULL) {
         return;
     }
@@ -931,12 +967,14 @@ void LinkReverse(LinkList L) {
 <p><strong>例：</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,2,3,2)</annotation></semantics></math></span> 删除所有 2 后为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3)</annotation></semantics></math></span>。命中并删除时若错误地同时推进前驱，会漏掉连续匹配元素，甚至访问已释放结点。</p>
 <h5>单链表常见算法：倒数第k个结点</h5>
 <p><a class="secondary page-link" href="#workbench?algorithm=kth-from-end">进入找倒数第 K 个结点工作台 →</a></p>
-<pre><code class="language-cpp">LNode *LinkKthFromEnd(LinkList L, int k) {
+<pre><code class="language-cpp">// 用快慢指针定位倒数第 k 个数据结点。
+LNode *LinkKthFromEnd(LinkList L, int k) {
     if (L == NULL || k &lt;= 0) {
         return NULL;
     }
     LNode *fast = L-&gt;next;
     LNode *slow = L-&gt;next;
+    // 快指针先走 k 步，再让两指针同步前进。
     for (int j = 0; j &lt; k; ++j) {
         if (fast == NULL) {
             return NULL;         // 表长不足 k
@@ -953,7 +991,8 @@ void LinkReverse(LinkList L) {
 <p>快指针先前进 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> 步，随后二者同步前进。快指针到 <code>NULL</code> 时，慢指针指向倒数第 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> 个结点。时间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>、辅助空间 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>，不必先求表长。</p>
 <p><strong>边界：</strong> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math></span> 返回尾结点；<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k=n</annotation></semantics></math></span> 返回首元结点；<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k\le0</annotation></semantics></math></span> 或 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k&gt;n</annotation></semantics></math></span> 返回 <code>NULL</code>。</p>
 <h5>单链表常见算法：有序合并并复用结点</h5>
-<pre><code class="language-cpp">// 前置条件：A、*B 是不同且不共享任何结点的带头结点单链表；
+<pre><code class="language-cpp">// 合并两个有序单链表，复用原数据结点。
+// 前置条件：A、*B 是不同且不共享任何结点的带头结点单链表；
 // 两者非递减有序。结果保存在 A，B 的头结点释放，*B 置 NULL。
 // 不复制数据结点，保留所有元素，包括重复值。
 bool LinkMergeSorted(LinkList A, LinkList *B) {
@@ -983,7 +1022,8 @@ bool LinkMergeSorted(LinkList A, LinkList *B) {
 <p><strong>考点提示：</strong> 原结点复用、另外新建结果链表、输出升序或降序，是不同题目约束；不能不看条件直接套代码。</p>
 <h5>单链表常见算法：两个表的公共结点</h5>
 <p>若两条非循环单链表在某个数据结点处相交，由于每个结点只有一个后继，从相交点起必然共享同一条后缀。元素值相等不代表结点相同，应比较<strong>结点地址</strong>。</p>
-<pre><code class="language-cpp">// 输入允许共享后缀；函数只读取链接，不修改或释放结点。
+<pre><code class="language-cpp">// 按结点地址寻找两条单链表的首个公共结点。
+// 输入允许共享后缀；函数只读取链接，不修改或释放结点。
 LNode *LinkFirstCommon(LinkList A, LinkList B) {
     if (A == NULL || B == NULL) {
         return NULL;
@@ -992,6 +1032,7 @@ LNode *LinkFirstCommon(LinkList A, LinkList B) {
     int n = LinkLength(B);
     LNode *p = A-&gt;next;
     LNode *q = B-&gt;next;
+    // 先让较长的一条链走掉长度差，再同步寻找公共结点。
     while (m &gt; n) {
         p = p-&gt;next;
         --m;
@@ -1017,6 +1058,7 @@ LNode *LinkFirstCommon(LinkList A, LinkList B) {
     struct DNode *next;
 } DNode, *DLinkList;
 
+// 建立带头结点的空双链表。
 bool InitDLinkList(DLinkList *L) {
     if (L == NULL) {
         return false;
@@ -1037,7 +1079,8 @@ bool InitDLinkList(DLinkList *L) {
 <li>增加反向链接不会把线性表变成非线性结构。</li>
 </ul>
 <h5>双链表后插</h5>
-<pre><code class="language-cpp">// p 为本表中的有效结点，可为头结点。
+<pre><code class="language-cpp">// 在给定结点 p 后插入新结点，接好双向链接。
+// p 为本表中的有效结点，可为头结点。
 bool DInsertAfter(DNode *p, ElemType value) {
     if (p == NULL) {
         return false;
@@ -1049,6 +1092,7 @@ bool DInsertAfter(DNode *p, ElemType value) {
     s-&gt;data = value;
     s-&gt;prior = p;
     s-&gt;next = p-&gt;next;
+    // 存在原后继时，也要更新它的前驱。
     if (p-&gt;next != NULL) {
         p-&gt;next-&gt;prior = s;
     }
@@ -1062,7 +1106,8 @@ bool DInsertAfter(DNode *p, ElemType value) {
 <p>已有 <code>p</code> 时为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。尾插时没有原后继，不能无条件访问 <code>p-&gt;next-&gt;prior</code>。</p>
 <p><strong>记忆顺序：</strong> 先让新结点保存两侧，再修改原后继的前驱，最后修改原前驱的后继。其他正确顺序也可用，但不能提前丢失原后继。</p>
 <h5>双链表删除已知结点</h5>
-<pre><code class="language-cpp">// p 必须是本表中的数据结点，不能是头结点。
+<pre><code class="language-cpp">// 摘除给定数据结点，并带回被删值。
+// p 必须是本表中的数据结点，不能是头结点。
 bool DDeleteNode(DNode *p, ElemType *value) {
     if (p == NULL || p-&gt;prior == NULL || value == NULL) {
         return false;
@@ -1078,7 +1123,8 @@ bool DDeleteNode(DNode *p, ElemType *value) {
 </code></pre>
 <p>给定数据结点 <code>p</code>，可通过 <code>p-&gt;prior</code> 直接取得前驱，真正删除该结点为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>，包括删除尾结点。这是它与单链表的重要区别。</p>
 <h5>双链表按位操作、查找与修改</h5>
-<pre><code class="language-cpp">DNode *DNodeAt(DLinkList L, int i) {
+<pre><code class="language-cpp">// 沿 next 按位序定位双链表结点，i 为 0 时返回头结点。
+DNode *DNodeAt(DLinkList L, int i) {
     if (L == NULL || i &lt; 0) {
         return NULL;
     }
@@ -1089,6 +1135,7 @@ bool DDeleteNode(DNode *p, ElemType *value) {
     return p;
 }
 
+// 读取双链表的第 i 个数据元素。
 bool DGet(DLinkList L, int i, ElemType *value) {
     if (i &lt; 1 || value == NULL) {
         return false;
@@ -1101,6 +1148,7 @@ bool DGet(DLinkList L, int i, ElemType *value) {
     return true;
 }
 
+// 按值查找首次匹配的数据结点，未命中返回 0。
 int DLocate(DLinkList L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -1114,6 +1162,7 @@ int DLocate(DLinkList L, ElemType value) {
     return 0;
 }
 
+// 将双链表第 i 个数据结点的值改为 value。
 bool DSet(DLinkList L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -1126,6 +1175,7 @@ bool DSet(DLinkList L, int i, ElemType value) {
     return true;
 }
 
+// 定位第 i 个位置的前驱，再完成双链表后插。
 bool DInsert(DLinkList L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -1133,6 +1183,7 @@ bool DInsert(DLinkList L, int i, ElemType value) {
     return DInsertAfter(DNodeAt(L, i - 1), value);
 }
 
+// 定位第 i 个数据结点，再摘除该结点。
 bool DDelete(DLinkList L, int i, ElemType *value) {
     if (i &lt; 1) {
         return false;
@@ -1142,7 +1193,8 @@ bool DDelete(DLinkList L, int i, ElemType *value) {
 </code></pre>
 <p>按位定位仍最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>，双向访问不等于随机访问。若另有尾指针和表长，可按位置选择从前或从后定位，但最坏仍为线性阶。</p>
 <h5>双链表清空与销毁</h5>
-<pre><code class="language-cpp">void DClear(DLinkList L) {
+<pre><code class="language-cpp">// 清空双链表的数据结点，保留头结点。
+void DClear(DLinkList L) {
     if (L == NULL) {
         return;
     }
@@ -1155,6 +1207,7 @@ bool DDelete(DLinkList L, int i, ElemType *value) {
     L-&gt;next = NULL;
 }
 
+// 释放双链表的所有结点，并将头指针置空。
 void DestroyDLinkList(DLinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -1174,6 +1227,7 @@ void DestroyDLinkList(DLinkList *L) {
 <p>空表时头结点的 <code>next</code> 指向它自己。本小节使用<strong>头指针</strong>调用常规函数：</p>
 <pre><code class="language-cpp">typedef LNode *CLinkList;
 
+// 建立空循环单链表，让头结点指向自身。
 bool InitCLinkList(CLinkList *L) {
     if (L == NULL) {
         return false;
@@ -1186,10 +1240,12 @@ bool InitCLinkList(CLinkList *L) {
     return true;
 }
 
+// 检查头结点的 next 是否指回自身，以此判断空表。
 bool CListEmpty(CLinkList L) {
     return L != NULL &amp;&amp; L-&gt;next == L;
 }
 
+// 沿环计数，回到头结点时结束。
 int CListLength(CLinkList L) {
     if (L == NULL) {
         return 0;
@@ -1203,7 +1259,8 @@ int CListLength(CLinkList L) {
 </code></pre>
 <p><strong>终止条件：</strong> 从首元结点开始，回到头结点时结束。不能沿用普通单链表的 <code>p != NULL</code>，否则会无限循环。</p>
 <h5>循环单链表定位与增删改查</h5>
-<pre><code class="language-cpp">LNode *CNodeAt(CLinkList L, int i) {
+<pre><code class="language-cpp">// 沿环按位序定位结点，绕回头结点时判定超界。
+LNode *CNodeAt(CLinkList L, int i) {
     if (L == NULL || i &lt; 0) {
         return NULL;
     }
@@ -1217,6 +1274,7 @@ int CListLength(CLinkList L) {
     return p;                     // i == 0 返回头结点
 }
 
+// 读取循环单链表的第 i 个数据元素。
 bool CGet(CLinkList L, int i, ElemType *value) {
     if (i &lt; 1 || value == NULL) {
         return false;
@@ -1229,6 +1287,7 @@ bool CGet(CLinkList L, int i, ElemType *value) {
     return true;
 }
 
+// 沿环按值查找首次命中的位序，绕完仍未找到则返回 0。
 int CLocate(CLinkList L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -1242,6 +1301,7 @@ int CLocate(CLinkList L, ElemType value) {
     return 0;
 }
 
+// 修改循环单链表的第 i 个数据元素。
 bool CSet(CLinkList L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -1254,6 +1314,7 @@ bool CSet(CLinkList L, int i, ElemType value) {
     return true;
 }
 
+// 定位前驱，在循环单链表的第 i 个位置插入。
 bool CInsert(CLinkList L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -1271,11 +1332,13 @@ bool CInsert(CLinkList L, int i, ElemType value) {
     return true;
 }
 
+// 删除循环单链表的第 i 个数据结点，并带回被删值。
 bool CDelete(CLinkList L, int i, ElemType *value) {
     if (i &lt; 1 || value == NULL) {
         return false;
     }
     LNode *p = CNodeAt(L, i - 1);
+    // 后继若是头结点，说明该位序没有数据可删。
     if (p == NULL || p-&gt;next == L) {
         return false;
     }
@@ -1288,7 +1351,8 @@ bool CDelete(CLinkList L, int i, ElemType *value) {
 </code></pre>
 <p>一般按位操作最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>；已知前驱时链接修改仍是 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span>。删除最后一个数据结点后，其前驱重新指向头结点；删除唯一数据结点后恢复 <code>L-&gt;next == L</code>。</p>
 <h5>循环单链表遍历、清空与销毁</h5>
-<pre><code class="language-cpp">void CPrint(CLinkList L) {
+<pre><code class="language-cpp">// 从首元结点开始输出，回到头结点时结束。
+void CPrint(CLinkList L) {
     if (L == NULL) {
         return;
     }
@@ -1298,6 +1362,7 @@ bool CDelete(CLinkList L, int i, ElemType *value) {
     printf(&quot;\n&quot;);
 }
 
+// 释放环中的数据结点，让头结点重新指向自身。
 void CClear(CLinkList L) {
     if (L == NULL) {
         return;
@@ -1311,6 +1376,7 @@ void CClear(CLinkList L) {
     L-&gt;next = L;
 }
 
+// 释放循环单链表的所有结点，并将头指针置空。
 void DestroyCLinkList(CLinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -1331,7 +1397,8 @@ void DestroyCLinkList(CLinkList *L) {
 <li>只有头指针时，寻找尾结点仍需要 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。</li>
 </ul>
 <p>下面把两表连接为 A 在前、B 在后，保留 A 头结点、释放 B 头结点。<strong>此函数参数是尾指针变量的地址，与上面的头指针接口不同。</strong></p>
-<pre><code class="language-cpp">// 前置条件：两个有效且互不共享结点的带头结点循环单链表。
+<pre><code class="language-cpp">// 利用两个尾指针把循环单链表 B 接到 A 的末尾。
+// 前置条件：两个有效且互不共享结点的带头结点循环单链表。
 // 成功后 *tailA 为结果尾指针，*tailB 置 NULL。
 bool CConcatTails(CLinkList *tailA, CLinkList *tailB) {
     if (tailA == NULL || tailB == NULL ||
@@ -1359,6 +1426,7 @@ bool CConcatTails(CLinkList *tailA, CLinkList *tailB) {
 <p>带头结点循环双链表中，头结点的 <code>next</code> 指向首元结点、<code>prior</code> 指向尾结点；空表两个方向都指向头结点自身。</p>
 <pre><code class="language-cpp">typedef DNode *CDLinkList;
 
+// 建立空循环双链表，让头结点的前驱和后继都指向自身。
 bool InitCDLinkList(CDLinkList *L) {
     if (L == NULL) {
         return false;
@@ -1372,6 +1440,7 @@ bool InitCDLinkList(CDLinkList *L) {
     return true;
 }
 
+// 在 p 后插入新结点，并更新两侧的双向链接。
 // p 是本表中的有效结点，允许 p 为头结点。
 bool CDInsertAfter(CDLinkList L, DNode *p, ElemType value) {
     if (L == NULL || p == NULL) {
@@ -1389,6 +1458,7 @@ bool CDInsertAfter(CDLinkList L, DNode *p, ElemType value) {
     return true;
 }
 
+// 摘除给定数据结点，让它的前驱和后继重新相连。
 // p 是本表中的有效数据结点，显式拒绝删除头结点。
 bool CDDeleteNode(CDLinkList L, DNode *p, ElemType *value) {
     if (L == NULL || p == NULL || p == L || value == NULL) {
@@ -1401,6 +1471,7 @@ bool CDDeleteNode(CDLinkList L, DNode *p, ElemType *value) {
     return true;
 }
 
+// 从尾结点沿 prior 逆向输出，直到回到头结点。
 void CDPrintReverse(CDLinkList L) {
     if (L == NULL) {
         return;
@@ -1411,6 +1482,7 @@ void CDPrintReverse(CDLinkList L) {
     printf(&quot;\n&quot;);
 }
 
+// 释放所有数据结点，将头结点恢复为空环。
 void CDClear(CDLinkList L) {
     if (L == NULL) {
         return;
@@ -1425,6 +1497,7 @@ void CDClear(CDLinkList L) {
     L-&gt;prior = L;
 }
 
+// 释放循环双链表的所有结点，并将头指针置空。
 void DestroyCDLinkList(CDLinkList *L) {
     if (L == NULL || *L == NULL) {
         return;
@@ -1484,7 +1557,7 @@ void DestroyCDLinkList(CDLinkList *L) {
 
 typedef struct {
     ElemType data;
-    int next;
+    int next;  // 后继结点在结点数组中的下标。
 } StaticNode;
 
 typedef struct {
@@ -1493,6 +1566,7 @@ typedef struct {
     int length;
 } StaticList;
 
+// 建立空的主链，并将空闲槽串成备用链。
 void InitStaticList(StaticList *L) {
     L-&gt;node[STATIC_HEAD].next = STATIC_NULL;
     L-&gt;freeHead = 1;
@@ -1516,6 +1590,7 @@ int StaticAlloc(StaticList *L) {
     return k;
 }
 
+// 把摘下的空闲槽归还到备用链表头。
 // 内部函数：k 为不再属于主链的有效数据槽，不能为头结点。
 void StaticFree(StaticList *L, int k) {
     L-&gt;node[k].next = L-&gt;freeHead;
@@ -1536,6 +1611,7 @@ int StaticNodeAt(const StaticList *L, int i) {
     return k;
 }
 
+// 按位序读取静态链表的第 i 个数据元素。
 bool StaticGet(const StaticList *L, int i, ElemType *value) {
     if (i &lt; 1 || value == NULL) {
         return false;
@@ -1548,6 +1624,7 @@ bool StaticGet(const StaticList *L, int i, ElemType *value) {
     return true;
 }
 
+// 沿游标按值查找首次匹配的位序，未命中返回 0。
 int StaticLocate(const StaticList *L, ElemType value) {
     if (L == NULL) {
         return 0;
@@ -1562,6 +1639,7 @@ int StaticLocate(const StaticList *L, ElemType value) {
     return 0;
 }
 
+// 通过游标找到第 i 个数据槽并改写它的值。
 bool StaticSet(StaticList *L, int i, ElemType value) {
     if (i &lt; 1) {
         return false;
@@ -1576,7 +1654,8 @@ bool StaticSet(StaticList *L, int i, ElemType value) {
 </code></pre>
 <p>知道物理槽位下标时可 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span> 访问该槽；只知道逻辑位序时仍要沿游标遍历，最坏 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span>。静态链表不具备顺序表那样的按位随机访问。</p>
 <h5>静态链表插入与删除</h5>
-<pre><code class="language-cpp">bool StaticInsert(StaticList *L, int i, ElemType value) {
+<pre><code class="language-cpp">// 从备用链申请一个槽，插入主链的第 i 个位置。
+bool StaticInsert(StaticList *L, int i, ElemType value) {
     if (L == NULL || i &lt; 1 || i &gt; L-&gt;length + 1) {
         return false;
     }
@@ -1586,12 +1665,13 @@ bool StaticSet(StaticList *L, int i, ElemType value) {
         return false;
     }
     L-&gt;node[k].data = value;
-    L-&gt;node[k].next = L-&gt;node[prev].next;
+    L-&gt;node[k].next = L-&gt;node[prev].next;  // 新槽先接上原后继。
     L-&gt;node[prev].next = k;
     ++L-&gt;length;
     return true;
 }
 
+// 摘下主链的第 i 个槽，带回被删值并回收该槽。
 bool StaticDelete(StaticList *L, int i, ElemType *value) {
     if (L == NULL || value == NULL || i &lt; 1 || i &gt; L-&gt;length) {
         return false;
@@ -1599,12 +1679,13 @@ bool StaticDelete(StaticList *L, int i, ElemType *value) {
     int prev = StaticNodeAt(L, i - 1);
     int k = L-&gt;node[prev].next;
     *value = L-&gt;node[k].data;
-    L-&gt;node[prev].next = L-&gt;node[k].next;
+    L-&gt;node[prev].next = L-&gt;node[k].next;  // 先摘下数据槽，再归还备用链。
     StaticFree(L, k);
     --L-&gt;length;
     return true;
 }
 
+// 将主链上的数据槽逐个归还备用链，保留头槽。
 void StaticClear(StaticList *L) {
     int k = L-&gt;node[STATIC_HEAD].next;
     while (k != STATIC_NULL) {

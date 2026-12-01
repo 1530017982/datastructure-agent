@@ -83,6 +83,7 @@ bool IsStackOutput(const int input[], const int output[], int n) {
     int next = 0;
     for (int i = 0; i < n; ++i) {
         stack[++top] = input[i];
+        // 栈顶符合下一项输出时，立即弹出并继续检查。
         while (top >= 0 && next < n && stack[top] == output[next]) {
             --top;
             ++next;
@@ -103,21 +104,25 @@ bool IsStackOutput(const int input[], const int output[], int n) {
 ```cpp
 typedef struct {
     ElemType data[DS_CAPACITY];
-    int top;
+    int top;  // 当前栈顶下标。
 } SqStack;
 
+// 初始化顺序栈，用 top = -1 表示空栈。
 void InitSqStack(SqStack *S) {
     S->top = -1;
 }
 
+// 根据栈顶下标判断顺序栈是否为空。
 bool SqStackEmpty(const SqStack *S) {
     return S->top == -1;
 }
 
+// 判断栈顶是否已到数组的最后一个槽位。
 bool SqStackFull(const SqStack *S) {
     return S->top == DS_CAPACITY - 1;
 }
 
+// 将从 0 开始的栈顶下标换算成元素个数。
 int SqStackLength(const SqStack *S) {
     return S->top + 1;
 }
@@ -128,22 +133,25 @@ int SqStackLength(const SqStack *S) {
 #### 顺序栈入栈、出栈与读栈顶
 
 ```cpp
+// 将 value 压入顺序栈，栈满时返回 false。
 bool SqPush(SqStack *S, ElemType value) {
     if (S == NULL || SqStackFull(S)) {
         return false;
     }
-    S->data[++S->top] = value;
+    S->data[++S->top] = value;  // 先向上移动栈顶，再写入新元素。
     return true;
 }
 
+// 弹出顺序栈的栈顶元素，并通过 value 带回。
 bool SqPop(SqStack *S, ElemType *value) {
     if (S == NULL || value == NULL || SqStackEmpty(S)) {
         return false;
     }
-    *value = S->data[S->top--];
+    *value = S->data[S->top--];  // 先读取旧栈顶，再让栈顶下移。
     return true;
 }
 
+// 读取顺序栈的栈顶元素，栈顶位置保持原样。
 bool SqGetTop(const SqStack *S, ElemType *value) {
     if (S == NULL || value == NULL || SqStackEmpty(S)) {
         return false;
@@ -152,6 +160,7 @@ bool SqGetTop(const SqStack *S, ElemType *value) {
     return true;
 }
 
+// 将栈顶下标恢复为 -1，清空顺序栈。
 void SqStackClear(SqStack *S) {
     S->top = -1;
 }
@@ -181,15 +190,17 @@ void SqStackClear(SqStack *S) {
 ```cpp
 typedef struct {
     ElemType data[DS_CAPACITY];
-    int top0;
-    int top1;
+    int top0;  // 0 号栈向下标增大的方向增长。
+    int top1;  // 1 号栈向下标减小的方向增长。
 } SharedStack;
 
+// 初始化共享栈，让两个空栈从数组两端相向增长。
 void InitSharedStack(SharedStack *S) {
     S->top0 = -1;
     S->top1 = DS_CAPACITY;
 }
 
+// 按 which 选择要压入的栈，两栈顶之间没有空位时失败。
 bool SharedPush(SharedStack *S, int which, ElemType value) {
     if (S == NULL || (which != 0 && which != 1) ||
         S->top0 + 1 == S->top1) {
@@ -203,6 +214,7 @@ bool SharedPush(SharedStack *S, int which, ElemType value) {
     return true;
 }
 
+// 从 which 指定的栈弹出栈顶，通过 value 带回。
 bool SharedPop(SharedStack *S, int which, ElemType *value) {
     if (S == NULL || value == NULL || (which != 0 && which != 1)) {
         return false;
@@ -236,14 +248,17 @@ typedef struct StackNode {
     struct StackNode *next;
 } StackNode, *LinkStack;
 
+// 将链栈的栈顶指针置空。
 void InitLinkStack(LinkStack *S) {
     *S = NULL;
 }
 
+// 检查栈顶指针是否为空。
 bool LinkStackEmpty(LinkStack S) {
     return S == NULL;
 }
 
+// 把新结点接到链首，让它成为新栈顶。
 bool LinkPush(LinkStack *S, ElemType value) {
     if (S == NULL) {
         return false;
@@ -258,6 +273,7 @@ bool LinkPush(LinkStack *S, ElemType value) {
     return true;
 }
 
+// 摘除并释放栈顶结点，通过 value 带回数据。
 bool LinkPop(LinkStack *S, ElemType *value) {
     if (S == NULL || *S == NULL || value == NULL) {
         return false;
@@ -269,6 +285,7 @@ bool LinkPop(LinkStack *S, ElemType *value) {
     return true;
 }
 
+// 读取链栈栈顶的数据，保留当前栈顶结点。
 bool LinkGetTop(LinkStack S, ElemType *value) {
     if (S == NULL || value == NULL) {
         return false;
@@ -277,6 +294,7 @@ bool LinkGetTop(LinkStack S, ElemType *value) {
     return true;
 }
 
+// 逐个释放链栈结点，直到栈顶指针为空。
 void LinkStackClear(LinkStack *S) {
     if (S == NULL) {
         return;
@@ -337,23 +355,27 @@ $$
 ```cpp
 typedef struct {
     ElemType data[DS_CAPACITY];
-    int front;
-    int rear;
+    int front;  // 队头元素的下标。
+    int rear;   // 下次从队尾入队时写入的下标。
 } CircularQueue;
 
+// 初始化预留一个空槽的循环队列。
 void InitCircularQueue(CircularQueue *Q) {
     Q->front = 0;
     Q->rear = 0;
 }
 
+// 队头和队尾下标相等时，队列为空。
 bool CircularQueueEmpty(const CircularQueue *Q) {
     return Q->front == Q->rear;
 }
 
+// 队尾再向前一格就碰到队头时，队列已满。
 bool CircularQueueFull(const CircularQueue *Q) {
     return (Q->rear + 1) % DS_CAPACITY == Q->front;
 }
 
+// 计算从 front 到 rear 的环形距离，即当前队长。
 int CircularQueueLength(const CircularQueue *Q) {
     return (Q->rear - Q->front + DS_CAPACITY) % DS_CAPACITY;
 }
@@ -362,15 +384,17 @@ int CircularQueueLength(const CircularQueue *Q) {
 #### 循环队列入队、出队与读队头
 
 ```cpp
+// 向循环队列的队尾插入一个元素。
 bool CircularEnqueue(CircularQueue *Q, ElemType value) {
     if (Q == NULL || CircularQueueFull(Q)) {
         return false;
     }
     Q->data[Q->rear] = value;
-    Q->rear = (Q->rear + 1) % DS_CAPACITY;
+    Q->rear = (Q->rear + 1) % DS_CAPACITY;  // 走过数组末尾时回到开头。
     return true;
 }
 
+// 取出循环队列的队头元素，并通过 value 带回。
 bool CircularDequeue(CircularQueue *Q, ElemType *value) {
     if (Q == NULL || value == NULL || CircularQueueEmpty(Q)) {
         return false;
@@ -380,6 +404,7 @@ bool CircularDequeue(CircularQueue *Q, ElemType *value) {
     return true;
 }
 
+// 读取循环队列的队头元素，保留队头位置。
 bool CircularGetFront(const CircularQueue *Q, ElemType *value) {
     if (Q == NULL || value == NULL || CircularQueueEmpty(Q)) {
         return false;
@@ -388,6 +413,7 @@ bool CircularGetFront(const CircularQueue *Q, ElemType *value) {
     return true;
 }
 
+// 将队头和队尾一起归零，清空循环队列。
 void CircularQueueClear(CircularQueue *Q) {
     Q->front = 0;
     Q->rear = 0;
@@ -415,10 +441,12 @@ typedef struct {
     int count;
 } CountQueue;
 
+// 初始化用 count 区分空满的循环队列。
 void InitCountQueue(CountQueue *Q) {
     Q->front = Q->rear = Q->count = 0;
 }
 
+// 从队尾入队，并增加记录的元素个数。
 bool CountEnqueue(CountQueue *Q, ElemType value) {
     if (Q == NULL || Q->count == DS_CAPACITY) {
         return false;
@@ -429,6 +457,7 @@ bool CountEnqueue(CountQueue *Q, ElemType value) {
     return true;
 }
 
+// 从队头出队，并减少记录的元素个数。
 bool CountDequeue(CountQueue *Q, ElemType *value) {
     if (Q == NULL || value == NULL || Q->count == 0) {
         return false;
@@ -459,6 +488,7 @@ typedef struct {
     QueueNode *rear;
 } LinkQueue;
 
+// 申请头结点，建立带头结点的空链队列。
 bool InitLinkQueue(LinkQueue *Q) {
     if (Q == NULL) {
         return false;
@@ -472,6 +502,7 @@ bool InitLinkQueue(LinkQueue *Q) {
     return true;
 }
 
+// 检查队尾是否已退回头结点。
 bool LinkQueueEmpty(const LinkQueue *Q) {
     return Q->front == Q->rear;
 }
@@ -482,6 +513,7 @@ bool LinkQueueEmpty(const LinkQueue *Q) {
 #### 带头结点链队列的入队、出队与读取
 
 ```cpp
+// 在链队列尾部接入新结点。
 bool LinkEnqueue(LinkQueue *Q, ElemType value) {
     if (Q == NULL || Q->front == NULL || Q->rear == NULL) {
         return false;
@@ -497,6 +529,7 @@ bool LinkEnqueue(LinkQueue *Q, ElemType value) {
     return true;
 }
 
+// 摘除头结点之后的队首数据结点，并带回其数据。
 bool LinkDequeue(LinkQueue *Q, ElemType *value) {
     if (Q == NULL || Q->front == NULL || value == NULL ||
         LinkQueueEmpty(Q)) {
@@ -512,6 +545,7 @@ bool LinkDequeue(LinkQueue *Q, ElemType *value) {
     return true;
 }
 
+// 读取头结点之后的第一个数据元素。
 bool LinkGetFront(const LinkQueue *Q, ElemType *value) {
     if (Q == NULL || Q->front == NULL || value == NULL ||
         LinkQueueEmpty(Q)) {
@@ -521,6 +555,7 @@ bool LinkGetFront(const LinkQueue *Q, ElemType *value) {
     return true;
 }
 
+// 释放所有数据结点，保留头结点供队列重新使用。
 void LinkQueueClear(LinkQueue *Q) {
     if (Q == NULL || Q->front == NULL) {
         return;
@@ -535,6 +570,7 @@ void LinkQueueClear(LinkQueue *Q) {
     Q->rear = Q->front;
 }
 
+// 释放数据结点及头结点，并清除首尾指针。
 void DestroyLinkQueue(LinkQueue *Q) {
     if (Q == NULL) {
         return;
@@ -554,10 +590,12 @@ void DestroyLinkQueue(LinkQueue *Q) {
 复用 `LinkQueue` 的字段，但头尾指针直接指向数据结点，初始化为 `NULL`，不能混用上一组函数。
 
 ```cpp
+// 建立不带头结点的空队列，首尾指针均为空。
 void InitHeadlessQueue(LinkQueue *Q) {
     Q->front = Q->rear = NULL;
 }
 
+// 在无头结点队列的尾部接入一个元素。
 bool HeadlessEnqueue(LinkQueue *Q, ElemType value) {
     if (Q == NULL) {
         return false;
@@ -577,6 +615,7 @@ bool HeadlessEnqueue(LinkQueue *Q, ElemType value) {
     return true;
 }
 
+// 删除无头结点队列的首元结点，并带回其数据。
 bool HeadlessDequeue(LinkQueue *Q, ElemType *value) {
     if (Q == NULL || Q->front == NULL || value == NULL) {
         return false;
@@ -614,14 +653,17 @@ bool HeadlessDequeue(LinkQueue *Q, ElemType *value) {
 复用空出一个单元的 `CircularQueue` 结构及其判空、判满、初始化函数；`front` 指向左端元素，`rear` 指向右端之后的位置。
 
 ```cpp
+// 从双端队列的尾端插入。
 bool DequePushBack(CircularQueue *Q, ElemType value) {
     return CircularEnqueue(Q, value);
 }
 
+// 从双端队列的首端删除，并带回被删值。
 bool DequePopFront(CircularQueue *Q, ElemType *value) {
     return CircularDequeue(Q, value);
 }
 
+// 从双端队列的首端插入。
 bool DequePushFront(CircularQueue *Q, ElemType value) {
     if (Q == NULL || CircularQueueFull(Q)) {
         return false;
@@ -631,11 +673,12 @@ bool DequePushFront(CircularQueue *Q, ElemType value) {
     return true;
 }
 
+// 从双端队列的尾端删除，并带回被删值。
 bool DequePopBack(CircularQueue *Q, ElemType *value) {
     if (Q == NULL || value == NULL || CircularQueueEmpty(Q)) {
         return false;
     }
-    Q->rear = (Q->rear - 1 + DS_CAPACITY) % DS_CAPACITY;
+    Q->rear = (Q->rear - 1 + DS_CAPACITY) % DS_CAPACITY;  // 先退到实际尾元素的位置。
     *value = Q->data[Q->rear];
     return true;
 }
@@ -662,12 +705,14 @@ bool DequePopBack(CircularQueue *Q, ElemType *value) {
 遇左括号入栈，遇右括号必须与当前栈顶匹配，然后弹出。结束时栈必须为空。
 
 ```cpp
+// 判断两个字符是否为同一类型的一对左右括号。
 bool BracketPair(char left, char right) {
     return (left == '(' && right == ')') ||
            (left == '[' && right == ']') ||
            (left == '{' && right == '}');
 }
 
+// 用栈检查一串字符中的括号能否全部成对闭合。
 // 非括号字符忽略；false 表示不匹配、参数无效或申请失败。
 bool MatchBrackets(const char *text) {
     if (text == NULL) {
@@ -687,6 +732,7 @@ bool MatchBrackets(const char *text) {
         if (ch == '(' || ch == '[' || ch == '{') {
             stack[top++] = ch;
         } else if (ch == ')' || ch == ']' || ch == '}') {
+            // 右括号只能与最近一次尚未配对的左括号匹配。
             if (top == 0 || !BracketPair(stack[top - 1], ch)) {
                 free(stack);
                 return false;
@@ -774,6 +820,7 @@ typedef struct {
     char op;
 } ExprToken;
 
+// 返回运算符优先级，乘除的级别高于加减。
 int OperatorPriority(char op) {
     if (op == '+' || op == '-') {
         return 1;
@@ -784,6 +831,7 @@ int OperatorPriority(char op) {
     return 0;
 }
 
+// 将弹出的运算符追加到后缀词元数组。
 bool EmitOperator(ExprToken out[], int capacity, int *used, char op) {
     if (*used >= capacity) {
         return false;
@@ -795,6 +843,7 @@ bool EmitOperator(ExprToken out[], int capacity, int *used, char op) {
     return true;
 }
 
+// 用运算符栈把中缀表达式转换为后缀词元序列。
 // out 是调用者提供的 token 数组，capacity 是其容量。
 // 成功才修改 *outCount；失败时 out 可能留下部分转换结果。
 bool InfixToPostfix(const char *expr, ExprToken out[],
@@ -861,6 +910,7 @@ bool InfixToPostfix(const char *expr, ExprToken out[],
             if (needOperand) {
                 goto fail;
             }
+            // 同级运算按左结合处理，栈顶同级或更高的运算符先输出。
             while (top > 0 && ops[top - 1] != '(' &&
                    OperatorPriority(ops[top - 1]) >= OperatorPriority(ch)) {
                 if (!EmitOperator(out, capacity, &used, ops[--top])) {
@@ -914,6 +964,7 @@ fail:
 **易错点：** `8 6 -` 是 $8-6$，不是 $6-8$；加法、乘法的交换律会掩盖错误，应用减法、除法检查。
 
 ```cpp
+// 计算 a op b，将二元运算结果写入 result。
 // 前置条件：所有中间运算结果在 long long 范围内。
 bool ApplyBinary(char op, long long a, long long b, long long *result) {
     if (result == NULL) {
@@ -933,6 +984,7 @@ bool ApplyBinary(char op, long long a, long long b, long long *result) {
     }
 }
 
+// 用操作数栈计算后缀表达式，将结果写入 result。
 bool EvaluatePostfix(const ExprToken tokens[], int count, long long *result) {
     if (tokens == NULL || result == NULL || count <= 0) {
         return false;
@@ -950,7 +1002,7 @@ bool EvaluatePostfix(const ExprToken tokens[], int count, long long *result) {
                 free(stack);
                 return false;
             }
-            long long b = stack[--top];
+            long long b = stack[--top];  // 先弹右操作数，再弹左操作数。
             long long a = stack[--top];
             long long value = 0;
             if (!ApplyBinary(tokens[i].op, a, b, &value)) {
@@ -1005,6 +1057,7 @@ bool EvaluatePostfix(const ExprToken tokens[], int count, long long *result) {
 #### 阶乘递归与非递归对照
 
 ```cpp
+// 递归计算 n 的阶乘，由 0! = 1 结束递归。
 // 前置条件：0 <= n <= 20，保证 long long 结果可表示。
 long long FactorialRecursive(int n) {
     if (n == 0) {
@@ -1013,6 +1066,7 @@ long long FactorialRecursive(int n) {
     return n * FactorialRecursive(n - 1);
 }
 
+// 用循环累乘计算 n 的阶乘。
 long long FactorialIterative(int n) {
     long long result = 1;
     for (int i = 2; i <= n; ++i) {
@@ -1072,6 +1126,7 @@ typedef struct {
     TreeQueueNode *rear;
 } TreeQueue;
 
+// 将一个树结点指针加入层次遍历队列。
 bool TreeEnqueue(TreeQueue *Q, TreeNode *node) {
     TreeQueueNode *p = (TreeQueueNode *)malloc(sizeof(TreeQueueNode));
     if (p == NULL) {
@@ -1088,6 +1143,7 @@ bool TreeEnqueue(TreeQueue *Q, TreeNode *node) {
     return true;
 }
 
+// 取出队首保存的树结点指针，并释放该队列结点。
 bool TreeDequeue(TreeQueue *Q, TreeNode **node) {
     if (Q->front == NULL) {
         return false;
@@ -1102,6 +1158,7 @@ bool TreeDequeue(TreeQueue *Q, TreeNode **node) {
     return true;
 }
 
+// 清空层次遍历队列中剩余的链结点。
 void TreeQueueClear(TreeQueue *Q) {
     TreeNode *node = NULL;
     while (TreeDequeue(Q, &node)) {
@@ -1109,6 +1166,7 @@ void TreeQueueClear(TreeQueue *Q) {
     }
 }
 
+// 按从上到下、同层从左到右的顺序输出树结点。
 bool LevelOrder(TreeNode *root) {
     if (root == NULL) {
         return true;
@@ -1120,6 +1178,7 @@ bool LevelOrder(TreeNode *root) {
     TreeNode *p = NULL;
     while (TreeDequeue(&Q, &p)) {
         printf("%d ", p->data);
+        // 先入队左孩子，保证同层从左到右访问。
         if (p->left != NULL && !TreeEnqueue(&Q, p->left)) {
             TreeQueueClear(&Q);
             return false;
@@ -1255,11 +1314,12 @@ k=\frac{\max(i,j)(\max(i,j)-1)}2+\min(i,j)-1
 $$
 
 ```cpp
+// 计算对称矩阵元素在下三角行优先压缩数组中的下标。
 long long SymLowerIndex(int n, int i, int j) {
     if (n <= 0 || i < 1 || j < 1 || i > n || j > n) {
         return -1;
     }
-    if (i < j) {
+    if (i < j) {  // 上三角坐标换成下三角的对称坐标。
         int temp = i;
         i = j;
         j = temp;
@@ -1267,6 +1327,7 @@ long long SymLowerIndex(int n, int i, int j) {
     return (long long)i * (i - 1) / 2 + j - 1;
 }
 
+// 定位对应的下三角槽位并读取矩阵元素。
 // packed 至少有 n(n+1)/2 个元素。
 bool SymLowerGet(const ElemType packed[], int n, int i, int j,
                   ElemType *value) {
@@ -1278,6 +1339,7 @@ bool SymLowerGet(const ElemType packed[], int n, int i, int j,
     return true;
 }
 
+// 定位对应的下三角槽位并改写矩阵元素。
 bool SymLowerSet(ElemType packed[], int n, int i, int j, ElemType value) {
     long long k = SymLowerIndex(n, i, j);
     if (packed == NULL || k < 0) {
@@ -1306,6 +1368,7 @@ bool SymLowerSet(ElemType packed[], int n, int i, int j, ElemType value) {
 对称矩阵访问非保留一侧时先交换 $i,j$，再代入相应公式。
 
 ```cpp
+// 计算对称矩阵元素在上三角行优先压缩数组中的下标。
 long long SymUpperIndex(int n, int i, int j) {
     if (n <= 0 || i < 1 || j < 1 || i > n || j > n) {
         return -1;
@@ -1328,6 +1391,7 @@ long long SymUpperIndex(int n, int i, int j) {
 采用“保留三角区、末尾再存 $c$”的方式，共 $n(n+1)/2+1$ 个单元，常量的下标为 $n(n+1)/2$。若区域已知恒为 0 且由算法隐含返回 0，可以不额外存这一单元，以题目约定为准。
 
 ```cpp
+// 定位下三角矩阵的压缩下标，上三角映射到共用常量槽。
 long long LowerTriIndex(int n, int i, int j) {
     if (n <= 0 || i < 1 || j < 1 || i > n || j > n) {
         return -1;
@@ -1338,6 +1402,7 @@ long long LowerTriIndex(int n, int i, int j) {
     return (long long)i * (i - 1) / 2 + j - 1;
 }
 
+// 定位上三角矩阵的压缩下标，下三角映射到共用常量槽。
 long long UpperTriIndex(int n, int i, int j) {
     if (n <= 0 || i < 1 || j < 1 || i > n || j > n) {
         return -1;
@@ -1369,6 +1434,7 @@ j=k-2i+3
 $$
 
 ```cpp
+// 将三对角带内的坐标换成压缩下标，其余情况返回 -1。
 long long TriDiagonalIndex(int n, int i, int j) {
     if (n <= 0 || i < 1 || j < 1 || i > n || j > n ||
         i - j > 1 || j - i > 1) {
@@ -1377,6 +1443,7 @@ long long TriDiagonalIndex(int n, int i, int j) {
     return 2LL * i + j - 3;
 }
 
+// 由压缩数组下标 k 还原矩阵行号和列号。
 bool TriDiagonalCoordinate(int n, long long k, int *i, int *j) {
     if (n <= 0 || i == NULL || j == NULL || k < 0 || k >= 3LL * n - 2) {
         return false;
@@ -1388,6 +1455,7 @@ bool TriDiagonalCoordinate(int n, long long k, int *i, int *j) {
     return true;
 }
 
+// 读取三对角矩阵元素，合法的带外坐标读为 0。
 bool TriDiagonalGet(const ElemType packed[], int n, int i, int j,
                      ElemType *value) {
     if (packed == NULL || value == NULL || n <= 0 ||
@@ -1442,6 +1510,7 @@ typedef struct {
     Triple data[SPARSE_CAPACITY];
 } SparseMatrix;
 
+// 创建给定行列数的零矩阵，三元组表初始为空。
 bool InitSparseMatrix(SparseMatrix *M, int rows, int cols) {
     if (M == NULL || rows <= 0 || cols <= 0) {
         return false;
@@ -1458,6 +1527,7 @@ bool InitSparseMatrix(SparseMatrix *M, int rows, int cols) {
 #### 三元组的读取、修改、插入与删除
 
 ```cpp
+// 按坐标读取三元组顺序表中的矩阵元素。
 // 坐标合法但没有三元组时返回 0，不是查找失败。
 bool SparseGet(const SparseMatrix *M, int i, int j, ElemType *value) {
     if (M == NULL || value == NULL || i < 1 || j < 1 ||
@@ -1478,6 +1548,7 @@ bool SparseGet(const SparseMatrix *M, int i, int j, ElemType *value) {
     return true;
 }
 
+// 为指定坐标赋值，维护三元组表的行列顺序。
 // 非零→非零是修改；零→非零是插入；非零→零是删除。
 bool SparseSet(SparseMatrix *M, int i, int j, ElemType value) {
     if (M == NULL || i < 1 || j < 1 || i > M->rows || j > M->cols) {
@@ -1528,6 +1599,7 @@ bool SparseSet(SparseMatrix *M, int i, int j, ElemType value) {
 - 快速转置：统计每列的非零数 `num`，计算该列转为结果行时的起始位置 `start`，再一次扫描直接放置。
 
 ```cpp
+// 按原矩阵的列统计并定位，将转置结果写入 B。
 // 前置条件：A 合法且三元组按行列有序；B 与 A 不同对象。
 bool SparseTransposeFast(const SparseMatrix *A, SparseMatrix *B) {
     if (A == NULL || B == NULL || A == B || A->cols <= 0) {
@@ -1546,6 +1618,7 @@ bool SparseTransposeFast(const SparseMatrix *A, SparseMatrix *B) {
     for (int k = 0; k < A->count; ++k) {
         ++num[A->data[k].col];
     }
+    // 原矩阵的每一列对应结果的一行，前面各列的项数之和就是起始下标。
     start[1] = 0;
     for (int c = 2; c <= A->cols; ++c) {
         start[c] = start[c - 1] + num[c - 1];
@@ -1579,8 +1652,8 @@ typedef struct OLNode {
     int row;
     int col;
     ElemType value;
-    struct OLNode *right;
-    struct OLNode *down;
+    struct OLNode *right;  // 同一行的下一个非零结点。
+    struct OLNode *down;   // 同一列的下一个非零结点。
 } OLNode, *OLink;
 
 typedef struct {
@@ -1591,6 +1664,7 @@ typedef struct {
     int count;
 } CrossMatrix;
 
+// 为十字链表申请行头和列头数组，建立空矩阵。
 bool InitCrossMatrix(CrossMatrix *M, int rows, int cols) {
     if (M == NULL || rows <= 0 || cols <= 0) {
         return false;
@@ -1616,6 +1690,7 @@ bool InitCrossMatrix(CrossMatrix *M, int rows, int cols) {
     return true;
 }
 
+// 沿对应行的链表寻找目标列，未存该坐标时读为 0。
 bool CrossGet(const CrossMatrix *M, int i, int j, ElemType *value) {
     if (M == NULL || value == NULL || i < 1 || j < 1 ||
         i > M->rows || j > M->cols) {
@@ -1635,12 +1710,13 @@ bool CrossGet(const CrossMatrix *M, int i, int j, ElemType *value) {
 #### 十字链表的增删改与销毁
 
 ```cpp
+// 为指定坐标赋值，保持行链和列链同步。
 // M 已初始化且行列链一致；仅存非零结点。
 bool CrossSet(CrossMatrix *M, int i, int j, ElemType value) {
     if (M == NULL || i < 1 || j < 1 || i > M->rows || j > M->cols) {
         return false;
     }
-    OLink *rowLink = &M->rowHead[i];
+    OLink *rowLink = &M->rowHead[i];  // 保存将要改写的行链接地址。
     while (*rowLink != NULL && (*rowLink)->col < j) {
         rowLink = &(*rowLink)->right;
     }
@@ -1654,6 +1730,7 @@ bool CrossSet(CrossMatrix *M, int i, int j, ElemType value) {
         while (*colLink != p) {
             colLink = &(*colLink)->down;
         }
+        // 从行、列两条链摘掉同一个结点，再释放它。
         *rowLink = p->right;
         *colLink = p->down;
         free(p);
@@ -1682,6 +1759,7 @@ bool CrossSet(CrossMatrix *M, int i, int j, ElemType value) {
     return true;
 }
 
+// 沿行链释放数据结点，再释放行头和列头数组。
 void DestroyCrossMatrix(CrossMatrix *M) {
     if (M == NULL) {
         return;

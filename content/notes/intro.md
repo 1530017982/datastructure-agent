@@ -17,6 +17,7 @@
 | 数据结构 | 数据元素以及元素之间的关系 | 按学号顺序组织的学生记录及其前后关系 |
 
 ```cpp
+// 学生成绩记录，学号和分数是这条记录的两个数据项。
 typedef struct {
     int id;
     int score;
@@ -112,9 +113,10 @@ $$
 元素存放在结点中，通过指针或其他链接信息表示关系。结点在内存中的位置可以不连续。
 
 ```cpp
+// 单链表的结点，存放一个数据元素和指向后继的链接。
 typedef struct Node {
     int data;
-    struct Node *next;
+    struct Node *next;  // 尾结点的 next 为空。
 } Node;
 ```
 
@@ -232,9 +234,8 @@ $$
 ### 函数示例与接口约定
 
 ```cpp
-// 前置条件：n >= 0；n > 0 时 a 指向至少 n 个有效元素。
-// 返回第一次出现 key 的下标；找不到时返回 -1。
-// 不修改 a；下标从 0 开始。
+// 顺序查找 key，返回首次命中的下标，查找失败返回 -1。
+// 只读取数组。下标从 0 开始，n >= 0，且 n > 0 时 a 至少有 n 个有效元素。
 int FindFirst(const int a[], int n, int key) {
     for (int i = 0; i < n; ++i) {
         if (a[i] == key) {
@@ -396,12 +397,13 @@ $$
 ### 常数次与线性扫描
 
 ```cpp
-// 条件：n >= 1，a 指向至少 n 个元素。
+// 读取数组首元素。n >= 1，且 a 至少有 n 个有效元素。
 int ReadFirst(const int a[], int n) {
     return a[0];
 }
 
-// 条件：n >= 0，a 指向相应有效区间。
+// 从头到尾扫描数组，返回前 n 个元素的和。
+// n >= 0，且 n > 0 时 a 至少有 n 个有效元素。
 long long SumArray(const int a[], int n) {
     long long sum = 0;
     for (int i = 0; i < n; ++i) {
@@ -418,10 +420,11 @@ long long SumArray(const int a[], int n) {
 ### 三角形嵌套循环
 
 ```cpp
-// 条件：n >= 0；count 统计 count++ 的执行次数。
+// 统计满足 0 <= j < i < n 的下标对个数。n >= 0。
 long long CountPairs(int n) {
     long long count = 0;
     for (int i = 0; i < n; ++i) {
+        // 固定 i 后，内层恰好计入 i 对。
         for (int j = 0; j < i; ++j) {
             ++count;
         }
@@ -443,11 +446,11 @@ $$
 ### 倍增或折半循环
 
 ```cpp
-// 条件：n >= 0。
+// 统计把 n 连续折半直到不大于 1 的次数。n >= 0。
 int CountHalvings(int n) {
     int count = 0;
     while (n > 1) {
-        n /= 2;
+        n /= 2;  // 整数除法舍去余数。
         ++count;
     }
     return count;
@@ -461,11 +464,11 @@ int CountHalvings(int n) {
 ### 线性外层与对数内层
 
 ```cpp
-// 条件：n >= 0。
+// 从 n 开始重复做 n 轮折半，统计折半操作的总次数。n >= 0。
 long long CountRepeatedHalvings(int n) {
     long long count = 0;
     for (int i = 0; i < n; ++i) {
-        int j = n;                 // 每轮外层都会重新赋值
+        int j = n;  // 每轮外层都从 n 重新开始。
         while (j > 1) {
             j /= 2;
             ++count;
@@ -482,7 +485,8 @@ long long CountRepeatedHalvings(int n) {
 ### 几何级数型嵌套
 
 ```cpp
-// 条件：n >= 1；理论计数时假定整数范围足够。
+// 统计大小为 1、2、4 等且不超过 n 的各块所含的元素总数。
+// n >= 1，理论计数时假定整数范围足够。
 long long CountGeometricBlocks(int n) {
     long long count = 0;
     long long size = 1;
@@ -490,7 +494,7 @@ long long CountGeometricBlocks(int n) {
         for (long long j = 0; j < size; ++j) {
             ++count;
         }
-        size *= 2;
+        size *= 2;  // 下一块的大小翻倍。
     }
     return count;
 }
@@ -509,10 +513,10 @@ $$
 ### 共享变量型嵌套
 
 ```cpp
-// 条件：n >= 0。
+// 统计多轮外层循环共同推进 j 时，内层的累计执行次数。n >= 0。
 long long CountSharedProgress(int n) {
     long long count = 0;
-    int j = 0;                     // 只初始化一次
+    int j = 0;  // 内层进度由各轮共享，只初始化一次。
     for (int i = 0; i < n; ++i) {
         while (j < n) {
             ++j;
@@ -530,13 +534,13 @@ long long CountSharedProgress(int n) {
 ### 累加达到阈值
 
 ```cpp
-// 条件：n >= 1。
+// 从 1 开始累加连续整数，返回和首次达到或超过 n 时的项数。n >= 1。
 long long StepsToReach(long long n) {
     long long step = 0;
     long long total = 0;
     while (total < n) {
         ++step;
-        total += step;
+        total += step;  // step 是本轮加上的数，也是已累加的项数。
     }
     return step;
 }
@@ -582,11 +586,12 @@ $$
 ### 每次减少一个元素
 
 ```cpp
-// 条件：n >= 0；a 指向相应有效区间。
+// 递归求数组前 n 个元素的和。n >= 0，且 n > 0 时 a 至少有 n 个有效元素。
 long long SumRecursive(const int a[], int n) {
     if (n == 0) {
-        return 0;
+        return 0;  // 空区间的和为 0，递归到此结束。
     }
+    // 先求前 n - 1 项的和，再加上最后一项。
     return SumRecursive(a, n - 1) + a[n - 1];
 }
 ```
@@ -602,12 +607,12 @@ $$
 ### 每次规模折半
 
 ```cpp
-// 条件：n >= 1。
+// 递归统计从 n 折半到 1 所需的次数。n >= 1。
 int HalvingDepth(int n) {
     if (n <= 1) {
         return 0;
     }
-    return 1 + HalvingDepth(n / 2);
+    return 1 + HalvingDepth(n / 2);  // 本层折半一次，加上后续的次数。
 }
 ```
 
@@ -622,11 +627,12 @@ $$
 ### 两个减一子调用
 
 ```cpp
-// 条件：n >= 0；用于展示重复递归的代价。
+// 统计整个递归过程的调用次数，包含当前调用。n >= 0。
 long long CountBinaryRecursion(int n) {
     if (n == 0) {
-        return 1;
+        return 1;  // 只计这次到达终止条件的调用。
     }
+    // 相同规模的两个子调用分别执行。
     long long left = CountBinaryRecursion(n - 1);
     long long right = CountBinaryRecursion(n - 1);
     return left + right + 1;
@@ -689,11 +695,11 @@ $$
 ### 原地逆置示例
 
 ```cpp
-// 条件：n >= 0；a 指向相应有效区间。
-// 直接修改原数组。
+// 原地逆置数组的前 n 项。n >= 0，且 n > 0 时 a 至少有 n 个有效元素。
 void ReverseInPlace(int a[], int n) {
     int left = 0;
     int right = n - 1;
+    // 交换两端后让两指针向内移动，直到相遇或交错。
     while (left < right) {
         int temp = a[left];
         a[left] = a[right];

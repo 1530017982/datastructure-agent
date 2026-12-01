@@ -26,6 +26,7 @@ typedef struct {
     int value;
 } SortRecord;
 
+// 交换两条完整记录，关键字和附带数据一起移动。
 void SwapRecord(SortRecord *a, SortRecord *b) {
     SortRecord temp = *a;
     *a = *b;
@@ -76,10 +77,12 @@ void SwapRecord(SortRecord *a, SortRecord *b) {
 第 i 趟前，`a[0..i-1]` 已有序；暂存 `a[i]`，把比它**严格大**的记录向右移，再放入空位。共 n−1 个待插入记录，不等于每趟只做一次比较。
 
 ```cpp
+// 从左到右取记录，逐个插入前面已经排好的区间。
 void InsertionSort(SortRecord a[], int n) {
     for (int i = 1; i < n; ++i) {
         SortRecord temp = a[i];
         int j = i - 1;
+        // 只右移严格大于当前关键字的记录，因此相等记录保持原顺序。
         while (j >= 0 && a[j].key > temp.key) {
             a[j + 1] = a[j];
             --j;
@@ -123,12 +126,14 @@ void InsertionSort(SortRecord a[], int n) {
 仍维护有序前缀，只把“找插入位置”改为折半。为了稳定，应找**第一个严格大于 temp.key 的位置**，使新记录位于已有相等记录之后。
 
 ```cpp
+// 在有序前缀中二分定位，再移动记录完成插入。
 void BinaryInsertionSort(SortRecord a[], int n) {
     for (int i = 1; i < n; ++i) {
         SortRecord temp = a[i];
         int low = 0, high = i; // 搜索区间 [low,high)，结果可为 i。
         while (low < high) {
             int mid = low + (high - low) / 2;
+            // 相等时继续往右找，把新记录插在已有同关键字记录之后。
             if (a[mid].key <= temp.key) { low = mid + 1; }
             else { high = mid; }
         }
@@ -157,6 +162,7 @@ void BinaryInsertionSort(SortRecord a[], int n) {
 不是把相邻 gap 个记录作为一组。例如 n=8、gap=3：组为 `[0,3,6]`、`[1,4,7]`、`[2,5]`。
 
 ```cpp
+// 按逐渐缩小的间隔分组，对每组做插入排序。
 // 本版增量 n/2、n/4、...、1，全部整数下取整。
 void ShellSort(SortRecord a[], int n) {
     for (int gap = n / 2; gap > 0; gap /= 2) {
@@ -206,6 +212,7 @@ gap=1 后： [1,2,3,4,5,6,7,8]
 本版每趟从左到右，相邻逆序就交换；第一趟最大记录到末尾，第 t 趟后最后 t 个位置固定。相等不交换，稳定。
 
 ```cpp
+// 交换相邻的逆序记录，每趟把未排序区的最大记录移到末尾。
 void BubbleSort(SortRecord a[], int n) {
     for (int end = n - 1; end > 0; --end) {
         bool changed = false;
@@ -215,6 +222,7 @@ void BubbleSort(SortRecord a[], int n) {
                 changed = true;
             }
         }
+        // 这一趟没有交换，说明剩余区间已有序。
         if (!changed) { break; }
     }
 }
@@ -247,7 +255,9 @@ void BubbleSort(SortRecord a[], int n) {
 本版采用首记录枢轴与挖坑法，左右扫描方向与等号配合，最终 pivot 放在 low==high 处。这一位置已是该枢轴在完整非递减排列中的一个合法位置。
 
 ```cpp
+// 以区间首记录为枢轴做挖坑划分，返回枢轴的最终下标。
 int PartitionHole(SortRecord a[], int low, int high) {
+    // 暂存首记录，让左端空出来。之后左右两端轮流填坑。
     SortRecord pivot = a[low];
     while (low < high) {
         while (low < high && a[high].key >= pivot.key) { --high; }
@@ -255,10 +265,12 @@ int PartitionHole(SortRecord a[], int low, int high) {
         while (low < high && a[low].key <= pivot.key) { ++low; }
         if (low < high) { a[high] = a[low]; }
     }
+    // 左右指针相遇时，用枢轴填上最后一个空位。
     a[low] = pivot;
     return low;
 }
 
+// 划分闭区间，再递归排序枢轴两侧。
 void QuickSortRange(SortRecord a[], int low, int high) {
     if (low >= high) { return; }
     int p = PartitionHole(a, low, high);
@@ -266,6 +278,7 @@ void QuickSortRange(SortRecord a[], int low, int high) {
     QuickSortRange(a, p + 1, high);
 }
 
+// 对整个数组执行快速排序。
 void QuickSort(SortRecord a[], int n) {
     if (n > 1) { QuickSortRange(a, 0, n - 1); }
 }
@@ -298,6 +311,7 @@ void QuickSort(SortRecord a[], int n) {
 只递归较短一侧，把较长一侧放进循环，可将**最坏递归栈**限制为 O(log n)；划分仍可能不均，时间最坏仍 O(n²)。
 
 ```cpp
+// 递归排序较短的一侧，在循环中处理较长的一侧以限制栈深。
 void QuickSortShortFirst(SortRecord a[], int low, int high) {
     while (low < high) {
         int p = PartitionHole(a, low, high);
@@ -315,6 +329,7 @@ void QuickSortShortFirst(SortRecord a[], int low, int high) {
 大量重复 key 时，可把区间划成 `<pivot`、`=pivot`、`>pivot` 三段，相等段不用递归。下面展示三路过程，仍不稳定；不重复 key 的极端枢轴仍可能导致平方时间。
 
 ```cpp
+// 按小于、等于和大于枢轴划分，递归处理两侧。
 void QuickSortThreeWay(SortRecord a[], int low, int high) {
     if (low >= high) { return; }
     int pivot = a[low].key;
@@ -344,6 +359,7 @@ void QuickSortThreeWay(SortRecord a[], int low, int high) {
 第 i 趟从 `a[i..n-1]` 找最小记录，与 a[i] 交换；第 i 趟后前 i+1 个位置固定。与插入的“前缀暂有序、记录仍可能后移”不同，这些前缀位置已是最终位置。
 
 ```cpp
+// 每趟找出未排序区的最小记录，放到该区间开头。
 void SelectionSort(SortRecord a[], int n) {
     for (int i = 0; i < n - 1; ++i) {
         int minimum = i;
@@ -378,12 +394,14 @@ void SelectionSort(SortRecord a[], int n) {
 #### 下滤、上滤与线性建堆函数
 
 ```cpp
+// 将 root 处的记录向下调整，恢复大根堆。
 // [0,n) 中除 root 可能不足外，其左右子树都已是大根堆。
 void MaxHeapSiftDown(SortRecord a[], int n, int root) {
     SortRecord temp = a[root];
     int parent = root;
     while (parent < n / 2) { // 先判断有孩子，避免计算叶的 2*parent+1。
         int child = 2 * parent + 1;
+        // 有两个孩子时，选关键字较大的那个向上补位。
         if (child + 1 < n && a[child + 1].key > a[child].key) { ++child; }
         if (temp.key >= a[child].key) { break; }
         a[parent] = a[child];
@@ -392,6 +410,7 @@ void MaxHeapSiftDown(SortRecord a[], int n, int root) {
     a[parent] = temp;
 }
 
+// 将指定位置的记录向上调整，恢复大根堆。
 void MaxHeapSiftUp(SortRecord a[], int index) {
     SortRecord temp = a[index];
     while (index > 0) {
@@ -403,10 +422,12 @@ void MaxHeapSiftUp(SortRecord a[], int index) {
     a[index] = temp;
 }
 
+// 从最后一个非叶结点开始，逐个向下调整以建立大根堆。
 void BuildMaxHeap(SortRecord a[], int n) {
     for (int i = n / 2 - 1; i >= 0; --i) { MaxHeapSiftDown(a, n, i); }
 }
 
+// 反复把堆顶最大记录移到末尾，并恢复剩余部分的大根堆。
 void HeapSort(SortRecord a[], int n) {
     BuildMaxHeap(a, n);
     for (int end = n - 1; end > 0; --end) {
@@ -425,12 +446,14 @@ void HeapSort(SortRecord a[], int n) {
 以下操作针对**正在维护的大根堆**，n 是有效堆长度；完成 `HeapSort` 后数组已非递减，通常不再是大根堆，若继续堆操作应先重建。
 
 ```cpp
+// 读取堆顶最大记录，并保留它。
 bool MaxHeapPeek(const SortRecord a[], int n, SortRecord *out) {
     if (n <= 0 || out == NULL) { return false; }
     *out = a[0];
     return true;
 }
 
+// 把新记录放到堆尾，再向上调整。
 bool MaxHeapPush(SortRecord a[], int *n, int capacity, SortRecord r) {
     if (n == NULL || *n < 0 || *n >= capacity) { return false; }
     a[*n] = r;
@@ -439,6 +462,7 @@ bool MaxHeapPush(SortRecord a[], int *n, int capacity, SortRecord r) {
     return true;
 }
 
+// 取出堆顶最大记录，用原堆尾补位后向下调整。
 bool MaxHeapPop(SortRecord a[], int *n, SortRecord *out) {
     if (n == NULL || *n <= 0 || out == NULL) { return false; }
     *out = a[0];
@@ -460,6 +484,7 @@ bool MaxHeapReplaceAt(SortRecord a[], int n, int index, SortRecord r) {
     return true;
 }
 
+// 删除指定下标的记录，必要时用原堆尾补位并恢复堆。
 bool MaxHeapDeleteAt(SortRecord a[], int *n, int index, SortRecord *out) {
     if (n == NULL || index < 0 || index >= *n || out == NULL) { return false; }
     *out = a[index];
@@ -468,6 +493,7 @@ bool MaxHeapDeleteAt(SortRecord a[], int *n, int index, SortRecord *out) {
     return true;
 }
 
+// 顺序查找堆中的关键字，找不到时返回 -1。
 int HeapFindKey(const SortRecord a[], int n, int key) {
     for (int i = 0; i < n; ++i) {
         if (a[i].key == key) { return i; }
@@ -515,10 +541,12 @@ $$\sum_{h\ge0}O\left(\frac{n}{2^{h+1}}h\right)=O(n)$$
 归并把两个已经有序的段合成一个有序段。各维护首个未取位置，每次取较小 key；若相等优先取**来自原序列左段**的记录，才能保留跨段的同 key 相对次序。
 
 ```cpp
+// 合并相邻的两个有序区间，再把结果写回原数组。
 // a[low..mid] 与 a[mid+1..high] 已非递减；temp 与 a 不重叠，容量至少 n。
 void MergeRanges(SortRecord a[], SortRecord temp[], int low, int mid, int high) {
     int i = low, j = mid + 1, p = low;
     while (i <= mid && j <= high) {
+        // 关键字相等时先取左段记录，保持原来的先后顺序。
         if (a[i].key <= a[j].key) { temp[p++] = a[i++]; }
         else { temp[p++] = a[j++]; }
     }
@@ -527,6 +555,7 @@ void MergeRanges(SortRecord a[], SortRecord temp[], int low, int mid, int high) 
     for (int k = low; k <= high; ++k) { a[k] = temp[k]; }
 }
 
+// 递归排好左右两段，再将它们归并成一个有序区间。
 void MergeSortRange(SortRecord a[], SortRecord temp[], int low, int high) {
     if (low >= high) { return; }
     int mid = low + (high - low) / 2;
@@ -535,6 +564,7 @@ void MergeSortRange(SortRecord a[], SortRecord temp[], int low, int high) {
     MergeRanges(a, temp, low, mid, high);
 }
 
+// 为整个数组申请一份临时空间，执行自顶向下的归并排序。
 bool MergeSort(SortRecord a[], int n) {
     if (n < 0 || (n > 0 && a == NULL)) { return false; }
     if (n <= 1) { return true; }
@@ -569,6 +599,7 @@ bool MergeSort(SortRecord a[], int n) {
 #### 自底向上的归并函数
 
 ```cpp
+// 从单条记录开始逐趟归并，每趟加倍归并段长度。
 bool MergeSortBottomUp(SortRecord a[], int n) {
     if (n < 0 || (n > 0 && a == NULL)) { return false; }
     if (n <= 1) { return true; }
@@ -615,6 +646,7 @@ LSD 每位必须稳定。按桶号顺序收集，桶内按进入顺序保存（�
 下面 key 必须非负，自动按最大 key 确定十进制位数；value 随记录移动。temp 大小 n，计数桶 10。
 
 ```cpp
+// 从个位开始逐位稳定排序，适用于非负十进制关键字。
 bool RadixSortLSD(SortRecord a[], int n) {
     if (n < 0 || (n > 0 && a == NULL)) { return false; }
     int maximum = 0;
@@ -677,6 +709,7 @@ bool RadixSortLSD(SortRecord a[], int n) {
 ```cpp
 enum { MAX_COUNT_RANGE = 1000000 };
 
+// 用关键字的计数和累计位置完成稳定排序，支持指定范围内的负关键字。
 bool CountingSort(SortRecord a[], int n, int minimum, int maximum) {
     if (n < 0 || minimum > maximum || (n > 0 && a == NULL)) { return false; }
     long long range = (long long)maximum - minimum + 1;
@@ -698,9 +731,11 @@ bool CountingSort(SortRecord a[], int n, int minimum, int maximum) {
         int offset = (int)((long long)a[i].key - minimum);
         ++end[offset];
     }
+    // 累计计数表示对应关键字在结果中最后一个位置的下一格。
     for (int i = 1; i < R; ++i) { end[i] += end[i - 1]; }
     for (int i = n - 1; i >= 0; --i) {
         int offset = (int)((long long)a[i].key - minimum);
+        // 从右向左放置，让同关键字记录保持原有顺序。
         temp[--end[offset]] = a[i];
     }
     for (int i = 0; i < n; ++i) { a[i] = temp[i]; }
@@ -799,6 +834,7 @@ R 很大而 n 小时内存与清桶成本高，例如十条记录分布于十亿
 间接排序先排索引，避免频繁搬移大记录。下面以稳定插入排序索引为例，只改变 index，不改变原 a；后续可按 index 顺序读取。复杂度仍是插入的 O(n²)，这里只展示减少搬移的思路。
 
 ```cpp
+// 按记录关键字稳定排序下标数组，保留记录原有位置。
 void StableIndexSort(const SortRecord a[], int index[], int n) {
     for (int i = 0; i < n; ++i) { index[i] = i; }
     for (int i = 1; i < n; ++i) {
@@ -836,6 +872,7 @@ UniqueSorted 的“第一条”是排序结果中的第一条；若想保留**�
 以下使用零基 rank；rank=0 为最小，rank=n−1 为最大。函数会修改原数组，失败返回 false。
 
 ```cpp
+// 通过划分找出指定排名的记录，rank 从 0 开始。
 bool QuickSelect(SortRecord a[], int n, int rank, SortRecord *out) {
     if (n <= 0 || rank < 0 || rank >= n || a == NULL || out == NULL) { return false; }
     int low = 0, high = n - 1;
@@ -909,6 +946,7 @@ $$\text{块传输次数}=2D(1+s)$$
 避免用浮点 log 后 ceil 在整数幂附近引起误差，直接反复向上整除。
 
 ```cpp
+// 按每趟最多归并 ways 路，计算初始归并段合成一段所需的趟数。
 int MergePassCount(int runs, int ways) {
     if (runs < 0 || ways < 2) { return -1; }
     int passes = 0;
@@ -919,6 +957,7 @@ int MergePassCount(int runs, int ways) {
     return passes; // 0、1 个段都无需归并。
 }
 
+// 按每趟完整读写计算块传输总数，计入初始段生成。
 bool EstimateBlockTransfers(long long blocks, int runs, int ways, long long *out) {
     if (out == NULL || blocks < 0 || runs < 0 || ways < 2) { return false; }
     if ((blocks == 0) != (runs == 0)) { return false; }
@@ -990,6 +1029,7 @@ typedef struct {
     MergePlayer player[MAX_MERGE_WAYS];
 } LoserTree;
 
+// 比较两路归并记录，有效记录优先，再比较关键字和路号。
 bool LTBetter(const LoserTree *T, int a, int b) {
     if (T->player[a].active != T->player[b].active) { return T->player[a].active; }
     if (!T->player[a].active) { return a < b; }
@@ -999,6 +1039,7 @@ bool LTBetter(const LoserTree *T, int a, int b) {
     return a < b;
 }
 
+// 用各路的首记录建树，保存每场的败者和最终冠军。
 // first[0..ways-1] 存各路首记录与是否非空；空路 record 不参与比较。
 bool BuildLoserTree(LoserTree *T, const MergePlayer first[], int ways) {
     if (ways < 1 || ways > MAX_MERGE_WAYS || T == NULL || first == NULL) { return false; }
@@ -1021,6 +1062,7 @@ bool BuildLoserTree(LoserTree *T, const MergePlayer first[], int ways) {
     return true;
 }
 
+// 补入冠军所在路的下一条记录，再沿原路径重赛。
 // 只能替换“刚刚输出的冠军”对应选手，其他路径的败者才仍然有效。
 void ReplaceLoserWinner(LoserTree *T, MergePlayer next) {
     int current = T->winner;
@@ -1028,6 +1070,7 @@ void ReplaceLoserWinner(LoserTree *T, MergePlayer next) {
     if (next.active) { T->player[current].record = next.record; }
     int p = (T->base + current) / 2;
     while (p >= 1) {
+        // 只有原冠军的路径受影响，逐层与上次留下的败者比较。
         int opponent = T->loser[p];
         if (LTBetter(T, opponent, current)) {
             T->loser[p] = current;
@@ -1048,6 +1091,7 @@ Build 中暂用 winnerAt 从底向上产生败者数组，建成后不再保留�
 这是最小的文件归并实现，C 的 FILE 层可提供缓冲；真正按磁盘块优化时，还需为每路配置明确的块缓冲。**一条 fread 不等于一次磁盘块读取。**结构体直接二进制写入仅用于相同程序环境，不作为跨平台文件交换格式。
 
 ```cpp
+// 从二进制输入流读取一条完整记录。
 // present=false 表示正常到达末尾；半条记录或 I/O 错误返回 false。
 bool ReadSortRecord(FILE *input, SortRecord *out, bool *present) {
     *present = false;
@@ -1057,10 +1101,12 @@ bool ReadSortRecord(FILE *input, SortRecord *out, bool *present) {
     return false;
 }
 
+// 向二进制输出流写入一条记录，返回写入是否成功。
 bool WriteSortRecord(FILE *output, SortRecord r) {
     return fwrite(&r, sizeof(SortRecord), 1, output) == 1;
 }
 
+// 用败者树将多个有序输入流归并到一个输出流。
 bool MergeRunFiles(FILE *input[], int ways, FILE *output) {
     if (ways < 1 || ways > MAX_MERGE_WAYS || input == NULL || output == NULL) {
         return false;
@@ -1147,12 +1193,14 @@ typedef struct {
     int order;
 } ReplacementEntry;
 
+// 按归并段号、关键字、原输入次序依次比较两条候选记录。
 bool RSBefore(ReplacementEntry a, ReplacementEntry b) {
     if (a.run != b.run) { return a.run < b.run; }
     if (a.record.key != b.record.key) { return a.record.key < b.record.key; }
     return a.order < b.order;
 }
 
+// 下调指定位置的记录，恢复置换选择工作区的小根堆。
 void RSSiftDown(ReplacementEntry heap[], int n, int root) {
     ReplacementEntry temp = heap[root];
     int parent = root;
@@ -1166,6 +1214,7 @@ void RSSiftDown(ReplacementEntry heap[], int n, int root) {
     heap[parent] = temp;
 }
 
+// 用固定容量的工作区生成初始有序归并段，并记录每条输出的段号。
 bool GenerateReplacementRuns(const SortRecord a[], int n, int workCapacity,
                              SortRecord out[], int runOf[], int capacity,
                              int *runCount) {
@@ -1194,6 +1243,7 @@ bool GenerateReplacementRuns(const SortRecord a[], int n, int workCapacity,
             ReplacementEntry next;
             next.record = a[read];
             next.order = read++;
+            // 新关键字小于本段刚输出的关键字时，留到下一段。
             next.run = winner.run + (next.record.key < winner.record.key ? 1 : 0);
             heap[0] = next;
         } else {
@@ -1316,6 +1366,7 @@ typedef struct {
     MergePlanNode node[MAX_MERGE_NODES];
 } MergePlan;
 
+// 设置结点权重和来源段号，清空双亲和孩子链接。
 void InitMergePlanNode(MergePlanNode *p, long long weight, int originalRun) {
     p->weight = weight;
     p->parent = -1;
@@ -1324,6 +1375,7 @@ void InitMergePlanNode(MergePlanNode *p, long long weight, int originalRun) {
     for (int i = 0; i < MAX_MERGE_WAYS; ++i) { p->child[i] = -1; }
 }
 
+// 补足虚段后，每次合并最轻的 ways 段，构造最佳归并树。
 bool BuildOptimalMergePlan(const long long length[], int runs, int ways, MergePlan *T) {
     if (T == NULL || runs < 0 || runs > MAX_INITIAL_RUNS ||
         ways < 2 || ways > MAX_MERGE_WAYS || (runs > 0 && length == NULL)) {
@@ -1336,6 +1388,7 @@ bool BuildOptimalMergePlan(const long long length[], int runs, int ways, MergePl
     T->root = -1;
     T->wpl = 0;
     if (runs == 0) { return true; }
+    // 补零权虚段，使每次都能恰好合并 ways 路。
     int dummy = runs == 1 ? 0 :
         ((ways - 1) - (runs - 1) % (ways - 1)) % (ways - 1);
     T->dummyRuns = dummy;
@@ -1364,6 +1417,7 @@ bool BuildOptimalMergePlan(const long long length[], int runs, int ways, MergePl
         if (sum > LLONG_MAX - T->wpl) { return false; }
         T->node[parent].weight = sum;
         T->node[parent].childCount = ways;
+        // 本次归并使这些记录都多经过一层，因此累加本次的合并权重。
         T->wpl += sum;
         ++T->count;
         active -= ways - 1;
@@ -1372,6 +1426,7 @@ bool BuildOptimalMergePlan(const long long length[], int runs, int ways, MergePl
     return true;
 }
 
+// 沿双亲链接计数，得到叶结点到根的边数。
 int MergeLeafDepth(const MergePlan *T, int leaf) {
     if (leaf < 0 || leaf >= T->leaves) { return -1; }
     int depth = 0;
@@ -1382,6 +1437,7 @@ int MergeLeafDepth(const MergePlan *T, int leaf) {
     return depth;
 }
 
+// 按每次归并各读写一遍，将带权路径长度换算为块读写总量。
 bool MergeReadWriteCost(const MergePlan *T, long long *out) {
     if (out == NULL || T->wpl > LLONG_MAX / 2) { return false; }
     *out = 2 * T->wpl;
