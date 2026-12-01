@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {mkdir} from 'node:fs/promises';
 import {compilerAvailable} from '../backend/src/custom-code/runner.js';
+import {customCodeEnabled} from '../frontend/src/features/workbench/algorithm-menu.js';
 const {chromium}=await import(process.env.TEST_PLAYWRIGHT_MODULE?pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href:'playwright');
 const child=spawn(process.execPath,['backend/src/server.js'],{cwd:fileURLToPath(new URL('../',import.meta.url)),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:'0',HOST:'127.0.0.1',AGENT_MOCK:'true',DEEPSEEK_API_KEY:'',RATE_LIMIT:'false'}});
 let browser;const passed=[];
@@ -268,7 +269,7 @@ try {
  await page.emulateMedia({ reducedMotion: 'no-preference' });
  passed.push('code smoothly centers active rows even when visible, clamps at both edges, and respects reduced motion');
 
- if (await compilerAvailable()) {
+ if (customCodeEnabled && await compilerAvailable()) {
   await selectWorkbenchAlgorithm(page, 'custom-array');
   assert.equal(await page.locator('#code-input').isVisible(),true);
   await page.selectOption('#custom-sample', 'builtin-bubble');

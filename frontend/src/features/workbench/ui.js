@@ -5,6 +5,7 @@ import { arraySearch } from './array-search.js';
 import { graphAlgorithm } from './graph-algorithms.js';
 import { isPlus, plusCase } from '../visualization/ext/plus-bridge.js';
 import { createNoteOutline } from './note-outline.js';
+import { customCodeEnabled } from './algorithm-menu.js';
 
 export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
   const $ = id => document.getElementById(id);
@@ -133,7 +134,8 @@ export function createWorkbenchUI({ onNavigate = () => {} } = {}) {
        按目录校验 id（plusCase），避免接受任意脏值。 */
     const plusId = isPlus(requestedAlgorithm) ? String(requestedAlgorithm).slice('plus:'.length) : null;
     const knownPlus = Boolean(plusId && plusCase(plusId));
-    if (name === 'workbench' && (['insertion-sort', 'binary-insertion-sort', 'shell-sort', 'selection-sort', 'quick-sort', 'heap-sort', 'merge-sort', 'binary-search', 'bubble-sort', 'custom-array', 'union-find'].includes(requestedAlgorithm) || eAlgorithm(requestedAlgorithm) || gAlgorithm(requestedAlgorithm) || graphAlgorithm(requestedAlgorithm) || arraySearch(requestedAlgorithm) || cAlgorithm(requestedAlgorithm) || knownPlus)) {
+    const enabledCustomCode = customCodeEnabled && requestedAlgorithm === 'custom-array';
+    if (name === 'workbench' && (['insertion-sort', 'binary-insertion-sort', 'shell-sort', 'selection-sort', 'quick-sort', 'heap-sort', 'merge-sort', 'binary-search', 'bubble-sort', 'union-find'].includes(requestedAlgorithm) || eAlgorithm(requestedAlgorithm) || gAlgorithm(requestedAlgorithm) || graphAlgorithm(requestedAlgorithm) || arraySearch(requestedAlgorithm) || cAlgorithm(requestedAlgorithm) || knownPlus || enabledCustomCode)) {
       query.set('algorithm', requestedAlgorithm);
     }
     const hash = '#' + name + (query.size ? '?' + query : '');
