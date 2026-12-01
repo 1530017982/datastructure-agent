@@ -1,4 +1,11 @@
-# 成员06：可接入的二分查找内容
+# 课程内容与题库
+
+- `notes/` 保存八章 Markdown 笔记。修改后执行 `npm run build:notes`，生成工作台读取的八章 HTML。
+- `exercises/chapter-1.json` 至 `exercises/chapter-8.json` 保存 290 道分章自拟题，另有 `binary-search.json` 和 `bubble-sort.json` 各 10 道过程题。题号用于关联本机记录，题意或答案变更时更新题目版本。
+- 真题出处由练习页单独维护，展示年份、题号、考点和试卷页码链接。知识卡通过独立接口提供。 [练习模块](../frontend/src/features/exercises/README.md) · [知识卡接口](../backend/src/knowledge/README.md)
+- `npm run test:backend` 验证新版题库的目录、判分和三级提示。`npm run check:content` 检查下文的二分查找内容与人工预期。
+
+## 二分查找首批内容交付记录
 
 版本范围：下文保留06在2026-10-15的内容交付说明。之后04题库/评分、05独立知识查询和07正式练习已接入并有01本地检查，08独立复核仍待完成。当前软件状态见[当前状态](../docs/architecture/current-status.md)。
 
