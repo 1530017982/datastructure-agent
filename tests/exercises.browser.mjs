@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {mkdir} from 'node:fs/promises';
+import {mkdir, readFile} from 'node:fs/promises';
 const {chromium}=await import(process.env.TEST_PLAYWRIGHT_MODULE?pathToFileURL(process.env.TEST_PLAYWRIGHT_MODULE).href:'playwright');
 const child=spawn(process.execPath,['backend/src/server.js'],{cwd:fileURLToPath(new URL('../',import.meta.url)),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:'0',HOST:'127.0.0.1',AGENT_MOCK:'false',DEEPSEEK_API_KEY:'',RATE_LIMIT:'false'}});
 let browser;const passed=[];
@@ -51,6 +51,8 @@ try {
  await page.click('#next-hint-btn');await status('完整解析');assert.match(await page.locator('#exercise-feedback').innerText(),/参考答案：B/);
  assert.equal((await records()).length,1);assert.deepEqual((await records())[0].hintsUsed,[1,2,3]);
  await page.check('input[name=answer][value=B]');await submit();assert.equal((await records()).length,2);assert.equal((await records()).at(-1).correct,true);
+ assert.equal(await page.locator('#next-question-btn').isVisible(),true);
+ assert.equal(await page.locator('#exercise-answer .exercise-option:has(input:checked)').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(233, 248, 239)');
  await page.selectOption('#records-filter','pending');assert.equal(await page.locator('.learning-record').count(),0);
  await page.selectOption('#records-filter','wrong');assert.equal(await page.locator('.learning-record').count(),1);assert.match(await page.locator('.record-heading').innerText(),/已订正/);
  await page.getByRole('button',{name:'重练此题',exact:true}).click();assert.equal(await page.locator('input[name=answer]:checked').count(),0);
@@ -125,7 +127,122 @@ try {
  const linked=(await records()).at(-1);
  assert.equal(linked.question.topicId,'kmp-nextval');
  assert.ok(linked.origin.runId);
- assert.deepEqual(errors,[]);
  passed.push('chapter filters, shared graph input, source links, third hint, cross-chapter retry and KMP variant workbench link');
+
+ const chapterSeven = JSON.parse(await readFile(new URL('../content/exercises/chapter-7.json', import.meta.url), 'utf8'));
+ const written = chapterSeven.filter(question => question.topicId === 'binary-search');
+ assert.equal(written.length, 5);
+ await page.selectOption('#exercise-chapter', '7');
+ await select(written[0].id);
+ const nextQuestion = page.getByRole('button', { name: '下一题', exact: true });
+ await page.locator('#next-question-btn').waitFor({ state: 'hidden' });
+ const wrongOption = written[0].options.find(option => option.id !== written[0].answer).id;
+ await page.check(`input[name=answer][value="${wrongOption}"]`);
+ await submit();
+ assert.match(await page.locator('#exercise-feedback').innerText(), /回答不正确/);
+ assert.equal(await page.locator('#next-question-btn').isHidden(), true);
+ const beforeCorrect = (await records()).length;
+ for (const [index, question] of written.entries()) {
+   assert.equal(await page.locator('#exercise-select').inputValue(), question.id);
+   await page.check(`input[name=answer][value="${question.answer}"]`);
+   await submit();
+   assert.match(await page.locator('#exercise-feedback').innerText(), /回答正确/);
+   if (index === written.length - 1) {
+     await status('已答对本组最后一道题');
+     assert.equal(await page.locator('#next-question-btn').isHidden(), true);
+     assert.equal(await page.locator('#exercise-select').inputValue(), question.id);
+   } else {
+     const requestsBeforeNext = posts.length;
+     await nextQuestion.click();
+     assert.equal(await page.locator('#exercise-topic').inputValue(), 'binary-search');
+     assert.equal(await page.locator('input[name=answer]:checked').count(), 0);
+     assert.equal(await page.locator('#exercise-feedback').innerText(), '');
+     assert.equal(await page.locator('#exercise-prompt').evaluate(node => document.activeElement === node), true);
+     assert.equal(await page.locator('#next-question-btn').isHidden(), true);
+     assert.equal(posts.length, requestsBeforeNext);
+   }
+ }
+ assert.deepEqual((await records()).slice(beforeCorrect).map(attempt => [attempt.question.id, attempt.correct]), written.map(question => [question.id, true]));
+ passed.push('correct answers advance through five written questions in the same topic and stop at the last one');
+
+ await select('bs-q01');
+ await page.fill('#exercise-value', '3');
+ await submit();
+ assert.equal(await page.locator('#exercise-value').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(233, 248, 239)');
+ await nextQuestion.click();
+ assert.equal(await page.locator('#exercise-select').inputValue(), 'bs-q02');
+ assert.equal(await page.locator('#exercise-answer[data-correct]').count(), 0);
+ assert.equal(await page.locator('#next-question-btn').isHidden(), true);
+
+ const bubbleQuestions = JSON.parse(await readFile(new URL('../content/exercises/bubble-sort.json', import.meta.url), 'utf8'));
+ await page.selectOption('#exercise-chapter', '8');
+ assert.equal(await page.locator('#exercise-topic').inputValue(), 'bubble-sort');
+ assert.equal(bubbleQuestions.length, 10);
+ for (const [index, question] of bubbleQuestions.entries()) {
+   assert.equal(await page.locator('#exercise-select').inputValue(), question.id);
+   if (question.type === 'value') await page.fill('#exercise-value', String(question.answer));
+   else await page.check(`input[name=answer][value="${question.answer}"]`);
+   await submit();
+   assert.match(await page.locator('#exercise-feedback').innerText(), /回答正确/);
+   if (index < bubbleQuestions.length - 1) await nextQuestion.click();
+ }
+ await status('已答对本组最后一道题');
+ assert.equal(await page.locator('#next-question-btn').isHidden(), true);
+ assert.equal(await page.locator('#exercise-select').inputValue(), bubbleQuestions.at(-1).id);
+ passed.push('correct numeric answers and the original bubble-sort exercises advance in their own group');
+
+ await page.selectOption('#exercise-chapter', '1');
+ const introQuestions = JSON.parse(await readFile(new URL('../content/exercises/chapter-1.json', import.meta.url), 'utf8'));
+ assert.equal(await page.locator('#exercise-select').inputValue(), introQuestions[0].id);
+ await page.check(`input[name=answer][value="${introQuestions[0].answer}"]`);
+ await submit();
+ await nextQuestion.click();
+ assert.equal(await page.locator('#exercise-select').inputValue(), introQuestions[1].id);
+ passed.push('chapter one continues within its five written questions');
+
+ const sharedContext = await browser.newContext();
+ try {
+   const local = await sharedContext.newPage();
+   const remote = await sharedContext.newPage();
+   await local.addInitScript(key => {
+     const setItem = Storage.prototype.setItem;
+     window.failRecordWrite = true;
+     Storage.prototype.setItem = function (name, value) {
+       if (name === key && window.failRecordWrite) throw new DOMException('测试写入失败', 'QuotaExceededError');
+       setItem.call(this, name, value);
+     };
+   }, key);
+   const answer = async (tab, value) => {
+     await tab.fill('#exercise-value', value);
+     await tab.click('#submit-exercise');
+     await tab.waitForFunction(() => !document.querySelector('#submit-exercise').disabled);
+   };
+   const countRecords = (tab, count) => tab.waitForFunction(count => document.querySelectorAll('.learning-record').length === count, count);
+   const diskRecords = tab => tab.evaluate(key => JSON.parse(localStorage.getItem(key) || '{"attempts":[]}').attempts, key);
+   await local.goto(base + '/#practice');
+   await remote.goto(base + '/#practice');
+   await answer(local, '0');
+   assert.equal((await diskRecords(local)).length, 0);
+   await answer(remote, '3');
+   await countRecords(local, 2);
+   assert.match(await local.locator('#storage-warning').textContent(), /写入失败/);
+
+   await local.evaluate(() => { window.failRecordWrite = false; });
+   await answer(local, '2');
+   assert.deepEqual((await diskRecords(local)).map(record => record.answer), [0, 3, 2]);
+   await countRecords(remote, 3);
+   assert.equal(await local.locator('#storage-warning').textContent(), '');
+
+   await local.evaluate(() => { window.failRecordWrite = true; });
+   await answer(local, '1');
+   await countRecords(local, 4);
+   await remote.evaluate(key => localStorage.removeItem(key), key);
+   await countRecords(local, 0);
+   assert.equal(await local.locator('#storage-warning').textContent(), '');
+ } finally {
+   await sharedContext.close();
+ }
+ passed.push('storage events preserve unsaved attempts across other tabs’ writes and respect an explicit clear');
+ assert.deepEqual(errors,[]);
  console.log(JSON.stringify({passed:passed.length,checks:passed},null,2));
 } finally {await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

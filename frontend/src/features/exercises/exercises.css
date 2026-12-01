@@ -5,6 +5,15 @@
 .exercise-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .exercise-multiline, .exercise-scenario, #exercise-prompt { white-space: pre-line; overflow-wrap: anywhere; }
 .exercise-scenario { line-height: 1.65; }
+#exercise-answer[data-correct] .exercise-option:has(input:checked),
+#exercise-answer[data-correct] #exercise-value {
+  background: #e9f8ef;
+  border-color: #369267;
+  border-radius: 6px;
+  color: #17623a;
+}
+#exercise-answer[data-correct] .exercise-option:has(input:checked) { outline: 1px solid #369267; }
+#exercise-answer[data-correct] input:checked { accent-color: #17623a; }
 .exercise-references { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; font-size: 14px; }
 .exercise-references summary { cursor: pointer; }
 .exercise-references ul { padding-left: 22px; margin: 10px 0 0; }

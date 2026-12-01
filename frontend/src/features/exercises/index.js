@@ -13,8 +13,13 @@ export function createExercises(container, { onBeforeAnswer = () => {}, store = 
     </div>
     <p id="exercise-load-status" role="status">正在读取题库…</p><button id="reload-exercises" class="secondary" type="button">刷新题库</button>
     <form id="exercise-form"><label for="exercise-select">选择题目<select id="exercise-select" disabled></select></label>
-    <p id="exercise-version" class="learning-note"></p><h4 id="exercise-prompt"></h4><p id="exercise-scenario" class="exercise-scenario" hidden></p>
-    <fieldset id="exercise-answer" disabled><legend>你的答案</legend></fieldset><div class="exercise-actions"><button id="submit-exercise" type="submit" disabled>提交答案</button><button id="next-hint-btn" class="secondary" type="button" disabled>提示 2：理解规则</button></div></form>
+    <p id="exercise-version" class="learning-note"></p><h4 id="exercise-prompt" tabindex="-1"></h4><p id="exercise-scenario" class="exercise-scenario" hidden></p>
+    <fieldset id="exercise-answer" disabled><legend>你的答案</legend></fieldset>
+    <div class="exercise-actions">
+      <button id="submit-exercise" type="submit" disabled>提交答案</button>
+      <button id="next-hint-btn" class="secondary" type="button" disabled>提示 2：理解规则</button>
+      <button id="next-question-btn" class="secondary" type="button" hidden>下一题</button>
+    </div></form>
     <p id="exercise-status" role="status" aria-live="polite"></p><div id="exercise-feedback" aria-live="polite"></div>
     <details class="exercise-references" id="exercise-references" hidden><summary>本章相关 408 真题出处</summary><ul id="exercise-references-list"></ul></details>
     </div>${recordsContainer ? '' : '<div id="records-mount"></div>'}</div>`;
@@ -30,13 +35,22 @@ export function createExercises(container, { onBeforeAnswer = () => {}, store = 
     onPracticeRequested(); $('exercise-select').focus();
   }, onClear() { cancel('作答记录已清除；需要提示时请重新提交答案。'); } });
 
+  function nextQuestionInGroup() {
+    if (!selected) return;
+    const written = selected.context.kind === 'written';
+    const group = catalog.filter(question => question.topicId === selected.topicId && (question.context.kind === 'written') === written);
+    return group[group.indexOf(selected) + 1];
+  }
+
   function controls() {
     $('exercise-answer').disabled = busy || !selected;
+    $('exercise-answer').toggleAttribute('data-correct', !busy && attempt?.correct === true);
     $('submit-exercise').disabled = busy || !selected;
     $('submit-exercise').textContent = busy ? '正在判分…' : '提交答案';
     const level = attempt?.level || 1;
     $('next-hint-btn').disabled = busy || !attempt || attempt.correct || level >= 3;
     $('next-hint-btn').textContent = level >= 2 ? '提示 3：查看完整解析' : '提示 2：理解规则';
+    $('next-question-btn').hidden = busy || !attempt?.correct || !nextQuestionInGroup();
     $('exercise-form').setAttribute('aria-busy', String(busy));
   }
   function cancel(message = '') {
@@ -173,7 +187,12 @@ export function createExercises(container, { onBeforeAnswer = () => {}, store = 
         if (!store.addHint(previous.id, level, result)) { attempt = null; throw new Error('原作答记录已被清除，请重新提交答案。'); }
         attempt = { ...previous, level };
       }
-      $('exercise-status').textContent = result.correct ? '已完成程序判分，结果已加入本机学习记录。' : level < 3 ? '可以修改答案重试，或继续查看下一级提示。' : '已展示完整解析，可重新作答或选择下一题。';
+      if (result.correct) {
+        $('exercise-status').textContent = nextQuestionInGroup()
+          ? '已完成程序判分，结果已加入本机学习记录。' : '已答对本组最后一道题。';
+      } else {
+        $('exercise-status').textContent = level < 3 ? '可以修改答案重试，或继续查看下一级提示。' : '已展示完整解析，可重新作答或手动选择其他题目。';
+      }
     } catch (error) {
       if (!alive || ticket !== generation || error.name === 'AbortError') return;
       $('exercise-status').textContent = `提交失败：${error.message}`;
@@ -181,6 +200,14 @@ export function createExercises(container, { onBeforeAnswer = () => {}, store = 
   }
   listen($('exercise-form'), 'submit', event => { event.preventDefault(); submit(1); });
   listen($('next-hint-btn'), 'click', () => { if (attempt) submit(attempt.level + 1); });
+  listen($('next-question-btn'), 'click', () => {
+    if (busy || !attempt?.correct) return;
+    const next = nextQuestionInGroup();
+    if (!next) return;
+    $('exercise-select').value = next.id;
+    selectQuestion();
+    $('exercise-prompt').focus();
+  });
   listen($('exercise-chapter'), 'change', () => {
     const chapter = exerciseChapters.find(item => String(item.chapter) === $('exercise-chapter').value);
     setTopic(chapter.topics[0][0]);
@@ -188,7 +215,11 @@ export function createExercises(container, { onBeforeAnswer = () => {}, store = 
   listen($('exercise-topic'), 'change', () => setTopic($('exercise-topic').value));
   listen($('exercise-select'), 'change', selectQuestion); listen($('reload-exercises'), 'click', load);
   listen($('exercise-answer'), 'input', () => { if (attempt) cancel('答案已修改，请重新提交。'); });
-  window.addEventListener('storage', event => { if (event.key === STORAGE_KEY || event.key === null) { cancel('本机记录已在其他页面更新，请重新提交答案。'); store.reload(); } }, { signal: lifetime.signal });
+  window.addEventListener('storage', event => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    cancel('本机记录已在其他页面更新，请重新提交答案。');
+    store.reload({ cleared: event.newValue === null });
+  }, { signal: lifetime.signal });
   $('exercise-chapter').replaceChildren(...exerciseChapters.map(({ title, chapter }) => new Option(title, String(chapter))));
   setTopic('binary-search');
   load();
