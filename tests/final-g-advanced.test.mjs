@@ -4,7 +4,7 @@ import { createPlayback } from '../frontend/src/features/playback/index.js';
 import { displayLineId } from '../frontend/src/features/workbench/display-source.js';
 import { handleAgentExplain } from '../backend/src/agent/explain.mjs';
 import { buildPrompt } from '../backend/src/agent/prompt.js';
-import { createRun, runsStore } from '../backend/src/runs/store.js';
+import { createRun } from '../backend/src/runs/store.js';
 import { gAlgorithmIds } from '../frontend/src/features/workbench/g-algorithms.js';
 import { describeTreeStep, treeStepPrompt } from '../frontend/src/features/workbench/tree-step.js';
 import { generateBinaryTreePreorderSteps } from '../shared/algorithms/final/g/binary-tree-preorder.js';
@@ -330,6 +330,5 @@ test('compact BST replay keeps 128 operations, works with the player, and binds 
     assert.equal(event.step.lineId, 'init');
   } finally {
     player.destroy();
-    runsStore.delete(serverRun.runId);
   }
 });

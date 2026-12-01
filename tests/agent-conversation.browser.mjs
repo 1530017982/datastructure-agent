@@ -7,7 +7,10 @@ const child=spawn(process.execPath,['backend/src/server.js'],{cwd:fileURLToPath(
 let browser;
 try{
  const base=await new Promise((resolve,reject)=>{let out='';const timer=setTimeout(()=>reject(Error('server timeout')),10000);child.on('error',reject);child.stdout.on('data',b=>{out+=b;const m=out.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);resolve(m[0]);}});});
- browser=await chromium.launch({channel:process.env.TEST_BROWSER_CHANNEL||'msedge',headless:true});
+ browser=await chromium.launch({
+   channel:process.env.TEST_BROWSER_CHANNEL||'msedge', headless:true,
+   args:['--no-proxy-server','--host-resolver-rules=MAP learning.test 127.0.0.1'],
+ });
  const page=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[],requests=[],responses=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.url().endsWith('/api/agent/explain'))requests.push(r.postDataJSON());});
@@ -59,6 +62,34 @@ try{
  await timeline.press('Home');
  assert.match(await questionBox.getAttribute('placeholder'), /算法从哪里开始/);
  assert.equal(await questionBox.inputValue(), '保留这条草稿');
+
+ const sharedOrigin = base.replace('127.0.0.1', 'learning.test');
+ await page.goto(sharedOrigin + '/#workbench?algorithm=binary-search');
+ assert.deepEqual(await page.evaluate(() => [isSecureContext, typeof crypto.randomUUID, typeof crypto.getRandomValues]),
+   [false, 'undefined', 'function']);
+ await page.click('#fillDemo');
+ await page.click('#startBtn');
+ await page.waitForFunction(() => document.querySelector('#stepText').textContent.includes('第 1 步'));
+ await ask('为什么先看中间元素？');
+ const sharedFirst = requests.at(-1);
+ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+ assert.match(sharedFirst.conversationId, uuid);
+ assert.match(sharedFirst.turnId, uuid);
+ assert.equal(typeof responses.at(-1).answer, 'string');
+ await ask('能再讲详细一点吗？');
+ assert.equal(requests.at(-1).conversationId, sharedFirst.conversationId);
+ assert.notEqual(requests.at(-1).turnId, sharedFirst.turnId);
+ assert.equal(typeof responses.at(-1).answer, 'string');
+
+ await page.goto(sharedOrigin + '/#practice');
+ await page.locator('#exercise-value').fill('3');
+ await page.click('#submit-exercise');
+ await page.waitForFunction(() => document.querySelector('#exercise-feedback').textContent.includes('回答正确'));
+ await page.reload();
+ await page.waitForFunction(() => document.querySelectorAll('.learning-record').length === 1);
+ const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('datastructure-agent:learning:v1')).attempts[0]);
+ assert.equal(stored.correct, true);
+ assert.match(stored.id, uuid);
  assert.deepEqual(errors,[]);
- console.log('Browser passed: conversation and retry behavior, quick-sort prompts follow step changes, and drafts survive seeking.');
+ console.log('Browser passed: conversation, retry, quick-sort prompts, and ordinary HTTP chat and practice storage.');
 }finally{await browser?.close();child.kill();if(child.exitCode===null)await once(child,'exit');}

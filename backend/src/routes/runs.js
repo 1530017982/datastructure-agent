@@ -49,7 +49,7 @@ import { generateKthFromEndSteps } from '../../../shared/algorithms/final/e/kth-
 import { generateSparseMatrixTransposeSteps } from '../../../shared/algorithms/final/e/sparse-matrix-transpose.js';
 import { generateCountingSortSteps } from '../../../shared/algorithms/final/e/counting-sort.js';
 import { generateRadixSortSteps } from '../../../shared/algorithms/final/e/radix-sort.js';
-import { createRun, getRun } from '../runs/store.js';
+import { createRun, getRun, RunTooLargeError } from '../runs/store.js';
 
 // --- A包新增导入 ---
 import { generateInsertionSortSteps } from '../../../shared/algorithms/final/a/insertion-sort.js';
@@ -75,6 +75,7 @@ export function handleCreateRun(req, res, body) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(run));
   } catch (e) {
+    if (e instanceof RunTooLargeError) throw e;
     sendError(res, 400, 'INVALID_INPUT', '请求体格式错误');
   }
 }
@@ -192,8 +193,7 @@ export function handleCreateDRun(res,body,algorithm){
     if(!(error instanceof TypeError || error instanceof SyntaxError))throw error;
     return sendError(res,400,'INVALID_INPUT',error.message);
   }
-  res.writeHead(200,{'Content-Type':'application/json'});
-  res.end(JSON.stringify(createRun({algorithm,input,...result})));
+  sendRun(res, createRun({ algorithm, input, ...result }));
 }
 
 export function handleCreateCRun(res, body, algorithm) {
@@ -205,8 +205,7 @@ export function handleCreateCRun(res, body, algorithm) {
     if (!(error instanceof TypeError || error instanceof SyntaxError)) throw error;
     return sendError(res, 400, 'INVALID_INPUT', error.message);
   }
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(createRun({ algorithm, input, ...result })));
+  sendRun(res, createRun({ algorithm, input, ...result }));
 }
 
 export function handleCreateUnionFindRun(res, body) {
@@ -266,8 +265,7 @@ export function handleCreateArraySearchRun(res, body, algorithm) {
     if (!(error instanceof TypeError || error instanceof SyntaxError)) throw error;
     return sendError(res, 400, 'INVALID_INPUT', error.message);
   }
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(createRun({ algorithm, ...result })));
+  sendRun(res, createRun({ algorithm, ...result }));
 }
 
 const graphGenerators = {
@@ -306,13 +304,13 @@ export function handleCreateGraphRun(res, body, algorithm) {
 
 export function handleGetRun(req, res, runId) {
   const run = getRun(runId);
-  if (!run) return sendError(res, 404, 'RUN_NOT_FOUND', '未找到该 run');
+  if (!run) return sendError(res, 404, 'RUN_NOT_FOUND', '该次运行不存在或已过期，请重新运行算法。');
   sendRun(res, run);
 }
 
 export function handleGetStep(req, res, runId, stepIndex) {
   const run = getRun(runId);
-  if (!run) return sendError(res, 404, 'RUN_NOT_FOUND', '未找到该 run');
+  if (!run) return sendError(res, 404, 'RUN_NOT_FOUND', '该次运行不存在或已过期，请重新运行算法。');
   const index = parseInt(stepIndex, 10);
   if (isNaN(index) || index < 0 || index >= run.steps.length) return sendError(res, 400, 'STEP_OUT_OF_RANGE', '步骤索引越界');
   res.writeHead(200, { 'Content-Type': 'application/json' });

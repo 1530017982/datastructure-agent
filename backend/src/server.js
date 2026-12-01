@@ -16,7 +16,7 @@ import { getUsage } from './agent/rate-limit.js';
 import { knowledgeResponse } from './knowledge/retrieve.js';
 import { acceptsLocalCode, CodeRunError, runCustomCode, runCustomCodeWithEngine } from './custom-code/runner.js';
 import { handleDetect, handleDetectHealth, handleDetectTrace } from './routes/detect.js';
-import { createRun } from './runs/store.js';
+import { createRun, RunTooLargeError } from './runs/store.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const frontendRoot = resolve(here, '../../frontend');
@@ -46,6 +46,8 @@ async function readBody(request, maxBytes = 10240) {
 
 const mockEnabled = process.env.AGENT_MOCK === 'true';
 const hasRealModel = !mockEnabled && Boolean(process.env.DEEPSEEK_API_KEY);
+const host = process.env.HOST ?? '127.0.0.1';
+const localCustomCodeEnabled = process.env.ENABLE_LOCAL_CUSTOM_CODE === 'true' && host === '127.0.0.1';
 
 const server = createServer(async (request, response) => {
   try {
@@ -82,18 +84,18 @@ const server = createServer(async (request, response) => {
       }
     }
     // 2b. 自动识别（base 识别器 + 本仓库 third_party 的 Open Watcom）：只在本机工作台可用
-    if (pathname === '/api/detect/health' && method === 'GET') {
+    if (localCustomCodeEnabled && pathname === '/api/detect/health' && method === 'GET') {
       return handleDetectHealth(request, response, json);
     }
-    if (pathname === '/api/detect' && method === 'POST') {
+    if (localCustomCodeEnabled && pathname === '/api/detect' && method === 'POST') {
       /* 自定义代码可能带注释/空白，比 10KB 的默认上限更宽；识别器自己还有 20000 字符上限 */
       return handleDetect(request, response, await readBody(request, 262144), json);
     }
-    if (pathname === '/api/detect/trace' && method === 'POST') {
+    if (localCustomCodeEnabled && pathname === '/api/detect/trace' && method === 'POST') {
       return await handleDetectTrace(request, response, await readBody(request, 262144), json);
     }
 
-    if (pathname === '/api/algorithms/custom-array/runs' && method === 'POST') {
+    if (localCustomCodeEnabled && pathname === '/api/algorithms/custom-array/runs' && method === 'POST') {
       if (!acceptsLocalCode(request)) return json(response, 403, { error: { code: 'LOCAL_ONLY', message: '请从本机工作台打开自定义代码。' } });
       if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') return json(response, 400, { error: { code: 'INVALID_INPUT', message: '请求必须是 JSON。' } });
       const body = await readBody(request);
@@ -181,6 +183,7 @@ const server = createServer(async (request, response) => {
       throw error;
     }
   } catch (error) {
+    if (error instanceof RunTooLargeError) return json(response, 400, { error: { code: 'INVALID_INPUT', message: error.message } });
     if (error.message === 'BODY_TOO_LARGE') return json(response, 400, { error: { code: 'INVALID_INPUT', message: '请求体超过 10KB 限制' } });
     console.error(error);
     json(response, 400, { error: { code: 'INVALID_REQUEST', message: '请求无法处理。' } });
@@ -189,8 +192,8 @@ const server = createServer(async (request, response) => {
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('PORT must be an integer between 0 and 65535');
-server.listen(port, process.env.HOST ?? '127.0.0.1', () => {
-  console.log(`Scaffold running at http://${process.env.HOST ?? '127.0.0.1'}:${server.address().port}`);
+server.listen(port, host, () => {
+  console.log(`Scaffold running at http://${host}:${server.address().port}`);
 });
 server.on('error', (error) => { console.error(`Server startup failed: ${error.code}`); process.exitCode = 1; });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close());

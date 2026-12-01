@@ -1,5 +1,7 @@
 # custom-code：编译器与「自动识别」
 
+当前工作台菜单暂时隐藏自定义代码，旧入口链接回到普通工作台。仓库保留本机编译、结构识别和回放实现。下文记录了这两条链路及各阶段的验收。 [当前状态](../../../docs/architecture/current-status.md)
+
 本目录有两条**互不影响**的自定义代码链路：
 
 | 链路 | 入口 | 编译器 | 能做什么 |
@@ -15,7 +17,7 @@ POST /api/detect            {code}            → 静态识别（毫秒级，不
 POST /api/detect/trace      {code, language}  → 真编译 + 插桩 + 运行，返回事件与结构声明
 ```
 
-三个接口都只接受**本机**工作台的请求（`acceptsLocalCode`，与 custom-array 同一把锁）。
+自动识别和自定义数组的 HTTP 接口默认关闭。仅在本机调试时配置 `HOST=127.0.0.1` 和 `ENABLE_LOCAL_CUSTOM_CODE=true`，重启后生效。启用后，所有这些接口仍由 `acceptsLocalCode` 检查本机连接和请求来源。
 
 前端：`frontend/src/features/custom-code/detect-panel.js`（`#detect-panel`），
 选到「自定义代码」后自动识别，输入去抖 600ms，点条目跳到源码行。

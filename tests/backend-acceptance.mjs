@@ -151,7 +151,7 @@ let server;
 const originalListen = Server.prototype.listen;
 Server.prototype.listen = function (...args) { server = this; return originalListen.apply(this, args); };
 process.env.PORT = '0'; process.env.HOST = '127.0.0.1';
-process.env.AGENT_MOCK = 'false'; process.env.DEEPSEEK_API_KEY = '';
+process.env.AGENT_MOCK = 'false'; process.env.DEEPSEEK_API_KEY = ''; delete process.env.ENABLE_LOCAL_CUSTOM_CODE;
 try {
   store = await import(pathToFileURL(resolve(root,'backend/src/runs/store.js')));
   await import(pathToFileURL(resolve(root,'backend/src/server.js')));
@@ -292,11 +292,13 @@ try {
   });
   await check('run查询TTL及每分钟后台清理逻辑', () => {
     const old=store.createRun({steps:[],result:-1}); old.createdAt=Date.now()-3600001;
-    assert.equal(store.getRun(old.runId),null); assert.ok(!store.runsStore.has(old.runId));
+    assert.equal(store.getRun(old.runId),null);
+    old.createdAt=Date.now(); assert.equal(store.getRun(old.runId),null);
     const old2=store.createRun({steps:[],result:-1}); old2.createdAt=Date.now()-3600001;
     const fresh=store.createRun({steps:[],result:0});
     const cleaner=timers.find(timer=>timer.delay===60000);assert.ok(cleaner);
-    cleaner.callback(); assert.ok(!store.runsStore.has(old2.runId));assert.ok(store.runsStore.has(fresh.runId));
+    cleaner.callback(); old2.createdAt=Date.now();
+    assert.equal(store.getRun(old2.runId),null); assert.equal(store.getRun(fresh.runId),fresh);
   });
 } finally {
   globalThis.setInterval=originalInterval; Server.prototype.listen=originalListen;
