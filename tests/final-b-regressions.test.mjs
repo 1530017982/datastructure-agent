@@ -86,6 +86,34 @@ test('Floyd 区分小数零权环和真实负权环', () => {
   assert.equal(negative.steps.at(-1).lineId, 'negative-cycle');
 });
 
+test('Dijkstra 比较精确的小数路径并同步更新前驱和讲解', () => {
+  const run = runGraph('dijkstra', {
+    nodes: ['S', 'A', 'B', 'T', 'X'], start: 'S', directed: true,
+    edges: [['S', 'A', 1e11], ['S', 'B', 1e11], ['A', 'T', 0.000002], ['B', 'T', 0.000001]],
+  });
+  const check = run.steps.find(step => step.event === 'check-relax' && step.variables.currentEdge[0] === 'B');
+  const update = run.steps[check.stepIndex + 1];
+  assert.equal(run.result.T, '100000000000.000001');
+  assert.equal(run.result.X, '∞');
+  assert.equal(run.steps.at(-1).variables.previous.T, 'B');
+  assert.equal(check.variables.dist.T, '100000000000.000002');
+  assert.equal(check.variables.candidateDistance, run.result.T);
+  assert.equal(update.event, 'update-dist');
+  assert.equal(update.variables.candidateDistance, run.result.T);
+  assert.match(describeGraphStep(run, check).detail, /100000000000 \+ 0\.000001 = 100000000000\.000001。/);
+  assert.match(run.sourceLines.find(line => line.lineId === check.lineId).text, /Distance candidate/);
+});
+
+test('Dijkstra 保留可无损显示的数字，正确处理零权和科学记数法', () => {
+  const run = runGraph('dijkstra', {
+    nodes: ['A', 'B', 'C', 'D', 'E'], start: 'A', directed: false,
+    edges: [['B', 'A', 0.1], ['B', 'C', 0.2], ['C', 'D', 0], ['A', 'E', 1e-7]],
+  });
+  assert.deepEqual(run.result, { A: 0, B: 0.1, C: 0.3, D: 0.3, E: 1e-7 });
+  const check = run.steps.find(step => step.event === 'check-relax' && step.variables.currentEdge[1] === 'C');
+  assert.match(describeGraphStep(run, check).detail, /0\.1 \+ 0\.2 = 0\.3。/);
+});
+
 test('Floyd 的矩阵和讲解共享精确的候选距离', () => {
   const nodes = ['A', 'B', 'C', 'D'];
   const run = runGraph('floyd', {

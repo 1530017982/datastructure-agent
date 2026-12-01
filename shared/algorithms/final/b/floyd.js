@@ -1,4 +1,5 @@
 import { validateGraphInput } from './validate-util.js';
+import { formatDistance, scaleEdgeWeights } from './decimal-distance.js';
 
 const SOURCE_VERSION = 'floyd-c-v4';
 const SOURCE_LINES = [
@@ -26,22 +27,6 @@ const SOURCE_LINES = [
   { lineId: 'function-end', text: '}' }
 ];
 
-function decimalParts(weight) {
-  const [mantissa, exponent = '0'] = String(weight).split('e');
-  const [whole, fraction = ''] = mantissa.split('.');
-  return { units: BigInt(whole + fraction), places: fraction.length - Number(exponent) };
-}
-
-function formatDistance(value, places) {
-  if (value === null) return '∞';
-  if (places === 0) return String(value);
-  const negative = value < 0n;
-  const digits = String(negative ? -value : value).padStart(places + 1, '0');
-  const whole = digits.slice(0, -places);
-  const fraction = digits.slice(-places).replace(/0+$/, '');
-  return (negative ? '-' : '') + whole + (fraction ? '.' + fraction : '');
-}
-
 export function generateFloydSteps(input) {
   const validEdges = validateGraphInput(input, 'Floyd', true);
   const { nodes, directed } = input;
@@ -49,8 +34,7 @@ export function generateFloydSteps(input) {
   const n = nodes.length;
   const nodeIndex = new Map(nodes.map((node, i) => [node, i]));
   const dist = Array.from({ length: n }, () => Array(n).fill(null));
-  const weights = validEdges.map(({ w }) => decimalParts(w));
-  const places = weights.reduce((max, weight) => Math.max(max, weight.places), 0);
+  const { units, places } = scaleEdgeWeights(validEdges);
   
   for (let i = 0; i < n; i++) dist[i][i] = 0n;
 
@@ -60,8 +44,7 @@ export function generateFloydSteps(input) {
   validEdges.forEach(({ u, v }, index) => {
     const ui = nodeIndex.get(u);
     const vi = nodeIndex.get(v);
-    const { units, places: edgePlaces } = weights[index];
-    const weight = units * 10n ** BigInt(places - edgePlaces);
+    const weight = units[index];
     setEdge(ui, vi, weight);
     if (!directed) setEdge(vi, ui, weight);
   });
