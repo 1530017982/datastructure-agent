@@ -40,6 +40,8 @@ function searchTreeFrame(step, viewport, previous) {
   const child = chosenChild(v);
   const current = v.currentNode ?? v.path.at(-1);
   const hit = step.event === 'found';
+  const matches = step.done ? step.result.queries.filter(query => query.found).map(query => query.node)
+    : hit ? [current] : [];
   const partners = v.split ? [v.split.left, v.split.right] : [];
   const display = v.nodes.map(node => {
     const label = node.keys.join(' · ') || '空';
@@ -52,9 +54,9 @@ function searchTreeFrame(step, viewport, previous) {
   });
   const related = [...partners.slice(1), ...(child == null ? [] : [child])];
   return [searchTreeLayer(bPlus ? 'B+ 树结构' : 'B 树结构', display, v.root == null ? [] : [v.root], {
-    swap: current == null || hit ? [] : [current],
+    swap: step.done || current == null || hit ? [] : [current],
     focus2: related, added: partners.slice(0, 1),
-    done: hit ? [current] : [],
+    done: matches,
   }, viewport, [...v.path.slice(1), ...partners.slice(0, 1), ...related])];
 }
 

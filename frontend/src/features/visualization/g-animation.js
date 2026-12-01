@@ -130,6 +130,7 @@ function reconstructionFrames(run) {
         swap: [nodeId(currentNode)].filter(Boolean),
         added: edge?.side === 'left' ? [nodeId(edge.child)] : [],
         focus2: edge?.side === 'right' ? [nodeId(edge.child)] : [],
+        done: step.done ? nodes.map(({ id }) => nodeId(id)) : [],
       },
     })];
   };
@@ -235,6 +236,7 @@ function conversionPane(final, binary, output) {
           swap: [nodeId(currentNode)].filter(Boolean),
           focus2: [edge?.from, edge?.to].filter(value => value != null && value !== currentNode).map(nodeId),
           excluded: output ? records.filter(node => !connected.has(node.id)).map(node => nodeId(node.id)) : [],
+          done: output && step.done ? nodes.map(({ id }) => id) : [],
         },
       }) : treeLayer({ id, title });
       renderTraceLayers(canvas, stage, [layer], { animate });
@@ -384,6 +386,7 @@ function createHuffmanAnimation(host, explainHost, run, config) {
       selected: path.length ? path.slice(0, -1) : v.selected.filter(id => merging || id !== v.currentNode),
       added: merging ? [v.currentNode] : [],
       highlightedEdges: merging ? v.selected : path.slice(1),
+      visited: step.done ? [v.root] : [],
       huffman: true, fitViewport: true,
     })];
   }
@@ -420,12 +423,14 @@ function createBstAnimation(host, explainHost, run, config) {
     ] : v.nodes;
     const inserted = step.event === 'insert';
     const hit = step.event === 'found' || step.event === 'duplicate';
+    const matches = step.done ? step.result.operations.filter(item => item.type === 'search' && item.status === 'found').map(item => item.node)
+      : hit ? [v.currentNode] : [];
     const edgeTarget = v.edge?.to ?? slot;
     return [tree('g-tree', '二叉排序树', records, {
-      roots: [v.root ?? slot], current: inserted || hit ? null : v.currentNode,
+      roots: [v.root ?? slot], current: step.done || inserted || hit ? null : v.currentNode,
       selected: [...v.path, edgeTarget].filter(id => id != null && id !== v.currentNode && id !== slot),
       highlightedEdges: [...v.path.slice(1), ...(edgeTarget == null ? [] : [edgeTarget])],
-      added: inserted ? [v.currentNode] : [], visited: hit ? [v.currentNode] : [], fitViewport: true,
+      added: inserted ? [v.currentNode] : [], visited: matches, fitViewport: true,
     })];
   }
   const animation = createTraceAnimation(host, explainHost, createBstState(run), frame, 'g', { run, config, fillViewport: true });

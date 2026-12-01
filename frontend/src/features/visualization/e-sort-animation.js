@@ -12,16 +12,16 @@ function backfillSource(length, output) {
   return length - output.filter(value => value != null).length;
 }
 
-function inputRow(step, title, source, detail) {
+function inputRow(step, title, source, detail, finished = false) {
   return {
-    title, detail, values: step.array, focus: source, emptyText: '数组为空',
+    title, detail, values: step.array, focus: source, finished, emptyText: '数组为空',
     roles: source == null ? {} : { focus2: [source] },
   };
 }
 
-function outputRow(title, output, destination, detail, emptyText) {
+function outputRow(title, output, destination, detail, emptyText, finished = false) {
   return {
-    title, detail, values: output, focus: destination, emptyText,
+    title, detail, values: output, focus: destination, finished, emptyText,
     roles: destination == null ? {} : { added: [destination] },
   };
 }
@@ -118,7 +118,7 @@ function createRadixFrame(run) {
       });
     }
     return [
-      inputRow(step, firstTitle, source, firstDetail),
+      inputRow(step, firstTitle, source, firstDetail, event === 'sorted'),
       {
         title: bucketTitle, detail: bucketDetail, values: buckets, focus: bucket, members, source,
         explanation: radixStepDetail(step, { previous, source, bucket, destination, digitName }),
@@ -165,8 +165,8 @@ function createCountingFrame(run, init) {
         roles: countDiff ? { swap: focus, focus2: related } : {},
         emptyText: done ? '没有可统计的数值' : '等待确定最小值和最大值',
       },
-      outputRow(done ? '排序结果' : '输出数组', output ?? emptySlots, destination,
-        writing ? `写入下标 ${destination}` : '', '数组为空'),
+      outputRow(done ? '排序结果' : '输出数组', event === 'done' ? step.result : output ?? emptySlots, destination,
+        writing ? `写入下标 ${destination}` : '', '数组为空', event === 'done'),
     ];
   };
 }

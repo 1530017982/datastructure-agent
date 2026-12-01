@@ -76,6 +76,40 @@ async function runDemo(page, base, id) {
   await page.locator('#startBtn').click();
   await panel(page).locator('.bsviz-caption').waitFor();
 }
+
+const fullResultLayers = new Map([
+  ['array-list-reverse', 'e-array'], ['array-list-delete-range', 'e-array'],
+  ['radix-sort', 'e-array'], ['counting-sort', 'e-output'], ['multiway-merge', 'c-output'],
+  ['sparse-matrix-transpose', 'e-transpose'], ['infix-to-postfix', 'f-postfix'],
+]);
+
+async function assertFinalColors(page, id) {
+  const step = await page.evaluate(() => window.currentWorkbenchStep);
+  assert.equal(step.done, true);
+  const green = selector => page.locator(`[data-viz-body] ${selector}[fill="#e9f8ef"]`);
+  const greenCells = layer => green(`svg[data-layer="${layer}"] [data-avc-key^="g-"] rect`);
+  const layer = fullResultLayers.get(id);
+  if (layer) {
+    const values = step.result.triples ?? step.result;
+    assert.equal(await greenCells(layer).count(), values.length, id);
+  } else if (id === 'replacement-selection') {
+    assert.equal(await greenCells('c-replacement-result-0').count(), step.result[0].length);
+    assert.equal(await greenCells('c-replacement-result-1').count(), step.result[1].length);
+  } else if (id === 'b-tree' || id === 'b-plus-tree') {
+    const hits = step.result.queries.filter(query => query.found);
+    assert.equal(await green('svg[data-layer="c-search-tree"] rect').count(), new Set(hits.map(query => query.node)).size);
+    if (id === 'b-plus-tree') assert.deepEqual(await page.locator('.c-b-plus-leaf-keys [data-state="found"]').allTextContents(), hits.map(query => String(query.key)));
+  } else if (id === 'naive-string-match') {
+    const marked = await greenCells('f-naive-text').evaluateAll(cells => cells.map(cell => cell.closest('[data-avc-key]').dataset.avcKey));
+    assert.deepEqual(marked, ['g-0', 'g-1', 'g-2', 'g-3']);
+  } else if (id === 'floyd') {
+    const reachable = step.variables.matrix.flatMap(row => row.split(', ')).filter(distance => distance !== '∞');
+    assert.equal(await page.locator('.b-animation-matrix td[data-active="result"]').count(), reachable.length);
+  } else if (['bubble-sort', 'insertion-sort', 'binary-insertion-sort', 'shell-sort', 'selection-sort', 'quick-sort', 'heap-sort', 'merge-sort'].includes(id)) {
+    assert.equal(await page.locator('.prototype-array-cell.is-sorted').count(), step.result.length);
+  }
+}
+
 async function inspectRun(page, expected) {
   const initial = await assertStep(page, 1);
   const layout = await measure(page);
@@ -103,6 +137,7 @@ async function inspectRun(page, expected) {
   const pageTop = await page.evaluate(() => scrollY);
   await ruler.press('End');
   await assertStep(page, last);
+  await assertFinalColors(page, await page.locator('#algorithm-trigger').getAttribute('data-algorithm'));
   assert.equal(await page.evaluate(() => scrollY), pageTop, 'the source list scrolls inside its own panel');
   await ruler.press('Home');
   assert.equal(await assertStep(page, 1), initial);
@@ -121,6 +156,9 @@ try {
   });
   browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    document.addEventListener('workbench:step', event => { window.currentWorkbenchStep = event.detail?.step; });
+  });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await runDemo(page, base, 'binary-search');

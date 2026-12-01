@@ -17,9 +17,12 @@ export function createBPlusLeafChain() {
       let focused;
       const leafSplit = step.event === 'split-leaf';
       const active = leafSplit ? v.split.right : target;
+      const matches = step.done ? step.result.queries.filter(query => query.found) : [];
       for (; leaf; leaf = nodes.get(leaf.next)) {
         const item = document.createElement('li');
         item.dataset.node = String(leaf.id);
+        const matchedKeys = matches.filter(query => query.node === leaf.id).map(query => query.key);
+        if (matchedKeys.length) item.dataset.state = 'found';
         if (leaf.id === active) {
           item.dataset.state = step.event === 'found' ? 'found' : leafSplit ? 'right' : 'active';
           focused = item;
@@ -38,7 +41,7 @@ export function createBPlusLeafChain() {
           const cell = document.createElement('span');
           cell.textContent = key;
           if (leafSplit && leaf.id === v.split.right && key === v.split.promoted) cell.dataset.state = 'copied';
-          else if (leaf.id === v.currentNode && key === v.key && step.event === 'found') cell.dataset.state = 'found';
+          else if (matchedKeys.includes(key) || (leaf.id === v.currentNode && key === v.key && step.event === 'found')) cell.dataset.state = 'found';
           else if (leaf.id === v.currentNode && key === v.key && ['insert', 'insert-overflow'].includes(step.event)) cell.dataset.state = 'inserted';
           keys.append(cell);
         }

@@ -179,12 +179,13 @@ export function createStringMatchAnimation(host, explainHost, run, config, text,
     const v = step.variables;
     const before = run.steps[step.stepIndex - 1]?.variables;
     const { offset, prefix, i, j, focus } = alignment(step, before, pattern.length);
-    const comparing = i >= 0 && i < text.length && j >= 0 && j < pattern.length;
+    const comparing = !step.done && i >= 0 && i < text.length && j >= 0 && j < pattern.length;
     const failed = v.equal === false;
-    const known = Array.from({ length: prefix }, (_, index) => index);
-    const mainCurrent = i >= 0 && i < text.length ? [i] : [];
-    const patternCurrent = comparing ? [j] : Number.isInteger(v.k) ? [v.k] : [];
-    main.show(text, { done: known.map(index => index + offset), [failed || step.event === 'fallback' ? 'swap' : 'focus1']: mainCurrent });
+    const known = Array.from({ length: step.done && !v.matches.length ? 0 : prefix }, (_, index) => index);
+    const matched = step.done ? v.matches.flatMap(start => known.map(index => index + start)) : known.map(index => index + offset);
+    const mainCurrent = !step.done && i >= 0 && i < text.length ? [i] : [];
+    const patternCurrent = comparing ? [j] : !step.done && Number.isInteger(v.k) ? [v.k] : [];
+    main.show(text, { done: matched, [failed || step.event === 'fallback' ? 'swap' : 'focus1']: mainCurrent });
     patternStrip.show(pattern, { done: known, [failed ? 'swap' : 'focus1']: patternCurrent });
     strip.style.width = (Math.max(1, text.length, offset + pattern.length) * pitch + inset) + 'px';
     patternStrip.element.classList.toggle('is-sliding', slide);

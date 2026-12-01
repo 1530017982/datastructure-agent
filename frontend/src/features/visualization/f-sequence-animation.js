@@ -43,7 +43,7 @@ function createSequenceRow(id, title, emptyLabel) {
       stage.render([gridLayer({
         id, values: [labels], cellLabels: indices,
         props: { indexedArray: true },
-        roles: hasFocus && role ? { [role]: highlighted } : {},
+        roles: role ? { [role]: highlighted.filter(index => Number.isInteger(index) && index >= 0) } : {},
       })]);
       const svg = canvas.firstElementChild;
       svg.setAttribute('role', 'img');
@@ -118,7 +118,9 @@ export function createBracketAnimation(host, explainHost, run, config, text) {
   return createSequenceAnimation(host, explainHost, run, config, [source, brackets], step => {
     const { i, stack } = step.variables;
     const error = step.done && !step.result.matched;
-    source.show(text, indices, i, error ? 'swap' : 'focus1');
+    if (step.done && step.result.matched) {
+      source.show(text, indices, null, 'done', indices.filter(index => '()[]{}'.includes(text[index])));
+    } else source.show(text, indices, i, error ? 'swap' : 'focus1');
     brackets.show(stack.map(item => item.char), stack.map(item => item.i), stack.length - 1,
       step.lineId === 'unclosed' ? 'swap' : 'focus2');
   });
@@ -151,7 +153,9 @@ function createConversionRows(expressionLength, tokens, postfix) {
       showExpression(source, tokens, expressionLength, step);
       showTokens(operators, v.operators, v.operators.length - 1, 'focus2');
       const added = v.output.length > (previous?.output.length ?? 0);
-      showTokens(postfix, v.output, v.output.length - 1, added ? 'added' : undefined);
+      if (step.done && !step.result?.error) {
+        postfix.show(v.output.map(token => token.text), v.output.map(token => token.index), v.output.length - 1, 'done', v.output.map((_, index) => index));
+      } else showTokens(postfix, v.output, v.output.length - 1, added ? 'added' : undefined);
     },
   };
 }

@@ -36,7 +36,7 @@ export function createArrayAnimationRow(id, cellPitch = 76) {
       const left = track.getBoundingClientRect().left;
       return bounds.left >= left - 1 && bounds.right <= left + track.clientWidth + 1 ? bounds : null;
     },
-    show({ title, detail = '', values = [], fullValues, labels, focus, roles, emptyText = '等待处理' }) {
+    show({ title, detail = '', values = [], fullValues, labels, focus, roles, finished = false, emptyText = '等待处理' }) {
       heading.textContent = title;
       note.textContent = detail;
       track.setAttribute('aria-label', title);
@@ -51,7 +51,8 @@ export function createArrayAnimationRow(id, cellPitch = 76) {
       canvas.style.width = (values.length * cellPitch + canvasInset) + 'px';
       stage.render([gridLayer({
         id, values: [Array.from(values, value => value ?? '—')], cellLabels: labels,
-        roles, props: { indexedArray: true },
+        roles: finished ? { done: values.map((_, index) => index) } : roles,
+        props: { indexedArray: true },
       })]);
       const svg = canvas.firstElementChild;
       svg.setAttribute('role', 'img');

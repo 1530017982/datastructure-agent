@@ -22,7 +22,8 @@ function reverseFrame(step) {
   const cellLabels = step.array.map((_, index) => index === i ? 'i · ' + index : index === j ? 'j · ' + index : index);
   return [gridLayer({
     id: 'e-array', title: '顺序表', values: [step.array], cellLabels,
-    roles: { swap: Number.isInteger(i) ? [i] : [], focus2: Number.isInteger(j) ? [j] : [] },
+    roles: step.event === 'sorted' ? { done: step.array.map((_, index) => index) }
+      : { swap: Number.isInteger(i) ? [i] : [], focus2: Number.isInteger(j) ? [j] : [] },
     props: { indexedArray: true },
   })];
 }
@@ -114,7 +115,8 @@ function listFrame(step, previous, fitViewport) {
       focus2: [result?.nodeId === v.slowId ? null : v.slowId, v.prevId].map(listId).filter(Boolean),
       added: changed.map(node => listId(node.id)),
       excluded: deleting && detached ? [listId(detached.id)] : [],
-      done: highlighted == null ? [] : [listId(highlighted)],
+      done: step.done && !finding && step.event === 'done' ? chain.map(node => listId(node.id))
+        : highlighted == null ? [] : [listId(highlighted)],
       pointers: nodePointers,
     },
     props: { nodeW, fitViewport: true, showTailMarker: finding },
