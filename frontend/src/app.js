@@ -27,6 +27,7 @@ import { createEngineProgramRun, isProgramSource, looksLikeFullSource, looksLike
 import { CUSTOM_SAMPLES, customSample, loadCustomSample } from './features/custom-code/samples.js';
 import { createPlayback } from './features/playback/index.js';
 import { createExercises } from './features/exercises/index.js';
+import { exerciseTopicForRun } from './features/exercises/catalog.js';
 import { createAgentChat } from './features/agent/panel.js';
 import { createWorkbenchUI } from './features/workbench/ui.js';
 
@@ -101,15 +102,18 @@ const exercises = createExercises($('exercise-mount'), {
   onBeforeAnswer: () => playback?.pause(),
   recordsContainer: $('records-mount'),
   onPracticeRequested: () => ui.navigate('practice'),
-  onTopicChanged(topic) {
+  onTopicChanged(topic, title) {
     practiceTopic = topic;
-    $('exercise-title').textContent = topic === 'bubble-sort' ? '冒泡排序过程题' : '二分查找过程题';
+    $('exercise-title').textContent = title + '练习';
     updatePracticeContext(currentContext);
   },
 });
 const unsubscribeExercises = subscribeStep(exercises.setContext);
+document.querySelector('.tutor-practice').addEventListener('click', event => {
+  if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) exercises.setTopic(selectedAlgorithm);
+});
 function updatePracticeContext(context) {
-  const linked = context?.algorithm === practiceTopic ? context : null;
+  const linked = exerciseTopicForRun(context) === practiceTopic ? context : null;
   $('exercise-context').textContent = linked ? `当前运行：第 ${linked.stepIndex+1} 步 / 共 ${linked.total} 步。题目仍使用自己的固定情境。`
     : context ? '当前运行属于另一算法，可以独立完成本题。' : '当前无工作台运行，可独立完成固定题练习。';
   const host = $('exercise-mount');
@@ -448,7 +452,7 @@ function configureAlgorithm() {
   algorithmMenu.setSelected(selectedAlgorithm);
   ui.setAlgorithm(selectedAlgorithm);
   clearRun();
-  if (!custom && !search && !structured) exercises.setTopic(selectedAlgorithm);
+  exercises.setTopic(selectedAlgorithm);
   message('');
 }
 function updateGraphDraft() {

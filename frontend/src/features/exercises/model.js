@@ -1,4 +1,7 @@
 function validScenario(context, topic) {
+  if (context?.kind === 'written') {
+    return typeof context.title === 'string' && Boolean(context.title.trim()) && typeof context.text === 'string';
+  }
   if (!context || !Array.isArray(context.array) || context.array.length > 100 ||
       !context.array.every(Number.isSafeInteger)) return false;
   if (topic === 'bubble-sort') {
@@ -21,8 +24,10 @@ export function publicQuestion(raw) {
   });
   if (raw.type === 'choice' && (!options.length || new Set(options.map(o => o.id)).size !== options.length)) throw new Error('题目选项缺失或重复。');
   // Deliberate whitelist: even an erroneous API response cannot preload answers/hints.
-  return { id: raw.id, version: raw.version, topicId: raw.topicId, type: raw.type,
-    prompt: raw.prompt, context: JSON.parse(JSON.stringify(raw.context)), options };
+  const context = raw.context.kind === 'written'
+    ? { kind: 'written', title: raw.context.title, text: raw.context.text }
+    : JSON.parse(JSON.stringify(raw.context));
+  return { id: raw.id, version: raw.version, topicId: raw.topicId, type: raw.type, prompt: raw.prompt, context, options };
 }
 
 export function parseAnswer(question, raw) {
@@ -54,7 +59,7 @@ export function answerText(question, answer) {
   if (question.type === 'judgement') return answer ? '正确' : '错误';
   if (question.type === 'choice') {
     const option = question.options.find(item => item.id === answer);
-    return option ? `${option.id} · ${exerciseText(option.text)}` : String(answer);
+    return option ? `${option.id} · ${exerciseText(option.text, question)}` : String(answer);
   }
   return String(answer);
 }
@@ -70,13 +75,15 @@ const stageNames = {
   'not-found': '查找结束，未找到目标'
 };
 const readingNames = { ...stageNames, probe: '中点比较', 'move-left': '左边界更新', 'move-right': '右边界更新', null: '未计算' };
-export function exerciseText(text) {
+export function exerciseText(text, question) {
+  if (question?.context.kind === 'written') return String(text);
   return String(text).replace(/\b(before-probe|move-left|move-right|not-found|init|probe|found|null)\b/g, name => readingNames[name]).replaceAll('快照', '状态');
 }
 
 const sortingStages = { init: '排序开始', compare: '比较相邻元素', swap: '交换完成', 'pass-end': '本轮结束', sorted: '排序完成' };
 
 export function contextText(context, topic) {
+  if (context.kind === 'written') return context.text;
   if (topic === 'bubble-sort') {
     const { array, event, pass, index, sortedFrom } = context;
     const comparison = index === null ? '' : `；相邻下标 ${index} 和 ${index + 1}`;

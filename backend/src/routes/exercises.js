@@ -3,18 +3,19 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const topics = ['binary-search', 'bubble-sort'];
+const files = ['binary-search', 'bubble-sort', ...Array.from({ length: 8 }, (_, i) => 'chapter-' + (i + 1))];
 const catalogs = new Map();
-for (const topic of topics) {
-  const path = resolve(here, '../../../content/exercises', topic + '.json');
-  try {
-    catalogs.set(topic, JSON.parse(await readFile(path, 'utf-8')));
-  } catch {
-    console.error('无法读取题库数据，请检查路径:', path);
-    catalogs.set(topic, []);
+for (const file of files) {
+  const path = resolve(here, '../../../content/exercises', file + '.json');
+  const questions = JSON.parse(await readFile(path, 'utf-8'));
+  for (const question of questions) {
+    if (!catalogs.has(question.topicId)) catalogs.set(question.topicId, []);
+    catalogs.get(question.topicId).push(question);
   }
 }
 const oracleData = [...catalogs.values()].flat();
+const exercisesById = new Map(oracleData.map(exercise => [exercise.id, exercise]));
+if (exercisesById.size !== oracleData.length) throw new Error('题库包含重复题号。');
 
 // GET /api/exercises：展示题目，白名单剥离答案
 export function handleGetExercises(req, res) {
@@ -49,7 +50,7 @@ export function handleCheckExercise(req, res, body) {
       return sendError(res, 400, 'INVALID_INPUT', 'hintLevel 必须是 1, 2, 或 3');
     }
 
-    const exercise = oracleData.find(ex => ex.id === exerciseId);
+    const exercise = exercisesById.get(exerciseId);
     if (!exercise) {
       return sendError(res, 404, 'NOT_FOUND', '题目不存在');
     }
@@ -99,7 +100,9 @@ export function handleCheckExercise(req, res, body) {
     if (!isCorrect) {
       if (level >= 3) {
         responsePayload.correctAnswer = exercise.answer;
-        responsePayload.explanation = exercise.explanation || '暂无解析';
+        responsePayload.explanation = exercise.context.kind === 'written'
+          ? `提示 3：${exercise.hints[2]}\n\n解析：${exercise.explanation}`
+          : exercise.explanation || '暂无解析';
       } else {
         responsePayload.hint = exercise.hints && exercise.hints[level - 1] ? exercise.hints[level - 1] : '再仔细想想哦';
       }

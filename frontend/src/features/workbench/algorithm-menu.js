@@ -7,14 +7,16 @@ import { fAlgorithm, fAlgorithmIds } from './f-algorithms.js';
 
 const fOptions = chapter => fAlgorithmIds.filter(id => fAlgorithm(id).chapter === chapter).map(id => [id, fAlgorithm(id).title]);
 export const customCodeEnabled = false;
-const chapters = [
-  ['第二章 · 线性表', eAlgorithmsIn('list')],
-  ['第三章 · 栈、队列与数组', [...fOptions(3), ...eAlgorithmsIn('matrix')]],
-  ['第四章 · 串', fOptions(4)],
-  ['第五章 · 树与二叉树', gAlgorithmIds.filter(id => id !== 'binary-search-tree').map(id => [id, gAlgorithm(id).title])],
-  ['第六章 · 图', [...graphAlgorithmIds.map(id => [id, graphAlgorithm(id).title]), ...fOptions(6)]],
-  ['并查集', [['union-find', '并查集']]],
-  ['第七章 · 查找', [['binary-search', '二分查找'], ['linear-search', '顺序查找'], ['block-search', '分块查找'], ['binary-search-tree', gAlgorithm('binary-search-tree').title], ...cAlgorithmIds.filter(id => cAlgorithm(id).tree).map(id => [id, cAlgorithm(id).title]), ...dAlgorithmIds.map(id => [id, dAlgorithm(id).title])]],
+export const algorithmChapters = [
+  ['第二章 · 线性表', eAlgorithmsIn('list'), 2],
+  ['第三章 · 栈、队列与数组', [...fOptions(3), ...eAlgorithmsIn('matrix')], 3],
+  ['第四章 · 串', fOptions(4), 4],
+  ['第五章 · 树与二叉树', [
+    ...gAlgorithmIds.filter(id => id !== 'binary-search-tree').map(id => [id, gAlgorithm(id).title]),
+    ['union-find', '并查集'],
+  ], 5],
+  ['第六章 · 图', [...graphAlgorithmIds.map(id => [id, graphAlgorithm(id).title]), ...fOptions(6)], 6],
+  ['第七章 · 查找', [['binary-search', '二分查找'], ['linear-search', '顺序查找'], ['block-search', '分块查找'], ['binary-search-tree', gAlgorithm('binary-search-tree').title], ...cAlgorithmIds.filter(id => cAlgorithm(id).tree).map(id => [id, cAlgorithm(id).title]), ...dAlgorithmIds.map(id => [id, dAlgorithm(id).title])], 7],
   ['第八章 · 排序', [
     ['bubble-sort', '冒泡排序'],
     ['insertion-sort', '直接插入排序'],
@@ -26,7 +28,7 @@ const chapters = [
     ['merge-sort', '归并排序'],
     ...eAlgorithmsIn('sort'),
     ...cAlgorithmIds.filter(id => !cAlgorithm(id).tree).map(id => [id, cAlgorithm(id).title]),
-  ]],
+  ], 8],
   ...(customCodeEnabled ? [['自定义', [['custom-array', '自定义代码']]]] : []),
 ];
 
@@ -72,7 +74,7 @@ export function createAlgorithmMenu(root, onSelect) {
     if (root.contains(document.activeElement)) trigger.focus({ preventScroll: true });
   }
 
-  for (const [index, [name, algorithms]] of chapters.entries()) {
+  for (const [index, [name, algorithms]] of algorithmChapters.entries()) {
     const row = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';

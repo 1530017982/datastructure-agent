@@ -1,0 +1,1142 @@
+[
+  {
+    "id": "original-array-list-reverse-01",
+    "version": "1.0.0",
+    "topicId": "array-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对顺序表 [-2, 5, 0, 9, 3] 从两端向中间逆置。完成第一次交换后，表中的元素顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "第一次交换",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[3, 9, 0, 5, -2]"
+      },
+      {
+        "id": "B",
+        "text": "[3, 5, 0, 9, 3]"
+      },
+      {
+        "id": "C",
+        "text": "[3, 5, 0, 9, -2]"
+      },
+      {
+        "id": "D",
+        "text": "[5, -2, 0, 9, 3]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "第一次交换只改变下标 0 和 4，得到 [3, 5, 0, 9, -2]。",
+    "hints": [
+      "先确定第一轮的两个下标。",
+      "第一轮只交换下标 0 和 4。",
+      "把首尾的 -2 与 3 互换，中间三项照抄。"
+    ]
+  },
+  {
+    "id": "original-array-list-reverse-02",
+    "version": "1.0.0",
+    "topicId": "array-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "长度为 6 的顺序表正在从两端向中间逆置。当左下标 i = 2 时，右下标 j 等于多少？",
+    "context": {
+      "kind": "written",
+      "title": "对称下标",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "5"
+      }
+    ],
+    "answer": "A",
+    "explanation": "右下标为 6 - 1 - 2 = 3，本轮交换下标 2 和 3。",
+    "hints": [
+      "末尾的合法下标是 5。",
+      "i 每向右走一步，j 就向左走一步。",
+      "把 n = 6 和 i = 2 代入 j = n - 1 - i。"
+    ]
+  },
+  {
+    "id": "original-array-list-reverse-03",
+    "version": "1.0.0",
+    "topicId": "array-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [4, 1, 8, 2, 6, 3, 7] 完成原地逆置。哪个下标上的元素全程未参与交换？",
+    "context": {
+      "kind": "written",
+      "title": "奇数长度的中点",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "3"
+      }
+    ],
+    "answer": "D",
+    "explanation": "长度为 7 时只交换 3 对元素，下标 3 是中点。",
+    "hints": [
+      "列出由外向内的下标对。",
+      "依次配对 (0, 6)、(1, 5)、(2, 4)。",
+      "只剩一个下标，它对应中间元素。"
+    ]
+  },
+  {
+    "id": "original-array-list-reverse-04",
+    "version": "1.0.0",
+    "topicId": "array-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "用工作台的固定轮数逆置算法处理 [4, 1, 1, 9]。即使某对元素的值相等，只要执行交换语句就计一轮。共执行几轮？",
+    "context": {
+      "kind": "written",
+      "title": "值相等时的交换轮数",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "1"
+      },
+      {
+        "id": "D",
+        "text": "4"
+      }
+    ],
+    "answer": "B",
+    "explanation": "算法固定执行 ⌊4 / 2⌋ = 2 轮，第二轮的两个值恰好都为 1。",
+    "hints": [
+      "题目统计交换轮数。",
+      "工作台逐对处理对称位置，循环条件只看下标。",
+      "长度为 4，对称下标为 (0, 3) 和 (1, 2)。"
+    ]
+  },
+  {
+    "id": "original-array-list-reverse-05",
+    "version": "1.0.0",
+    "topicId": "array-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "顺序表只有一个元素 [8]。逆置结果和交换轮数分别是什么？",
+    "context": {
+      "kind": "written",
+      "title": "单元素顺序表",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[8]，0 轮"
+      },
+      {
+        "id": "B",
+        "text": "[8]，1 轮"
+      },
+      {
+        "id": "C",
+        "text": "[]，0 轮"
+      },
+      {
+        "id": "D",
+        "text": "[]，1 轮"
+      }
+    ],
+    "answer": "A",
+    "explanation": "长度为 1 时循环执行 0 轮，结果仍为 [8]。",
+    "hints": [
+      "逆置会改变顺序。",
+      "一个元素无法和另一个位置配对。",
+      "计算 ⌊1 / 2⌋，同时保留表里的唯一元素。"
+    ]
+  },
+  {
+    "id": "original-array-list-delete-range-01",
+    "version": "1.0.0",
+    "topicId": "array-list-delete-range",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从 [7, 10, -3, 5, 12, 4] 中删除下标闭区间 [1, 3]。删除后的有效顺序表是什么？",
+    "context": {
+      "kind": "written",
+      "title": "删除中间区间",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[7, 5, 12, 4]"
+      },
+      {
+        "id": "B",
+        "text": "[7, 10, 12, 4]"
+      },
+      {
+        "id": "C",
+        "text": "[10, -3, 5]"
+      },
+      {
+        "id": "D",
+        "text": "[7, 12, 4]"
+      }
+    ],
+    "answer": "D",
+    "explanation": "删去 10、-3、5，按原相对顺序保留 7、12、4。",
+    "hints": [
+      "区间两端都要删除。",
+      "标出下标 1、2、3 对应的值。",
+      "把下标 4、5 的元素移到左边，保留原来下标 0 的元素。"
+    ]
+  },
+  {
+    "id": "original-array-list-delete-range-02",
+    "version": "1.0.0",
+    "topicId": "array-list-delete-range",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [2, 4, 6, 8, 10, 12, 14] 删除下标闭区间 [2, 4]。第一次搬移从哪个下标读，写到哪个下标？",
+    "context": {
+      "kind": "written",
+      "title": "第一次搬移",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "从 4 读，写到 2"
+      },
+      {
+        "id": "B",
+        "text": "从 5 读，写到 3"
+      },
+      {
+        "id": "C",
+        "text": "从 5 读，写到 2"
+      },
+      {
+        "id": "D",
+        "text": "从 6 读，写到 2"
+      }
+    ],
+    "answer": "C",
+    "explanation": "来源下标为 4 + 1 = 5。删除了 3 项，所以目标下标为 5 - 3 = 2。",
+    "hints": [
+      "找右端点之后第一个保留元素。",
+      "起始来源是 right + 1，待删个数为 right - left + 1。",
+      "第一个保留元素的下标减去待删个数，就得到目标下标。"
+    ]
+  },
+  {
+    "id": "original-array-list-delete-range-03",
+    "version": "1.0.0",
+    "topicId": "array-list-delete-range",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从 [9, 2, 5, 8, 1] 中删除下标闭区间 [0, 1]，每将一个保留元素写入新的下标计一次搬移。共需搬移几次？",
+    "context": {
+      "kind": "written",
+      "title": "搬移次数",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3"
+      },
+      {
+        "id": "B",
+        "text": "1"
+      },
+      {
+        "id": "C",
+        "text": "2"
+      },
+      {
+        "id": "D",
+        "text": "5"
+      }
+    ],
+    "answer": "A",
+    "explanation": "删除区间右侧的 3 项都需要前移，原下标 2、3、4 依次写到 0、1、2。",
+    "hints": [
+      "数删除区间右边的保留元素。",
+      "最后一个被删元素在下标 1。",
+      "来源下标依次为 2、3、4，每个执行一次写入。"
+    ]
+  },
+  {
+    "id": "original-array-list-delete-range-04",
+    "version": "1.0.0",
+    "topicId": "array-list-delete-range",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [6, 2, 3, 7] 删除下标闭区间 [2, 3]。搬移次数和更新后的逻辑长度分别是多少？",
+    "context": {
+      "kind": "written",
+      "title": "删除表尾",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "搬移 0 次，逻辑长度为 4"
+      },
+      {
+        "id": "B",
+        "text": "搬移 0 次，逻辑长度为 2"
+      },
+      {
+        "id": "C",
+        "text": "搬移 2 次，逻辑长度为 2"
+      },
+      {
+        "id": "D",
+        "text": "搬移 2 次，逻辑长度为 0"
+      }
+    ],
+    "answer": "B",
+    "explanation": "第一个可能搬移的下标是 4，已越过原表末尾。删除 2 项后逻辑长度为 2。",
+    "hints": [
+      "看区间右端是不是原表末尾。",
+      "搬移从 right + 1 开始，处理尚在旧表范围内的下标。",
+      "这里没有右侧元素，长度减去两个被删元素即可。"
+    ]
+  },
+  {
+    "id": "original-array-list-delete-range-05",
+    "version": "1.0.0",
+    "topicId": "array-list-delete-range",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [2, 6, 4] 删除下标闭区间 [0, 2]。哪个结果符合顺序表区间删除的约定？",
+    "context": {
+      "kind": "written",
+      "title": "删除整个顺序表",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "操作失败，原表不变"
+      },
+      {
+        "id": "B",
+        "text": "操作成功，有效结果为 [4]"
+      },
+      {
+        "id": "C",
+        "text": "操作成功，有效结果为 []"
+      },
+      {
+        "id": "D",
+        "text": "操作成功，有效结果为 [2, 6]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "区间合法且包含所有元素。原数组的物理存储可能还有旧值，有效顺序表长度为 0。",
+    "hints": [
+      "核对左右端点是否都在原表范围内。",
+      "下标从 0 开始，右端点 2 是最后一项。",
+      "闭区间覆盖全部 3 项，更新逻辑长度时减去 3。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-insert-01",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-insert",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "原单链表的值序列为 [8, 2, 6]。在下标 1 处插入值 5 后，从首个数据结点沿 next 遍历，得到什么？",
+    "context": {
+      "kind": "written",
+      "title": "按下标插入",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[5, 8, 2, 6]"
+      },
+      {
+        "id": "B",
+        "text": "[8, 5, 2, 6]"
+      },
+      {
+        "id": "C",
+        "text": "[8, 2, 5, 6]"
+      },
+      {
+        "id": "D",
+        "text": "[8, 5, 6]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "插入位置的前驱是值为 8 的结点，新结点的后继是值为 2 的结点。",
+    "hints": [
+      "下标 1 是新结点插入后的下标。",
+      "旧下标 1 上是值为 2 的结点。",
+      "把 5 放到 8 和 2 之间，保留旧结点的相对顺序。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-insert-02",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-insert",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "要在 [10, 20, 30] 的下标 2 处插入值 7。将原前驱的 next 指向新结点之前，应先把新结点的 next 指向哪里？",
+    "context": {
+      "kind": "written",
+      "title": "连接新结点的后继",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "值为 20 的旧结点"
+      },
+      {
+        "id": "B",
+        "text": "值为 10 的旧结点"
+      },
+      {
+        "id": "C",
+        "text": "NULL"
+      },
+      {
+        "id": "D",
+        "text": "值为 30 的旧结点"
+      }
+    ],
+    "answer": "D",
+    "explanation": "要保留原来的后半段，应先把新结点的 next 设置为值为 30 的旧结点。",
+    "hints": [
+      "先找下标 2 的前驱。",
+      "前驱是 20，插入前 20.next 指向原下标 2。",
+      "新结点先接到旧后继，再让前驱接到新结点。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-insert-03",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-insert",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [7, 9] 在下标 0 插入值 4。操作完成时，头指针指向谁，新结点的 next 又指向谁？",
+    "context": {
+      "kind": "written",
+      "title": "头插修改",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "头指针指向 4，4.next 指向 7"
+      },
+      {
+        "id": "B",
+        "text": "头指针指向 7，4.next 指向 9"
+      },
+      {
+        "id": "C",
+        "text": "头指针指向 4，4.next 指向 NULL"
+      },
+      {
+        "id": "D",
+        "text": "头指针指向 9，4.next 指向 7"
+      }
+    ],
+    "answer": "A",
+    "explanation": "头插只需要让新结点接到原头，并将头指针改指新结点。",
+    "hints": [
+      "下标 0 表示新链表首项。",
+      "旧链表的首项应成为新首项的直接后继。",
+      "先让 4 接住原头 7，再让头指针指向 4。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-insert-04",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-insert",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [1, 3, 5] 在下标 3 插入值 8。操作完成时，末尾两处链接是什么？",
+    "context": {
+      "kind": "written",
+      "title": "尾插链接",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5.next 为 NULL，8.next 指向 5"
+      },
+      {
+        "id": "B",
+        "text": "3.next 指向 8，8.next 为 NULL"
+      },
+      {
+        "id": "C",
+        "text": "5.next 指向 8，8.next 为 NULL"
+      },
+      {
+        "id": "D",
+        "text": "8.next 指向 1，5.next 指向 8"
+      }
+    ],
+    "answer": "C",
+    "explanation": "下标等于当前长度时执行尾插，原尾结点 5 改指新尾结点 8。",
+    "hints": [
+      "长度为 3，插入下标 3 是末尾之后。",
+      "旧尾结点的值是 5，它是插入位置的前驱。",
+      "让旧尾连到新尾，新尾保留空后继。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-insert-05",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-insert",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把值 6 插入空单链表。按工作台的下标约定，下面哪个位置合法？",
+    "context": {
+      "kind": "written",
+      "title": "空表的合法插入位置",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "pos = -1"
+      },
+      {
+        "id": "B",
+        "text": "pos = 1"
+      },
+      {
+        "id": "C",
+        "text": "pos = 2"
+      },
+      {
+        "id": "D",
+        "text": "pos = 0"
+      }
+    ],
+    "answer": "D",
+    "explanation": "空表时合法区间只有下标 0。新结点同时成为链首和链尾。",
+    "hints": [
+      "当前表长为 0。",
+      "插入下标的合法范围包含头部和尾部之后。",
+      "使用 0 ≤ pos ≤ 表长，把表长替换成 0。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-delete-01",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-delete",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "原单链表的值序列为 [8, 2, 6, 4]。删除下标 1 的结点后，从头沿 next 遍历，得到什么？",
+    "context": {
+      "kind": "written",
+      "title": "按下标删除",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[2, 6, 4]"
+      },
+      {
+        "id": "B",
+        "text": "[8, 6, 4]"
+      },
+      {
+        "id": "C",
+        "text": "[8, 2, 4]"
+      },
+      {
+        "id": "D",
+        "text": "[8, 6]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "删除值为 2 的结点后，8 接到 6，再到 4。",
+    "hints": [
+      "从头编号时第一项的下标是 0。",
+      "下标 1 对应值 2。",
+      "让下标 0 的结点接到旧下标 2，后面的链接照旧。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-delete-02",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-delete",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从 [11, 22, 33, 44] 删除下标 2 的结点。为使剩余结点保持连通，哪条链接需要更新？",
+    "context": {
+      "kind": "written",
+      "title": "删除中间结点时改链",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "22.next 指向 44"
+      },
+      {
+        "id": "B",
+        "text": "11.next 指向 44"
+      },
+      {
+        "id": "C",
+        "text": "22.next 指向 33"
+      },
+      {
+        "id": "D",
+        "text": "44.next 指向 22"
+      }
+    ],
+    "answer": "A",
+    "explanation": "把 22.next 设为原来 33.next 所指的结点 44。",
+    "hints": [
+      "先找将要删除的值。",
+      "目标 33 的前驱是 22，后继是 44。",
+      "改前驱的 next，让它越过目标结点接到后继。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-delete-03",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-delete",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "原链表的三个结点按顺序为 ID 0（值 5） → ID 1（值 5） → ID 2（值 9）。删除下标 0 后，头指针指向哪个原结点？",
+    "context": {
+      "kind": "written",
+      "title": "重复值与结点身份",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "ID 0"
+      },
+      {
+        "id": "B",
+        "text": "ID 2"
+      },
+      {
+        "id": "C",
+        "text": "ID 1"
+      },
+      {
+        "id": "D",
+        "text": "NULL"
+      }
+    ],
+    "answer": "C",
+    "explanation": "被删的是编号 0 的旧头结点。编号 1 虽然也存着 5，但它是保留的结点。",
+    "hints": [
+      "题目问原结点编号。",
+      "两个值为 5 的结点各有自己的编号。",
+      "旧头的 next 指向 ID 1，删除旧头后把这一链接作为新头。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-delete-04",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-delete",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从 [3, 7, 9] 删除下标 2 的尾结点。删除后，值为 7 的结点的 next 指向哪里？",
+    "context": {
+      "kind": "written",
+      "title": "删除尾结点",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "值为 9 的结点"
+      },
+      {
+        "id": "B",
+        "text": "值为 3 的结点"
+      },
+      {
+        "id": "C",
+        "text": "值为 7 的结点自身"
+      },
+      {
+        "id": "D",
+        "text": "NULL"
+      }
+    ],
+    "answer": "D",
+    "explanation": "原尾结点 9 没有后继，因此改写后 7.next 为 NULL。",
+    "hints": [
+      "观察被删结点原来的后继。",
+      "末尾结点的 next 是空指针。",
+      "前驱 7 接到原目标的后继，自己成为新尾结点。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-delete-05",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-delete",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "单链表 [4, 6, 1] 的长度为 3。要求删除下标 3 的结点。工作台应怎样处理？",
+    "context": {
+      "kind": "written",
+      "title": "删除下标的上界",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "删除值为 1 的尾结点"
+      },
+      {
+        "id": "B",
+        "text": "判定下标越界，原链表保留"
+      },
+      {
+        "id": "C",
+        "text": "删除值为 4 的头结点"
+      },
+      {
+        "id": "D",
+        "text": "将链表清空"
+      }
+    ],
+    "answer": "B",
+    "explanation": "三个结点分别在下标 0、1、2，删除下标 3 会被拒绝。",
+    "hints": [
+      "列出现有三个结点的合法下标。",
+      "删除位置必须对应一个现有结点。",
+      "长度为 3 的表最后一个下标是 2。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-reverse-01",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "原单链表的值序列为 [9, 1, 4, 2]。将所有 next 链接逆置并更新头指针后，遍历结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "最终链接顺序",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[2, 1, 4, 9]"
+      },
+      {
+        "id": "B",
+        "text": "[9, 4, 1, 2]"
+      },
+      {
+        "id": "C",
+        "text": "[2, 4, 1, 9]"
+      },
+      {
+        "id": "D",
+        "text": "[4, 2, 9, 1]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "沿新链遍历时，原来的尾结点最先访问，各相邻结点的前后关系调转。",
+    "hints": [
+      "逆置后从原尾开始。",
+      "沿原链的反方向依次连接相邻结点。",
+      "从 2 出发，回到 4、1、9。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-reverse-02",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [8, 5, 3] 用 prev 和 curr 迭代逆置。起初 prev = NULL，curr 指向值为 8 的结点。完整执行第一轮并移动两个指针后，它们分别指向哪里？",
+    "context": {
+      "kind": "written",
+      "title": "首轮结束时的指针",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "prev 指向 NULL，curr 指向 5"
+      },
+      {
+        "id": "B",
+        "text": "prev 指向 5，curr 指向 8"
+      },
+      {
+        "id": "C",
+        "text": "prev 指向 8，curr 指向 3"
+      },
+      {
+        "id": "D",
+        "text": "prev 指向 8，curr 指向 5"
+      }
+    ],
+    "answer": "D",
+    "explanation": "第一轮保存 5，再让 8 的后继置空。轮末 prev 指向已处理的 8，curr 指向待处理的 5。",
+    "hints": [
+      "先记住 8 的原后继。",
+      "第一轮处理 8，随后让 prev 指向刚处理的结点。",
+      "让 curr 指向开始这一轮时保存的原后继。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-reverse-03",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 [4, 7, 6] 逐结点逆置，完成前两次 next 改写后，值为 7 的结点的 next 指向谁？",
+    "context": {
+      "kind": "written",
+      "title": "第二次反转链接",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "值为 6 的结点"
+      },
+      {
+        "id": "B",
+        "text": "值为 4 的结点"
+      },
+      {
+        "id": "C",
+        "text": "值为 7 的结点自身"
+      },
+      {
+        "id": "D",
+        "text": "NULL"
+      }
+    ],
+    "answer": "B",
+    "explanation": "第一次将 4 接向 NULL，第二次将 7 接到 4。原后继 6 已被保存，下一轮仍可访问。",
+    "hints": [
+      "前两轮处理的值依次是 4 和 7。",
+      "处理第二个结点时，prev 指向第一个已处理结点。",
+      "改写 7.next，让它指向 prev。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-reverse-04",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "原链表为 0 → 8 → 6 → NULL，箭头前的数字表示结点值。完成逆置后，哪个结点是新头，原头的 next 又指向哪里？",
+    "context": {
+      "kind": "written",
+      "title": "新头和新尾",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "新头是 6，0.next 为 NULL"
+      },
+      {
+        "id": "B",
+        "text": "新头是 6，0.next 指向 8"
+      },
+      {
+        "id": "C",
+        "text": "新头是 0，0.next 为 NULL"
+      },
+      {
+        "id": "D",
+        "text": "新头是 8，0.next 指向 6"
+      }
+    ],
+    "answer": "A",
+    "explanation": "原尾 6 成为新头。原头 0 在第一轮接向空指针，最终成为新尾。",
+    "hints": [
+      "原头和原尾会交换在整条链中的角色。",
+      "第一轮处理原头，当时 prev 是空指针。",
+      "遍历结束时，prev 指向最后处理的原尾。"
+    ]
+  },
+  {
+    "id": "original-singly-linked-list-reverse-05",
+    "version": "1.0.0",
+    "topicId": "singly-linked-list-reverse",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对空单链表执行迭代逆置。下列哪项符合最终结果？",
+    "context": {
+      "kind": "written",
+      "title": "空链表边界",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "返回一个新结点，完成 0 次链接改写"
+      },
+      {
+        "id": "B",
+        "text": "返回空头指针，完成 1 次链接改写"
+      },
+      {
+        "id": "C",
+        "text": "需要访问头结点的 next 才能完成"
+      },
+      {
+        "id": "D",
+        "text": "返回空头指针，完成 0 次链接改写"
+      }
+    ],
+    "answer": "D",
+    "explanation": "当前指针起初就是 NULL，循环体不会执行，最终返回的头指针仍为 NULL。",
+    "hints": [
+      "根据输入确定 curr 的初值。",
+      "循环需要当前指针指向有效结点。",
+      "空表时 curr 和 prev 初值均为 NULL。"
+    ]
+  },
+  {
+    "id": "original-kth-from-end-01",
+    "version": "1.0.0",
+    "topicId": "kth-from-end",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "单链表的值序列为 [6, 3, 8, 1, 9]。倒数第 2 个结点的值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "从尾部编号",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "8"
+      },
+      {
+        "id": "D",
+        "text": "9"
+      }
+    ],
+    "answer": "A",
+    "explanation": "倒数第 2 个结点在零基下标 5 - 2 = 3，值为 1。",
+    "hints": [
+      "倒数从尾结点开始。",
+      "尾结点 9 是倒数第 1 个。",
+      "再向前找一个位置。"
+    ]
+  },
+  {
+    "id": "original-kth-from-end-02",
+    "version": "1.0.0",
+    "topicId": "kth-from-end",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "单链表的值序列为 [5, 0, -3]。当 K = 1 时，查找到的值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "倒数第一",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "1"
+      },
+      {
+        "id": "C",
+        "text": "-3"
+      },
+      {
+        "id": "D",
+        "text": "5"
+      }
+    ],
+    "answer": "C",
+    "explanation": "倒数第一对应尾结点，值为 -3。",
+    "hints": [
+      "K 用来表示倒数位置。",
+      "从尾往前计数时尾结点编号为 1。",
+      "读取末尾结点的值。"
+    ]
+  },
+  {
+    "id": "original-kth-from-end-03",
+    "version": "1.0.0",
+    "topicId": "kth-from-end",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "链表 [12, 4, 0, 8] 的长度为 4。用快慢指针找倒数第 4 个结点。快指针预先走完 4 步后，最终找到的值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "K 等于表长",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4"
+      },
+      {
+        "id": "B",
+        "text": "0"
+      },
+      {
+        "id": "C",
+        "text": "8"
+      },
+      {
+        "id": "D",
+        "text": "12"
+      }
+    ],
+    "answer": "D",
+    "explanation": "K 等于表长时，目标就是原头结点。本题返回值 12。",
+    "hints": [
+      "快指针从首个数据结点出发，每步沿 next 移动。",
+      "走 4 步后快指针恰好到 NULL。",
+      "同步移动阶段一次也不用走，慢指针还指向链首。"
+    ]
+  },
+  {
+    "id": "original-kth-from-end-04",
+    "version": "1.0.0",
+    "topicId": "kth-from-end",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "单链表为 [2, 9, 7, 6, 4]。fast 和 slow 都从值为 2 的结点开始，K = 3。快指针独自走完 3 步、两指针尚未同步移动时，它们各指向哪个值？",
+    "context": {
+      "kind": "written",
+      "title": "快指针预走",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "fast 指向 7，slow 指向 2"
+      },
+      {
+        "id": "B",
+        "text": "fast 指向 6，slow 指向 2"
+      },
+      {
+        "id": "C",
+        "text": "fast 指向 6，slow 指向 9"
+      },
+      {
+        "id": "D",
+        "text": "fast 指向 4，slow 指向 2"
+      }
+    ],
+    "answer": "B",
+    "explanation": "快指针正好移动 3 条链接到值 6。慢指针尚未移动，仍在值 2。",
+    "hints": [
+      "把沿一条 next 链接算作一步。",
+      "快指针路线是 2 → 9 → 7 → 6。",
+      "预走阶段只移动 fast。"
+    ]
+  },
+  {
+    "id": "original-kth-from-end-05",
+    "version": "1.0.0",
+    "topicId": "kth-from-end",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "链表 [2, 8] 只有两个结点。要求找倒数第 3 个结点时，应如何处理？",
+    "context": {
+      "kind": "written",
+      "title": "K 大于表长",
+      "text": "数组与链表的位置下标从 0 开始。区间删除采用含两个端点的闭区间，倒数位置 K 从 1 开始。题目中的头指针指向首个数据结点，NULL 表示空指针。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "判定 K 越界，本次没有有效结点"
+      },
+      {
+        "id": "B",
+        "text": "返回值为 2 的头结点"
+      },
+      {
+        "id": "C",
+        "text": "返回值为 8 的尾结点"
+      },
+      {
+        "id": "D",
+        "text": "把 K 自动改为 1 后返回结果"
+      }
+    ],
+    "answer": "A",
+    "explanation": "K 为 3，超过表长 2，按约定报告无有效结点。",
+    "hints": [
+      "先比较 K 和链表长度。",
+      "合法 K 从 1 开始，最大等于表长。",
+      "快指针走到 NULL 时只走了 2 步，预走无法完成。"
+    ]
+  }
+]

@@ -1,0 +1,1712 @@
+[
+  {
+    "id": "original-binary-tree-preorder-01",
+    "version": "1.0.0",
+    "topicId": "binary-tree-preorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按前序遍历树 A，输出顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "完整访问序列",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "M H T D K Z J Y"
+      },
+      {
+        "id": "B",
+        "text": "M H D K J T Z Y"
+      },
+      {
+        "id": "C",
+        "text": "D H J K M T Y Z"
+      },
+      {
+        "id": "D",
+        "text": "D J K H Y Z T M"
+      }
+    ],
+    "answer": "B",
+    "explanation": "先访问 M，左子树输出 H D K J，右子树输出 T Z Y，拼接得到 M H D K J T Z Y。",
+    "hints": [
+      "先标出整棵树的根。",
+      "先访问根，再完整处理左子树。",
+      "处理完 H 的整棵子树，才进入 T。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-preorder-02",
+    "version": "1.0.0",
+    "topicId": "binary-tree-preorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 的前序遍历刚访问 J，下一个加入访问序列的节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "左子树结束后的下一步",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "K"
+      },
+      {
+        "id": "B",
+        "text": "Z"
+      },
+      {
+        "id": "C",
+        "text": "Y"
+      },
+      {
+        "id": "D",
+        "text": "T"
+      }
+    ],
+    "answer": "D",
+    "explanation": "J 是 M 左子树中最后被访问的节点。回溯到 M 后进入右子树，先访问其根 T。",
+    "hints": [
+      "J 没有孩子。",
+      "回到 K、H 时，它们都已访问过。",
+      "回到 M，检查它还有哪棵子树没处理。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-preorder-03",
+    "version": "1.0.0",
+    "topicId": "binary-tree-preorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "前序遍历树 A，第一次把 K 加入访问序列时，递归栈从栈底到栈顶是什么？",
+    "context": {
+      "kind": "written",
+      "title": "首次访问 K 时的递归栈",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "M H K"
+      },
+      {
+        "id": "B",
+        "text": "M H D K"
+      },
+      {
+        "id": "C",
+        "text": "M H K J"
+      },
+      {
+        "id": "D",
+        "text": "K H M"
+      }
+    ],
+    "answer": "A",
+    "explanation": "从 M 进入 H，再从 H 进入 K。访问 K 时 J 尚未入栈，栈为 M H K。",
+    "hints": [
+      "找出从根走到 K 的路径。",
+      "访问 K 时，K 的孩子还没递归进入。",
+      "D 已经处理完并退出递归栈。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-preorder-04",
+    "version": "1.0.0",
+    "topicId": "binary-tree-preorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "前序遍历树 A，在准备从 M 递归进入 T 的时刻，已有多少个节点被访问？",
+    "context": {
+      "kind": "written",
+      "title": "进入右子树前的累计访问数",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4"
+      },
+      {
+        "id": "B",
+        "text": "6"
+      },
+      {
+        "id": "C",
+        "text": "5"
+      },
+      {
+        "id": "D",
+        "text": "8"
+      }
+    ],
+    "answer": "C",
+    "explanation": "此时访问序列为 M H D K J，共 5 个节点。T 会在进入右子树后才被访问。",
+    "hints": [
+      "前序先访问 M。",
+      "进入 T 之前，H 的整棵子树已处理完。",
+      "把 M 和 H 子树中的四个节点加在一起。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-preorder-05",
+    "version": "1.0.0",
+    "topicId": "binary-tree-preorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "二叉树只有 P、Q 两个节点，P 是根，Q 是 P 的右孩子。前序遍历的结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "只有右孩子的两节点树",
+      "text": "根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "Q P"
+      },
+      {
+        "id": "B",
+        "text": "P"
+      },
+      {
+        "id": "C",
+        "text": "Q"
+      },
+      {
+        "id": "D",
+        "text": "P Q"
+      }
+    ],
+    "answer": "D",
+    "explanation": "先访问 P，跳过空的左子树，再访问 Q，结果为 P Q。",
+    "hints": [
+      "先判断哪个节点是根。",
+      "左孩子为空时，跳过左子树。",
+      "根访问完后仍要处理非空的右子树。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-inorder-01",
+    "version": "1.0.0",
+    "topicId": "binary-tree-inorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按中序遍历树 A，输出顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "完整访问序列",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D H K J M T Z Y"
+      },
+      {
+        "id": "B",
+        "text": "H D J K M Y Z T"
+      },
+      {
+        "id": "C",
+        "text": "D H J K M T Y Z"
+      },
+      {
+        "id": "D",
+        "text": "M H D K J T Z Y"
+      }
+    ],
+    "answer": "C",
+    "explanation": "H 子树输出 D H J K，接着访问 M，T 子树输出 T Y Z，得到 D H J K M T Y Z。",
+    "hints": [
+      "用左子树、根、右子树的顺序。",
+      "H 的右子树要先访问 J 再访问 K。",
+      "T 没有左孩子，访问 T 后进入 Z 的子树。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-inorder-02",
+    "version": "1.0.0",
+    "topicId": "binary-tree-inorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 中序遍历时，M 是加入访问序列的第几个节点？",
+    "context": {
+      "kind": "written",
+      "title": "根在序列中的位置",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "第 1 个"
+      },
+      {
+        "id": "B",
+        "text": "第 5 个"
+      },
+      {
+        "id": "C",
+        "text": "第 4 个"
+      },
+      {
+        "id": "D",
+        "text": "第 8 个"
+      }
+    ],
+    "answer": "B",
+    "explanation": "M 的左子树有 H、D、K、J 共 4 个节点，所以 M 第 5 个加入。",
+    "hints": [
+      "中序访问根之前先完成左子树。",
+      "数出以 H 为根的子树的节点。",
+      "位置从第 1 个数，因此在左子树的节点数上加一。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-inorder-03",
+    "version": "1.0.0",
+    "topicId": "binary-tree-inorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 的中序遍历中，K 的前一个访问节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "访问 K 前刚访问了谁",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "J"
+      },
+      {
+        "id": "B",
+        "text": "H"
+      },
+      {
+        "id": "C",
+        "text": "D"
+      },
+      {
+        "id": "D",
+        "text": "M"
+      }
+    ],
+    "answer": "A",
+    "explanation": "K 的左子树只含 J，所以 J 紧接在 K 之前。",
+    "hints": [
+      "检查 K 的左孩子。",
+      "中序遍历先访问 K 的左子树，再访问 K。",
+      "K 的左子树只有一个节点。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-inorder-04",
+    "version": "1.0.0",
+    "topicId": "binary-tree-inorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "工作台的根层号为 1。中序遍历树 A，访问到 J 时显示第几层？",
+    "context": {
+      "kind": "written",
+      "title": "访问 J 时的层号",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "第 1 层"
+      },
+      {
+        "id": "B",
+        "text": "第 3 层"
+      },
+      {
+        "id": "C",
+        "text": "第 5 层"
+      },
+      {
+        "id": "D",
+        "text": "第 4 层"
+      }
+    ],
+    "answer": "D",
+    "explanation": "M 到 J 有三条边，因此访问 J 时层号为 4。",
+    "hints": [
+      "沿父子边找出 M 到 J 的路径。",
+      "路径依次经过 M、H、K、J。",
+      "根已占第 1 层，每向下经过一条边加一层。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-inorder-05",
+    "version": "1.0.0",
+    "topicId": "binary-tree-inorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在工作台对空树运行中序遍历，结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "空树的访问序列",
+      "text": "根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[null]"
+      },
+      {
+        "id": "B",
+        "text": "[0]"
+      },
+      {
+        "id": "C",
+        "text": "[]"
+      },
+      {
+        "id": "D",
+        "text": "[M]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "空树直接完成遍历，返回空数组 []。",
+    "hints": [
+      "空树没有根节点。",
+      "递归从有效根节点开始。",
+      "没有节点会被追加到访问序列。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-postorder-01",
+    "version": "1.0.0",
+    "topicId": "binary-tree-postorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按后序遍历树 A，输出顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "完整访问序列",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D H J K T Y Z M"
+      },
+      {
+        "id": "B",
+        "text": "J K D H Y Z T M"
+      },
+      {
+        "id": "C",
+        "text": "Y Z T D J K H M"
+      },
+      {
+        "id": "D",
+        "text": "D J K H Y Z T M"
+      }
+    ],
+    "answer": "D",
+    "explanation": "H 子树输出 D J K H，T 子树输出 Y Z T，整棵树最后访问 M。",
+    "hints": [
+      "每棵子树按左、右、根处理。",
+      "H 的左右子树分别输出 D 和 J K。",
+      "T 的右子树先输出 Y 和 Z，之后才访问 T。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-postorder-02",
+    "version": "1.0.0",
+    "topicId": "binary-tree-postorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "后序遍历树 A，刚把 J 加入访问序列，下一个加入的节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "两次访问之间的回溯",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "K"
+      },
+      {
+        "id": "B",
+        "text": "H"
+      },
+      {
+        "id": "C",
+        "text": "T"
+      },
+      {
+        "id": "D",
+        "text": "D"
+      }
+    ],
+    "answer": "A",
+    "explanation": "J 处理完回到 K，K 没有右孩子，接下来访问 K。",
+    "hints": [
+      "J 是 K 的左孩子。",
+      "检查 K 是否还有右子树。",
+      "K 的所有孩子处理完，就访问 K。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-postorder-03",
+    "version": "1.0.0",
+    "topicId": "binary-tree-postorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "后序遍历树 A 时，整棵树的根 M 是最后访问的。紧挨着它之前访问的是谁？",
+    "context": {
+      "kind": "written",
+      "title": "根访问前的最后一个节点",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "H"
+      },
+      {
+        "id": "B",
+        "text": "Z"
+      },
+      {
+        "id": "C",
+        "text": "T"
+      },
+      {
+        "id": "D",
+        "text": "Y"
+      }
+    ],
+    "answer": "C",
+    "explanation": "M 之前刚完成右子树。右子树最后访问其根 T，所以 T 紧挨 M。",
+    "hints": [
+      "M 的两棵子树先左后右。",
+      "想一想右子树后序遍历的最后一项。",
+      "M 的右子树以 T 为根。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-postorder-04",
+    "version": "1.0.0",
+    "topicId": "binary-tree-postorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "后序遍历树 A，在 H 刚加入访问序列的那一步，已有的访问序列是什么？",
+    "context": {
+      "kind": "written",
+      "title": "访问 H 时的累计序列",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "H D J K"
+      },
+      {
+        "id": "B",
+        "text": "D J K H"
+      },
+      {
+        "id": "C",
+        "text": "D H J K"
+      },
+      {
+        "id": "D",
+        "text": "D J K H Y"
+      }
+    ],
+    "answer": "B",
+    "explanation": "先访问 D，再依次访问 J、K，最后访问 H。此时积累的序列为 D J K H。",
+    "hints": [
+      "先单独处理 H 的左子树。",
+      "在 H 的右子树里，J 在 K 前。",
+      "H 加入时，M 的右子树尚未开始。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-postorder-05",
+    "version": "1.0.0",
+    "topicId": "binary-tree-postorder",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "二叉树只包含根节点 R。运行后序遍历时，结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "只有一个节点的递归",
+      "text": "根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "R"
+      },
+      {
+        "id": "B",
+        "text": "[]"
+      },
+      {
+        "id": "C",
+        "text": "R R"
+      },
+      {
+        "id": "D",
+        "text": "[null]"
+      }
+    ],
+    "answer": "A",
+    "explanation": "跳过两个空子树后访问 R 一次，所以结果只含 R。",
+    "hints": [
+      "R 的两个孩子都为空。",
+      "左右子树跳过后，仍有访问根的步骤。",
+      "数一数 R 被加入序列的次数。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-level-order-01",
+    "version": "1.0.0",
+    "topicId": "binary-tree-level-order",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按层序遍历树 A，从左到右逐层访问的顺序是什么？",
+    "context": {
+      "kind": "written",
+      "title": "完整访问序列",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "M H T D K Z J Y"
+      },
+      {
+        "id": "B",
+        "text": "M H D K J T Z Y"
+      },
+      {
+        "id": "C",
+        "text": "M H T K D Z Y J"
+      },
+      {
+        "id": "D",
+        "text": "M T H Z K D Y J"
+      }
+    ],
+    "answer": "A",
+    "explanation": "第 1 至 4 层依次为 M、H T、D K Z、J Y，拼接得到 M H T D K Z J Y。",
+    "hints": [
+      "根节点先入队。",
+      "同一父节点先把左孩子入队，再把右孩子入队。",
+      "第 3 层处理完 D、K、Z 后，再访问第 4 层。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-level-order-02",
+    "version": "1.0.0",
+    "topicId": "binary-tree-level-order",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "层序遍历树 A，当 H 已出队且它的两个孩子都已入队时，队列从队首到队尾是什么？",
+    "context": {
+      "kind": "written",
+      "title": "队首到队尾的次序",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D K T"
+      },
+      {
+        "id": "B",
+        "text": "H T D K"
+      },
+      {
+        "id": "C",
+        "text": "T D K"
+      },
+      {
+        "id": "D",
+        "text": "T K D"
+      }
+    ],
+    "answer": "C",
+    "explanation": "M 处理完后队列为 H T。H 出队，再依次加入 D、K，所以队列为 T D K。",
+    "hints": [
+      "M 的两个孩子依次入队。",
+      "H 出队时，T 已在队中。",
+      "D 和 K 依次追加到队尾。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-level-order-03",
+    "version": "1.0.0",
+    "topicId": "binary-tree-level-order",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "层序遍历树 A，工作台将哪些节点归到第 3 层？",
+    "context": {
+      "kind": "written",
+      "title": "同一层的节点",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "H T"
+      },
+      {
+        "id": "B",
+        "text": "D K Z"
+      },
+      {
+        "id": "C",
+        "text": "D K J"
+      },
+      {
+        "id": "D",
+        "text": "Z J Y"
+      }
+    ],
+    "answer": "B",
+    "explanation": "H 的孩子是 D、K，T 只有右孩子 Z，这三个节点组成第 3 层。",
+    "hints": [
+      "M 在第 1 层。",
+      "第 2 层是 H、T。",
+      "按先左后右收集 H 和 T 的孩子。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-level-order-04",
+    "version": "1.0.0",
+    "topicId": "binary-tree-level-order",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "层序遍历树 A，访问 K 并将 J 入队后，下一个访问的节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "不同层的访问先后",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "J"
+      },
+      {
+        "id": "B",
+        "text": "Y"
+      },
+      {
+        "id": "C",
+        "text": "T"
+      },
+      {
+        "id": "D",
+        "text": "Z"
+      }
+    ],
+    "answer": "D",
+    "explanation": "K 出队后，Z 仍在队首。J 加到队尾，所以下一次出队访问 Z。",
+    "hints": [
+      "访问 K 前，队列中还有来自 T 的孩子。",
+      "J 是第 4 层节点，追加到队尾。",
+      "第 3 层的 Z 排在 J 前面。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-level-order-05",
+    "version": "1.0.0",
+    "topicId": "binary-tree-level-order",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "层序遍历树 A，统计工作台所有步骤中队列里的待出队节点数。最大值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "最大待处理队列长度",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "4"
+      },
+      {
+        "id": "C",
+        "text": "3"
+      },
+      {
+        "id": "D",
+        "text": "8"
+      }
+    ],
+    "answer": "C",
+    "explanation": "最大长度为 3。H 处理后队列为 T D K，T 处理后队列为 D K Z，后续长度至多维持在 3。",
+    "hints": [
+      "出队节点已经移出队列。",
+      "重点检查 H 的两个孩子加入后，以及 Z 入队后。",
+      "队列出现过 T D K 及 D K Z，之后每次出队最多补一个节点。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-reconstruction-01",
+    "version": "1.0.0",
+    "topicId": "binary-tree-reconstruction",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "根据序列 C 重建二叉树。整棵树的根是谁？",
+    "context": {
+      "kind": "written",
+      "title": "全树的根",
+      "text": "序列 C 用于二叉树重建。前序为 R C A E W V，中序为 A C E R V W。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A"
+      },
+      {
+        "id": "B",
+        "text": "R"
+      },
+      {
+        "id": "C",
+        "text": "C"
+      },
+      {
+        "id": "D",
+        "text": "W"
+      }
+    ],
+    "answer": "B",
+    "explanation": "前序的第一项是 R，因此整棵树的根是 R。",
+    "hints": [
+      "先看给出的前序序列。",
+      "前序遍历总是先访问当前子树的根。",
+      "整棵树对应的前序区间从第一项开始。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-reconstruction-02",
+    "version": "1.0.0",
+    "topicId": "binary-tree-reconstruction",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "重建序列 C 时，根的右子树对应的前序片段是什么？",
+    "context": {
+      "kind": "written",
+      "title": "切出右子树的前序",
+      "text": "序列 C 用于二叉树重建。前序为 R C A E W V，中序为 A C E R V W。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "V W"
+      },
+      {
+        "id": "B",
+        "text": "C A E"
+      },
+      {
+        "id": "C",
+        "text": "E W V"
+      },
+      {
+        "id": "D",
+        "text": "W V"
+      }
+    ],
+    "answer": "D",
+    "explanation": "前序首项 R 后面的 C A E 属于左子树，余下 W V 就是右子树的前序片段。",
+    "hints": [
+      "在中序序列中找到 R。",
+      "R 左侧有 3 个节点，右侧有 2 个节点。",
+      "从前序中跳过根和 3 个左子树节点，再取剩余两项。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-reconstruction-03",
+    "version": "1.0.0",
+    "topicId": "binary-tree-reconstruction",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按序列 C 重建，节点 C 的右孩子是谁？",
+    "context": {
+      "kind": "written",
+      "title": "确定子树的右孩子",
+      "text": "序列 C 用于二叉树重建。前序为 R C A E W V，中序为 A C E R V W。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "E"
+      },
+      {
+        "id": "B",
+        "text": "A"
+      },
+      {
+        "id": "C",
+        "text": "V"
+      },
+      {
+        "id": "D",
+        "text": "无"
+      }
+    ],
+    "answer": "A",
+    "explanation": "左子树根为 C。它的中序片段为 A C E，右侧只剩 E，因此 C 的右孩子是 E。",
+    "hints": [
+      "先找到 R 左子树对应的前序和中序片段。",
+      "这个子树的前序首项是 C。",
+      "在中序片段 A C E 中，C 右边只有一个节点。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-reconstruction-04",
+    "version": "1.0.0",
+    "topicId": "binary-tree-reconstruction",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按序列 C 重建后，从整棵树的根走到 V，依次经过哪些节点？",
+    "context": {
+      "kind": "written",
+      "title": "重建后的根到节点路径",
+      "text": "序列 C 用于二叉树重建。前序为 R C A E W V，中序为 A C E R V W。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "R V"
+      },
+      {
+        "id": "B",
+        "text": "R W E V"
+      },
+      {
+        "id": "C",
+        "text": "R W V"
+      },
+      {
+        "id": "D",
+        "text": "R C V"
+      }
+    ],
+    "answer": "C",
+    "explanation": "V 在 R 的右子树。右子树以 W 为根，V 是 W 的左孩子，因此路径为 R W V。",
+    "hints": [
+      "先看 V 在中序序列里位于 R 的哪一侧。",
+      "右子树前序片段为 W V，取第一项当子树根。",
+      "在右子树中序片段 V W 中，V 是 W 的左孩子。"
+    ]
+  },
+  {
+    "id": "original-binary-tree-reconstruction-05",
+    "version": "1.0.0",
+    "topicId": "binary-tree-reconstruction",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "前序给出 R W C，中序给出 C R W。工作台会重建出什么结果？",
+    "context": {
+      "kind": "written",
+      "title": "辨认互相矛盾的遍历",
+      "text": "根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "R 的左孩子为 W、右孩子为 C"
+      },
+      {
+        "id": "B",
+        "text": "报告序列不一致"
+      },
+      {
+        "id": "C",
+        "text": "R 的左孩子为 C、右孩子为 W"
+      },
+      {
+        "id": "D",
+        "text": "只重建根 R"
+      }
+    ],
+    "answer": "B",
+    "explanation": "中序要求先重建左子树 C，但前序紧跟 R 的是 W。W 在当前左子树的中序区间内找不到，工作台会报告序列不一致。",
+    "hints": [
+      "根据前序首项定根。",
+      "按中序切分，左子树只有 C。",
+      "检查前序在根之后是否先给出了左子树的根。"
+    ]
+  },
+  {
+    "id": "original-threaded-binary-tree-01",
+    "version": "1.0.0",
+    "topicId": "threaded-binary-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对树 A 做中序线索化。J 的左线索、右线索分别指向谁？",
+    "context": {
+      "kind": "written",
+      "title": "叶节点的两条线索",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D、K"
+      },
+      {
+        "id": "B",
+        "text": "H、M"
+      },
+      {
+        "id": "C",
+        "text": "H、K"
+      },
+      {
+        "id": "D",
+        "text": "K、H"
+      }
+    ],
+    "answer": "C",
+    "explanation": "中序序列为 D H J K M T Y Z。J 前面是 H，后面是 K，因此左线索指向 H，右线索指向 K。",
+    "hints": [
+      "先写出中序访问顺序。",
+      "J 没有左右孩子，两个空位置可用来存线索。",
+      "在中序序列中找到 J 左右紧邻的节点。"
+    ]
+  },
+  {
+    "id": "original-threaded-binary-tree-02",
+    "version": "1.0.0",
+    "topicId": "threaded-binary-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 中序线索化后，H 的左指针和右指针分别是什么类型？",
+    "context": {
+      "kind": "written",
+      "title": "已有孩子边的指针类型",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "左孩子、右孩子"
+      },
+      {
+        "id": "B",
+        "text": "前驱线索、右孩子"
+      },
+      {
+        "id": "C",
+        "text": "左孩子、后继线索"
+      },
+      {
+        "id": "D",
+        "text": "前驱线索、后继线索"
+      }
+    ],
+    "answer": "A",
+    "explanation": "H 原本已有左孩子 D 和右孩子 K，两个指针均保留为孩子指针。",
+    "hints": [
+      "先检查 H 原本有哪些孩子。",
+      "中序线索填入原来为空的指针位置。",
+      "H 的左边指向 D，右边指向 K。"
+    ]
+  },
+  {
+    "id": "original-threaded-binary-tree-03",
+    "version": "1.0.0",
+    "topicId": "threaded-binary-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 中序线索化后，T 的左指针和右指针各指向哪里？",
+    "context": {
+      "kind": "written",
+      "title": "一侧是线索，一侧是孩子",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "左为空，右为孩子 Z"
+      },
+      {
+        "id": "B",
+        "text": "左为孩子 M，右为孩子 Z"
+      },
+      {
+        "id": "C",
+        "text": "左为前驱线索 Z，右为后继线索 Y"
+      },
+      {
+        "id": "D",
+        "text": "左为前驱线索 M，右为孩子 Z"
+      }
+    ],
+    "answer": "D",
+    "explanation": "T 的中序前驱是 M，左指针改为指向 M 的线索。已有右孩子 Z 保持原链接。",
+    "hints": [
+      "T 原本只有右孩子。",
+      "空的左指针改为指向中序前驱。",
+      "看中序序列里哪个节点紧挨着 T 之前。"
+    ]
+  },
+  {
+    "id": "original-threaded-binary-tree-04",
+    "version": "1.0.0",
+    "topicId": "threaded-binary-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 中序线索化后，最后访问的节点 Z 的右指针是什么？",
+    "context": {
+      "kind": "written",
+      "title": "末节点的后继",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "指向 M 的后继线索"
+      },
+      {
+        "id": "B",
+        "text": "指向空的后继线索"
+      },
+      {
+        "id": "C",
+        "text": "指向 Y 的后继线索"
+      },
+      {
+        "id": "D",
+        "text": "指向 T 的孩子指针"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Z 没有中序后继，工作台将其右指针标记为后继线索，目标为空。",
+    "hints": [
+      "中序后继就是序列里的下一项。",
+      "Z 是整棵树中序的最后一项。",
+      "工作台把末节点的空右指针标记为后继线索。"
+    ]
+  },
+  {
+    "id": "original-threaded-binary-tree-05",
+    "version": "1.0.0",
+    "topicId": "threaded-binary-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "树 A 完成中序线索化后，工作台沿孩子边与后继线索输出什么顺序？",
+    "context": {
+      "kind": "written",
+      "title": "沿线索得出的完整顺序",
+      "text": "树 A 的根节点为 M。表中未列出的节点都是叶节点，— 表示对应孩子为空。\nM 的左孩子 H，右孩子 T\nH 的左孩子 D，右孩子 K\nT 的左孩子 —，右孩子 Z\nK 的左孩子 J，右孩子 —\nZ 的左孩子 Y，右孩子 —\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D H J K M T Y Z"
+      },
+      {
+        "id": "B",
+        "text": "M H D K J T Z Y"
+      },
+      {
+        "id": "C",
+        "text": "D J K H Y Z T M"
+      },
+      {
+        "id": "D",
+        "text": "D H K J M T Z Y"
+      }
+    ],
+    "answer": "A",
+    "explanation": "线索化保留中序访问关系，从 D 开始依次得到 D H J K M T Y Z。",
+    "hints": [
+      "从能沿左孩子边到达的最左节点开始。",
+      "如果右指针是后继线索，直接沿线索访问下一节点。",
+      "如果右指针是孩子边，先进入右子树，再找它的最左节点。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-conversion-01",
+    "version": "1.0.0",
+    "topicId": "tree-forest-conversion",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把森林 B 转为左孩子、右兄弟二叉树，P 的左指针指向谁？",
+    "context": {
+      "kind": "written",
+      "title": "首孩子的链接",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "V"
+      },
+      {
+        "id": "B",
+        "text": "Q"
+      },
+      {
+        "id": "C",
+        "text": "X"
+      },
+      {
+        "id": "D",
+        "text": "U"
+      }
+    ],
+    "answer": "D",
+    "explanation": "P 的孩子从左到右为 U、V、W，所以二叉树里 P 的左指针指向 U。",
+    "hints": [
+      "先找 P 在原森林中的孩子列表。",
+      "左指针只连接第一个孩子。",
+      "在 U、V、W 中取最靠前的一项。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-conversion-02",
+    "version": "1.0.0",
+    "topicId": "tree-forest-conversion",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把森林 B 转为二叉树后，V 的右指针指向谁？",
+    "context": {
+      "kind": "written",
+      "title": "同一组孩子的兄弟边",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "Y"
+      },
+      {
+        "id": "B",
+        "text": "Q"
+      },
+      {
+        "id": "C",
+        "text": "W"
+      },
+      {
+        "id": "D",
+        "text": "空"
+      }
+    ],
+    "answer": "C",
+    "explanation": "P 的孩子从左到右为 U、V、W，V 的下一个兄弟为 W，故右指针指向 W。",
+    "hints": [
+      "V 在 P 的孩子列表里。",
+      "右指针表示下一个兄弟。",
+      "找到排在 V 后面紧邻的孩子。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-conversion-03",
+    "version": "1.0.0",
+    "topicId": "tree-forest-conversion",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把森林 B 转为二叉树后，Q 的右指针指向谁？",
+    "context": {
+      "kind": "written",
+      "title": "森林根之间怎样连接",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "S"
+      },
+      {
+        "id": "B",
+        "text": "R"
+      },
+      {
+        "id": "C",
+        "text": "P"
+      },
+      {
+        "id": "D",
+        "text": "空"
+      }
+    ],
+    "answer": "A",
+    "explanation": "森林根之间也用右兄弟指针串联。Q 的下一棵树以 S 为根，因此 Q 的右指针指向 S。",
+    "hints": [
+      "把森林的各棵树的根视作一组兄弟。",
+      "根的顺序为 P、Q、S。",
+      "Q 的右指针应指向这组里的下一项。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-conversion-04",
+    "version": "1.0.0",
+    "topicId": "tree-forest-conversion",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "给定二叉树，根 L 的左孩子是 A，L 的右孩子是 B，A 的右孩子是 C，C 的右孩子是 D，D 的左孩子是 E。其余指针为空。还原为有序森林后，L 的直接孩子依次是谁？",
+    "context": {
+      "kind": "written",
+      "title": "沿兄弟链还原孩子",
+      "text": "根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A B"
+      },
+      {
+        "id": "B",
+        "text": "A C D"
+      },
+      {
+        "id": "C",
+        "text": "A C D E"
+      },
+      {
+        "id": "D",
+        "text": "A"
+      }
+    ],
+    "answer": "B",
+    "explanation": "从 L 左侧找到 A，再沿 A 到 C 到 D 的右兄弟链，因此 L 的直接孩子是 A、C、D。",
+    "hints": [
+      "先沿 L 的左指针找到首孩子。",
+      "沿首孩子的右链收集同一组孩子。",
+      "E 由 D 的左指针到达，属于 D 的孩子。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-conversion-05",
+    "version": "1.0.0",
+    "topicId": "tree-forest-conversion",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把森林 B 转为二叉树，随后按相反方向还原。还原后，Z 的父节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "识别同一层兄弟的父节点",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "X"
+      },
+      {
+        "id": "B",
+        "text": "P"
+      },
+      {
+        "id": "C",
+        "text": "U"
+      },
+      {
+        "id": "D",
+        "text": "V"
+      }
+    ],
+    "answer": "C",
+    "explanation": "X 和 Z 在 U 的首孩子右链上，都是 U 的直接孩子，所以 Z 的父节点为 U。",
+    "hints": [
+      "二叉树中的右边可以是兄弟链接。",
+      "在二叉树中 U 的左指针接到 X，X 的右指针接到 Z。",
+      "从 U 的首孩子出发沿右链到达的节点都属 U。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-traversal-01",
+    "version": "1.0.0",
+    "topicId": "tree-forest-traversal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按森林 B 的根顺序和孩子顺序做先根遍历，输出是什么？",
+    "context": {
+      "kind": "written",
+      "title": "先根遍历整个森林",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "P U V W X Z Y Q R S"
+      },
+      {
+        "id": "B",
+        "text": "P U X Z V Y W Q R S"
+      },
+      {
+        "id": "C",
+        "text": "X Z U Y V W P R Q S"
+      },
+      {
+        "id": "D",
+        "text": "P Q S U V W R X Z Y"
+      }
+    ],
+    "answer": "B",
+    "explanation": "第一棵树依次访问 P U X Z V Y W，随后依次访问第二棵树的 Q R 和第三棵树的 S。",
+    "hints": [
+      "逐棵处理，先从根 P 开始。",
+      "每次进入一个节点都先输出它，再按顺序遍历各个孩子。",
+      "完整处理 U 的子树后才访问 V。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-traversal-02",
+    "version": "1.0.0",
+    "topicId": "tree-forest-traversal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按森林 B 的根顺序和孩子顺序做后根遍历，输出是什么？",
+    "context": {
+      "kind": "written",
+      "title": "后根遍历整个森林",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "P U X Z V Y W Q R S"
+      },
+      {
+        "id": "B",
+        "text": "X Z Y U V W P Q R S"
+      },
+      {
+        "id": "C",
+        "text": "X Z U Y V W P R Q S"
+      },
+      {
+        "id": "D",
+        "text": "X Z U Y V W P Q R S"
+      }
+    ],
+    "answer": "C",
+    "explanation": "第一棵树输出 X Z U Y V W P，第二棵树输出 R Q，最后输出 S。",
+    "hints": [
+      "后根遍历先依次处理所有孩子，再输出根。",
+      "P 的三个孩子分别输出 X Z U、Y V、W。",
+      "第二棵树要先访问 R 再访问 Q。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-traversal-03",
+    "version": "1.0.0",
+    "topicId": "tree-forest-traversal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "森林 B 先根遍历刚访问 Y 时，递归栈从栈底到栈顶有哪些节点？",
+    "context": {
+      "kind": "written",
+      "title": "先根遍历的栈顶",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "P U V Y"
+      },
+      {
+        "id": "B",
+        "text": "P V W Y"
+      },
+      {
+        "id": "C",
+        "text": "Y V P"
+      },
+      {
+        "id": "D",
+        "text": "P V Y"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Y 在 V 的子树里，V 是 P 的孩子，所以栈从底到顶是 P V Y。",
+    "hints": [
+      "当前还在第一棵树。",
+      "递归栈保留从根到当前节点的路径。",
+      "找出 Y 的父节点和这个父节点的父节点。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-traversal-04",
+    "version": "1.0.0",
+    "topicId": "tree-forest-traversal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对森林 B 做后根遍历。第一棵树处理完后，下一个加入访问序列的节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "结束第一棵树后访问谁",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "R"
+      },
+      {
+        "id": "B",
+        "text": "Q"
+      },
+      {
+        "id": "C",
+        "text": "S"
+      },
+      {
+        "id": "D",
+        "text": "W"
+      }
+    ],
+    "answer": "A",
+    "explanation": "进入第二棵树后要先访问 Q 的孩子 R，然后才访问 Q，所以接着加入访问序列的是 R。",
+    "hints": [
+      "后根遍历先输出孩子，再访问它们的父节点。",
+      "第二棵树只有一条父子边。",
+      "后根遍历先输出有孩子的节点的子树。"
+    ]
+  },
+  {
+    "id": "original-tree-forest-traversal-05",
+    "version": "1.0.0",
+    "topicId": "tree-forest-traversal",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "森林 B 先根遍历时，访问 S 的那一步显示正在处理第几棵树？",
+    "context": {
+      "kind": "written",
+      "title": "当前树序号",
+      "text": "森林 B 的根依次为 P Q S。每个节点的孩子按从左到右的顺序列出，未列出的节点都是叶节点。\nP 的孩子 U V W\nQ 的孩子 R\nU 的孩子 X Z\nV 的孩子 Y\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "第 3 棵"
+      },
+      {
+        "id": "B",
+        "text": "第 1 棵"
+      },
+      {
+        "id": "C",
+        "text": "第 2 棵"
+      },
+      {
+        "id": "D",
+        "text": "第 4 棵"
+      }
+    ],
+    "answer": "A",
+    "explanation": "S 是根列表中的第三项，只含一个节点。因此访问 S 时正在处理第 3 棵树。",
+    "hints": [
+      "看根列表中 S 的位置。",
+      "工作台从第 1 棵树开始计数。",
+      "依次处理 P、Q 的子树后才轮到 S。"
+    ]
+  },
+  {
+    "id": "original-huffman-coding-01",
+    "version": "1.0.0",
+    "topicId": "huffman-coding",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 构建哈夫曼树。第一次合并选中的左孩子、右孩子依次是谁？",
+    "context": {
+      "kind": "written",
+      "title": "第一轮选哪两个节点",
+      "text": "输入 D 用于哈夫曼编码。按顺序输入 A（权重 2）、B（权重 3）、C（权重 5）、D（权重 9）。工作台按权重从小到大选择候选，同权时按创建顺序取，先取的接到左边。左边记 0，右边记 1。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "B、A"
+      },
+      {
+        "id": "B",
+        "text": "A、C"
+      },
+      {
+        "id": "C",
+        "text": "C、D"
+      },
+      {
+        "id": "D",
+        "text": "A、B"
+      }
+    ],
+    "answer": "D",
+    "explanation": "初始最小的两个权重是 A 的 2 和 B 的 3，依次放到左、右位置。",
+    "hints": [
+      "先列出四个初始权重。",
+      "每轮依次取当前最轻的两个候选。",
+      "较先取出的节点接到左边。"
+    ]
+  },
+  {
+    "id": "original-huffman-coding-02",
+    "version": "1.0.0",
+    "topicId": "huffman-coding",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 构建哈夫曼树。第二次合并时，符号 C 位于新节点的哪一侧？",
+    "context": {
+      "kind": "written",
+      "title": "权重相同如何决定左右",
+      "text": "输入 D 用于哈夫曼编码。按顺序输入 A（权重 2）、B（权重 3）、C（权重 5）、D（权重 9）。工作台按权重从小到大选择候选，同权时按创建顺序取，先取的接到左边。左边记 0，右边记 1。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "右孩子"
+      },
+      {
+        "id": "B",
+        "text": "不参加这一轮合并"
+      },
+      {
+        "id": "C",
+        "text": "左孩子"
+      },
+      {
+        "id": "D",
+        "text": "成为最终的根"
+      }
+    ],
+    "answer": "C",
+    "explanation": "C 与新节点的权重同为 5，C 的创建顺序更早，先被取出作为左孩子。",
+    "hints": [
+      "第一次合并后，把新节点放回候选集合。",
+      "此时 C 和新节点的权重都是 5。",
+      "同权按创建顺序取，字母节点在合并节点之前创建。"
+    ]
+  },
+  {
+    "id": "original-huffman-coding-03",
+    "version": "1.0.0",
+    "topicId": "huffman-coding",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 生成码字表，符号 B 的码字是什么？",
+    "context": {
+      "kind": "written",
+      "title": "从根到叶读出码字",
+      "text": "输入 D 用于哈夫曼编码。按顺序输入 A（权重 2）、B（权重 3）、C（权重 5）、D（权重 9）。工作台按权重从小到大选择候选，同权时按创建顺序取，先取的接到左边。左边记 0，右边记 1。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "110"
+      },
+      {
+        "id": "B",
+        "text": "111"
+      },
+      {
+        "id": "C",
+        "text": "101"
+      },
+      {
+        "id": "D",
+        "text": "11"
+      }
+    ],
+    "answer": "B",
+    "explanation": "B 是第一次合并的右孩子。第一次生成的节点是第二次合并的右孩子，第二次生成的节点又是最终根的右孩子，因此码字为 111。",
+    "hints": [
+      "先写出 B 第一次合并时被放在左边还是右边。",
+      "再追踪包含 B 的合并节点在第二轮、第三轮的位置。",
+      "从最终根开始读路径，右边写 1。"
+    ]
+  },
+  {
+    "id": "original-huffman-coding-04",
+    "version": "1.0.0",
+    "topicId": "huffman-coding",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 生成哈夫曼树，它的带权路径长度是多少？",
+    "context": {
+      "kind": "written",
+      "title": "用合并权重算带权路径长度",
+      "text": "输入 D 用于哈夫曼编码。按顺序输入 A（权重 2）、B（权重 3）、C（权重 5）、D（权重 9）。工作台按权重从小到大选择候选，同权时按创建顺序取，先取的接到左边。左边记 0，右边记 1。\n\n根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "19"
+      },
+      {
+        "id": "B",
+        "text": "29"
+      },
+      {
+        "id": "C",
+        "text": "34"
+      },
+      {
+        "id": "D",
+        "text": "38"
+      }
+    ],
+    "answer": "C",
+    "explanation": "三次合并产生的权重为 5、10、19，因此带权路径长度为 5 + 10 + 19 = 34。",
+    "hints": [
+      "合并一个节点，也就把所选两棵子树中的叶子深度各增加一层。",
+      "每轮合并使带权路径长度增加两个候选的权重之和。",
+      "分别计算三轮合并产生的新节点权重。"
+    ]
+  },
+  {
+    "id": "original-huffman-coding-05",
+    "version": "1.0.0",
+    "topicId": "huffman-coding",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "输入只有符号 X，权重为 7。按工作台约定，带权路径长度和编码总位数分别是多少？",
+    "context": {
+      "kind": "written",
+      "title": "单符号的树深与码长",
+      "text": "根节点的层号从 1 开始，递归栈按栈底到栈顶书写，队列按队首到队尾书写。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0、7"
+      },
+      {
+        "id": "B",
+        "text": "7、7"
+      },
+      {
+        "id": "C",
+        "text": "0、0"
+      },
+      {
+        "id": "D",
+        "text": "7、0"
+      }
+    ],
+    "answer": "A",
+    "explanation": "X 的叶深为 0，所以带权路径长度为 0。工作台分配码字 0，每个 X 占 1 位，编码总位数为 7。",
+    "hints": [
+      "根本身就是唯一的叶子。",
+      "带权路径长度按叶子的深度计算，根的深度是 0。",
+      "工作台为唯一符号分配 1 位码字，再乘以符号权重。"
+    ]
+  }
+]

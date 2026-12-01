@@ -1,0 +1,2472 @@
+[
+  {
+    "id": "original-binary-search-01",
+    "version": "1.0.0",
+    "topicId": "binary-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 A 查找 17，第一次比较的下标是多少？",
+    "context": {
+      "kind": "written",
+      "title": "第一次取中点",
+      "text": "数组 A [2, 5, 8, 11, 14, 17, 20, 23]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "5"
+      },
+      {
+        "id": "D",
+        "text": "7"
+      }
+    ],
+    "answer": "B",
+    "explanation": "初始区间是闭区间 [0, 7]，第一次比较的下标是 3。",
+    "hints": [
+      "初始左右边界是 0 与 7。",
+      "中点按两端平均值向下取整。",
+      "对 3.5 取整。"
+    ]
+  },
+  {
+    "id": "original-binary-search-02",
+    "version": "1.0.0",
+    "topicId": "binary-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 A 查找 8。第一次比较后，下一轮的闭区间是什么？",
+    "context": {
+      "kind": "written",
+      "title": "更新右边界",
+      "text": "数组 A [2, 5, 8, 11, 14, 17, 20, 23]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[0, 3]"
+      },
+      {
+        "id": "B",
+        "text": "[4, 7]"
+      },
+      {
+        "id": "C",
+        "text": "[3, 7]"
+      },
+      {
+        "id": "D",
+        "text": "[0, 2]"
+      }
+    ],
+    "answer": "D",
+    "explanation": "目标小于 A[3]，右界变为 3 − 1 = 2，左界仍为 0。",
+    "hints": [
+      "先读出第一次比较的值 11。",
+      "目标 8 比 11 小，下一轮只保留左半段。",
+      "已经比较过的中点 3 从区间移除。"
+    ]
+  },
+  {
+    "id": "original-binary-search-03",
+    "version": "1.0.0",
+    "topicId": "binary-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 A 查找 2，实际比较的元素依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "逐次追踪比较",
+      "text": "数组 A [2, 5, 8, 11, 14, 17, 20, 23]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "11、5、2"
+      },
+      {
+        "id": "B",
+        "text": "11、8、2"
+      },
+      {
+        "id": "C",
+        "text": "14、5、2"
+      },
+      {
+        "id": "D",
+        "text": "11、5、8、2"
+      }
+    ],
+    "answer": "A",
+    "explanation": "三轮中点下标是 3、1、0，对应 11、5、2，最后命中。",
+    "hints": [
+      "比较 A[3] 后保留 [0, 2]。",
+      "第二次中点是 1。",
+      "再比较左边剩下的唯一元素。"
+    ]
+  },
+  {
+    "id": "original-binary-search-04",
+    "version": "1.0.0",
+    "topicId": "binary-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 A 查找 10，到返回未找到为止比较几次？",
+    "context": {
+      "kind": "written",
+      "title": "查找失败的比较次数",
+      "text": "数组 A [2, 5, 8, 11, 14, 17, 20, 23]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2 次"
+      },
+      {
+        "id": "B",
+        "text": "4 次"
+      },
+      {
+        "id": "C",
+        "text": "3 次"
+      },
+      {
+        "id": "D",
+        "text": "8 次"
+      }
+    ],
+    "answer": "C",
+    "explanation": "依次比较 11、5、8，第三次比较后区间为空，返回 −1。",
+    "hints": [
+      "第一次比较 11，保留 [0, 2]。",
+      "比较 5 后改查 [2, 2]。",
+      "比较 8 后左界超过右界。"
+    ]
+  },
+  {
+    "id": "original-binary-search-05",
+    "version": "1.0.0",
+    "topicId": "binary-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在 [1, 3, 3, 3, 9] 中用工作台二分查找查找 3，返回哪个下标？",
+    "context": {
+      "kind": "written",
+      "title": "有多个相等元素时的命中",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "2"
+      },
+      {
+        "id": "D",
+        "text": "0"
+      }
+    ],
+    "answer": "C",
+    "explanation": "首个中点是下标 2，其值为 3，工作台立即返回 2。",
+    "hints": [
+      "算出初始闭区间 [0, 4] 的中点。",
+      "查看中点元素是否等于 3。",
+      "当前实现相等立即返回。"
+    ]
+  },
+  {
+    "id": "original-linear-search-01",
+    "version": "1.0.0",
+    "topicId": "linear-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 B 顺序查找 2，返回哪个下标？",
+    "context": {
+      "kind": "written",
+      "title": "重复键的首次命中",
+      "text": "数组 B [9, 2, 7, 2, 5]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "1"
+      }
+    ],
+    "answer": "D",
+    "explanation": "下标 1 的值为 2，是第一处命中，返回 1。",
+    "hints": [
+      "从下标 0 开始。",
+      "第一次比较的是 9。",
+      "遇到相等元素立即返回。"
+    ]
+  },
+  {
+    "id": "original-linear-search-02",
+    "version": "1.0.0",
+    "topicId": "linear-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 B 顺序查找 5，实际比较几次？",
+    "context": {
+      "kind": "written",
+      "title": "命中末尾的比较次数",
+      "text": "数组 B [9, 2, 7, 2, 5]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5 次"
+      },
+      {
+        "id": "B",
+        "text": "4 次"
+      },
+      {
+        "id": "C",
+        "text": "3 次"
+      },
+      {
+        "id": "D",
+        "text": "1 次"
+      }
+    ],
+    "answer": "A",
+    "explanation": "前四项均未命中，第五次比较命中 5，所以共比较 5 次。",
+    "hints": [
+      "5 在数组末尾。",
+      "顺序查找会检查它之前的所有元素。",
+      "最后那次命中也计一次。"
+    ]
+  },
+  {
+    "id": "original-linear-search-03",
+    "version": "1.0.0",
+    "topicId": "linear-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对数组 B 查找 6，返回值与比较次数分别是什么？",
+    "context": {
+      "kind": "written",
+      "title": "失败时返回什么",
+      "text": "数组 B [9, 2, 7, 2, 5]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "−1、4 次"
+      },
+      {
+        "id": "B",
+        "text": "0、5 次"
+      },
+      {
+        "id": "C",
+        "text": "−1、5 次"
+      },
+      {
+        "id": "D",
+        "text": "−1、1 次"
+      }
+    ],
+    "answer": "C",
+    "explanation": "数组 B 没有 6，五项都需要比较，最终返回 −1。",
+    "hints": [
+      "顺序查找可以处理无序数组。",
+      "没有遇到目标就继续向后检查。",
+      "检查完全部元素后用 −1 表示未命中。"
+    ]
+  },
+  {
+    "id": "original-linear-search-04",
+    "version": "1.0.0",
+    "topicId": "linear-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在空数组中顺序查找 4，比较次数是多少？",
+    "context": {
+      "kind": "written",
+      "title": "空表查找",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1 次"
+      },
+      {
+        "id": "B",
+        "text": "0 次"
+      },
+      {
+        "id": "C",
+        "text": "2 次"
+      },
+      {
+        "id": "D",
+        "text": "4 次"
+      }
+    ],
+    "answer": "B",
+    "explanation": "空数组没有任何元素可检查，比较次数为 0。",
+    "hints": [
+      "先看数组有没有元素。",
+      "只有取到数组元素才会执行比较。",
+      "空数组直接结束。"
+    ]
+  },
+  {
+    "id": "original-linear-search-05",
+    "version": "1.0.0",
+    "topicId": "linear-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在 [0, −4, 3] 中顺序查找 −4。比较完下标 0 后，下一次比较哪个值？",
+    "context": {
+      "kind": "written",
+      "title": "无序表含负数",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "−4"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "0"
+      },
+      {
+        "id": "D",
+        "text": "直接结束"
+      }
+    ],
+    "answer": "A",
+    "explanation": "顺序查找在不等时继续检查下一个元素，下标 1 的值是 −4。",
+    "hints": [
+      "从左向右逐项扫描。",
+      "0 大于目标并不说明后面没有目标。",
+      "继续检查紧接着的下标 1。"
+    ]
+  },
+  {
+    "id": "original-block-search-01",
+    "version": "1.0.0",
+    "topicId": "block-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按工作台规则，分块表 C 的索引最大值依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "为各块建立索引",
+      "text": "分块表 C [[4, 1, 3], [], [10, 7, 8], [16, 12, 14]]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4、空、10、16"
+      },
+      {
+        "id": "B",
+        "text": "1、空、7、12"
+      },
+      {
+        "id": "C",
+        "text": "3、空、8、14"
+      },
+      {
+        "id": "D",
+        "text": "4、10、16、空"
+      }
+    ],
+    "answer": "A",
+    "explanation": "三个非空块的最大值为 4、10、16，空块占下标 1，因此索引依次为 4、空、10、16。",
+    "hints": [
+      "索引项取各自块中的最大值。",
+      "原有块顺序保持不变。",
+      "空块的索引项标为空。"
+    ]
+  },
+  {
+    "id": "original-block-search-02",
+    "version": "1.0.0",
+    "topicId": "block-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在分块表 C 查找 8，最终返回哪个下标？",
+    "context": {
+      "kind": "written",
+      "title": "命中时返回展开下标",
+      "text": "分块表 C [[4, 1, 3], [], [10, 7, 8], [16, 12, 14]]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "4"
+      },
+      {
+        "id": "C",
+        "text": "5"
+      },
+      {
+        "id": "D",
+        "text": "6"
+      }
+    ],
+    "answer": "C",
+    "explanation": "块 0 有三项，块 1 为空。8 的块内下标为 2，展开后的下标为 3 + 2 = 5。",
+    "hints": [
+      "先找第一个最大值至少为 8 的非空块。",
+      "8 是块 2 的第三个元素。",
+      "将块内下标加上此前各块的长度。"
+    ]
+  },
+  {
+    "id": "original-block-search-03",
+    "version": "1.0.0",
+    "topicId": "block-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在分块表 C 查找 6，选定的是哪个块，最终结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "落在值域的间隙",
+      "text": "分块表 C [[4, 1, 3], [], [10, 7, 8], [16, 12, 14]]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "块 0，未找到"
+      },
+      {
+        "id": "B",
+        "text": "块 2，未找到"
+      },
+      {
+        "id": "C",
+        "text": "块 3，未找到"
+      },
+      {
+        "id": "D",
+        "text": "没有候选块，未找到"
+      }
+    ],
+    "answer": "B",
+    "explanation": "块 2 是第一个最大值至少为 6 的非空块。块内未命中，后续块的值都更大，返回未找到。",
+    "hints": [
+      "块 0 的最大值为 4。",
+      "跳过空块后，看下一个块的最大值是否至少为 6。",
+      "选中块 2 后，按原顺序扫描 10、7、8。"
+    ]
+  },
+  {
+    "id": "original-block-search-04",
+    "version": "1.0.0",
+    "topicId": "block-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "在分块表 C 查找 17，比较了几项块最大值，又比较了几个块内元素？",
+    "context": {
+      "kind": "written",
+      "title": "目标超过所有块",
+      "text": "分块表 C [[4, 1, 3], [], [10, 7, 8], [16, 12, 14]]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4、0"
+      },
+      {
+        "id": "B",
+        "text": "3、3"
+      },
+      {
+        "id": "C",
+        "text": "1、0"
+      },
+      {
+        "id": "D",
+        "text": "3、0"
+      }
+    ],
+    "answer": "D",
+    "explanation": "分别比较最大值 4、10、16，均小于 17，因此索引比较 3 次，块内比较 0 次。",
+    "hints": [
+      "空块会被直接跳过。",
+      "比较三个非空块的最大值。",
+      "最大值都小于 17 时，没有块进入内部扫描。"
+    ]
+  },
+  {
+    "id": "original-block-search-05",
+    "version": "1.0.0",
+    "topicId": "block-search",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "输入块列表 [[1, 7], [4, 9]]，准备查找 4。工作台如何处理？",
+    "context": {
+      "kind": "written",
+      "title": "不同块的值域交叠",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "直接在块 0 中未找到后结束"
+      },
+      {
+        "id": "B",
+        "text": "自动交换两个块"
+      },
+      {
+        "id": "C",
+        "text": "报告块间值域重叠"
+      },
+      {
+        "id": "D",
+        "text": "将两个块合并后继续查找"
+      }
+    ],
+    "answer": "C",
+    "explanation": "前块最大值 7 大于后块最小值 4，工作台在输入校验中报告块间值域重叠。",
+    "hints": [
+      "检查前一个非空块的最大值。",
+      "比较第一个块的最大值 7 和第二个块的最小值 4。",
+      "前者较大，块间的顺序条件不成立。"
+    ]
+  },
+  {
+    "id": "original-binary-search-tree-01",
+    "version": "1.0.0",
+    "topicId": "binary-search-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 建树后查找 24，比较了哪些键？",
+    "context": {
+      "kind": "written",
+      "title": "从根追踪命中路径",
+      "text": "输入 D [35, 16, 54, 8, 24, 43, 71]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "35→54→43→24"
+      },
+      {
+        "id": "B",
+        "text": "35→16→8"
+      },
+      {
+        "id": "C",
+        "text": "35→16→24"
+      },
+      {
+        "id": "D",
+        "text": "16→24"
+      }
+    ],
+    "answer": "C",
+    "explanation": "从根 35 左转到 16，再右转到 24，找到目标。",
+    "hints": [
+      "24 小于根 35。",
+      "24 大于 16。",
+      "到达键相等的节点时结束。"
+    ]
+  },
+  {
+    "id": "original-binary-search-tree-02",
+    "version": "1.0.0",
+    "topicId": "binary-search-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 建树后再插入 20，新节点挂在哪里？",
+    "context": {
+      "kind": "written",
+      "title": "沿空链接插入",
+      "text": "输入 D [35, 16, 54, 8, 24, 43, 71]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "16 的右孩子"
+      },
+      {
+        "id": "B",
+        "text": "24 的左孩子"
+      },
+      {
+        "id": "C",
+        "text": "24 的右孩子"
+      },
+      {
+        "id": "D",
+        "text": "8 的右孩子"
+      }
+    ],
+    "answer": "B",
+    "explanation": "搜索插入位置时经过 35、16、24，最后在 24 的空左链接处挂接 20。",
+    "hints": [
+      "20 小于 35，先往左。",
+      "20 大于 16，转向它的右孩子。",
+      "20 小于 24，检查它的左链接。"
+    ]
+  },
+  {
+    "id": "original-binary-search-tree-03",
+    "version": "1.0.0",
+    "topicId": "binary-search-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 建树后查找 50，返回未找到之前，最后比较到哪个键？",
+    "context": {
+      "kind": "written",
+      "title": "找不到时停在哪里",
+      "text": "输入 D [35, 16, 54, 8, 24, 43, 71]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "54"
+      },
+      {
+        "id": "B",
+        "text": "71"
+      },
+      {
+        "id": "C",
+        "text": "35"
+      },
+      {
+        "id": "D",
+        "text": "43"
+      }
+    ],
+    "answer": "D",
+    "explanation": "比较路径为 35→54→43，之后走到空链接，最后比较到 43。",
+    "hints": [
+      "50 大于 35，往右走。",
+      "50 小于 54，转到其左孩子。",
+      "50 大于 43，而 43 的右孩子为空。"
+    ]
+  },
+  {
+    "id": "original-binary-search-tree-04",
+    "version": "1.0.0",
+    "topicId": "binary-search-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 建树后再插入 16，最终树有多少个节点？",
+    "context": {
+      "kind": "written",
+      "title": "处理重复插入",
+      "text": "输入 D [35, 16, 54, 8, 24, 43, 71]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "7"
+      },
+      {
+        "id": "B",
+        "text": "8"
+      },
+      {
+        "id": "C",
+        "text": "6"
+      },
+      {
+        "id": "D",
+        "text": "1"
+      }
+    ],
+    "answer": "A",
+    "explanation": "首次建树产生 7 个节点，再插入 16 时保留已有节点，仍有 7 个节点。",
+    "hints": [
+      "输入 D 有 7 个不同的键。",
+      "16 已在树中。",
+      "重复插入命中现有节点后结束。"
+    ]
+  },
+  {
+    "id": "original-binary-search-tree-05",
+    "version": "1.0.0",
+    "topicId": "binary-search-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 D 建树后，中序遍历输出什么？",
+    "context": {
+      "kind": "written",
+      "title": "中序输出",
+      "text": "输入 D [35, 16, 54, 8, 24, 43, 71]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "35、16、8、24、54、43、71"
+      },
+      {
+        "id": "B",
+        "text": "8、16、24、35、43、54、71"
+      },
+      {
+        "id": "C",
+        "text": "8、24、16、43、71、54、35"
+      },
+      {
+        "id": "D",
+        "text": "71、54、43、35、24、16、8"
+      }
+    ],
+    "answer": "B",
+    "explanation": "左子树输出 8、16、24，随后访问根 35，右子树输出 43、54、71。",
+    "hints": [
+      "中序访问依次处理左子树、根和右子树。",
+      "二叉排序树左子树的键较小，右子树的键较大。",
+      "先列出根 35 左侧三个键的升序。"
+    ]
+  },
+  {
+    "id": "original-b-tree-01",
+    "version": "1.0.0",
+    "topicId": "b-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "最小度数 t=2，依次插入 12、4、25、8。原根分裂时，哪个键被提升到新根？",
+    "context": {
+      "kind": "written",
+      "title": "满根分裂提升的键",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4"
+      },
+      {
+        "id": "B",
+        "text": "12"
+      },
+      {
+        "id": "C",
+        "text": "8"
+      },
+      {
+        "id": "D",
+        "text": "25"
+      }
+    ],
+    "answer": "B",
+    "explanation": "原根 [4, 12, 25] 在插入 8 前分裂，提升中间键 12。",
+    "hints": [
+      "插入 8 之前，根已含三个键。",
+      "把满根里的键按升序写为 4、12、25。",
+      "工作台先分裂满根，提升原节点的中间键。"
+    ]
+  },
+  {
+    "id": "original-b-tree-02",
+    "version": "1.0.0",
+    "topicId": "b-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "最小度数 t=2，依次插入 12、4、25、8。最终根的左孩子保存哪些键？",
+    "context": {
+      "kind": "written",
+      "title": "分裂后接着插入",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4、12"
+      },
+      {
+        "id": "B",
+        "text": "8、12"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "4、8"
+      }
+    ],
+    "answer": "D",
+    "explanation": "新根键为 12，8 应插入左侧的 [4]，该孩子最终保存 [4, 8]。",
+    "hints": [
+      "原根中的 12 提升后，左右孩子先分别保留 4 和 25。",
+      "比较待插入的 8 与新根键 12。",
+      "8 进入左孩子，按升序插入。"
+    ]
+  },
+  {
+    "id": "original-b-tree-03",
+    "version": "1.0.0",
+    "topicId": "b-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "工作台中 t=3 的 B 树，每个节点最多可以保存多少个键？",
+    "context": {
+      "kind": "written",
+      "title": "最小度数与节点容量",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "6"
+      },
+      {
+        "id": "D",
+        "text": "7"
+      }
+    ],
+    "answer": "A",
+    "explanation": "按工作台定义，t=3 时每个节点的上限是 2×3−1=5 个键。",
+    "hints": [
+      "最大孩子数是 2t。",
+      "节点的最大键数比最大孩子数少 1。",
+      "将 3 代入 2t−1。"
+    ]
+  },
+  {
+    "id": "original-b-tree-04",
+    "version": "1.0.0",
+    "topicId": "b-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "t=2，按 12、4、25、8 建树后查找 12。查询路径经过多少个节点？",
+    "context": {
+      "kind": "written",
+      "title": "在内部节点直接命中",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2 个"
+      },
+      {
+        "id": "B",
+        "text": "3 个"
+      },
+      {
+        "id": "C",
+        "text": "1 个"
+      },
+      {
+        "id": "D",
+        "text": "4 个"
+      }
+    ],
+    "answer": "C",
+    "explanation": "12 已提升到新根，第一次在根中比较就命中，查询只经过 1 个节点。",
+    "hints": [
+      "先确定分裂后根中的键。",
+      "一次查询从根开始比较。",
+      "B 树的内部节点可以存放并命中键。"
+    ]
+  },
+  {
+    "id": "original-b-tree-05",
+    "version": "1.0.0",
+    "topicId": "b-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "t=2，依次插入 12、4、25、4。处理最后一个 4 后，根节点还保存哪些键？",
+    "context": {
+      "kind": "written",
+      "title": "重复键遇上满根",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "12"
+      },
+      {
+        "id": "B",
+        "text": "4、4、12、25"
+      },
+      {
+        "id": "C",
+        "text": "4、25"
+      },
+      {
+        "id": "D",
+        "text": "4、12、25"
+      }
+    ],
+    "answer": "D",
+    "explanation": "重复键被直接忽略，根不分裂，仍保存 4、12、25。",
+    "hints": [
+      "前三次插入填满根。",
+      "最后的 4 已存在。",
+      "工作台在判断是否分裂满根之前先去重。"
+    ]
+  },
+  {
+    "id": "original-b-plus-tree-01",
+    "version": "1.0.0",
+    "topicId": "b-plus-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 11、22、33。首次分裂后，左右叶分别保存什么？",
+    "context": {
+      "kind": "written",
+      "title": "第一次叶分裂",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[11, 22] 和 [33]"
+      },
+      {
+        "id": "B",
+        "text": "[11] 和 [22, 33]"
+      },
+      {
+        "id": "C",
+        "text": "[11] 和 [33]"
+      },
+      {
+        "id": "D",
+        "text": "[11, 33] 和 [22]"
+      }
+    ],
+    "answer": "A",
+    "explanation": "叶溢出时有 [11, 22, 33]，分裂成左叶 [11, 22] 和右叶 [33]。",
+    "hints": [
+      "叶节点最多保存 2 个键。",
+      "插入 33 后按升序排列三个键。",
+      "工作台把前两个留在左叶，其余的移到右叶。"
+    ]
+  },
+  {
+    "id": "original-b-plus-tree-02",
+    "version": "1.0.0",
+    "topicId": "b-plus-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "输入 11、22、33 后查找 33。工作台如何找到它？",
+    "context": {
+      "kind": "written",
+      "title": "查找等于分隔键的目标",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "在根节点直接命中"
+      },
+      {
+        "id": "B",
+        "text": "从根向左下降，在叶中命中"
+      },
+      {
+        "id": "C",
+        "text": "从根向左下降，返回未找到"
+      },
+      {
+        "id": "D",
+        "text": "从根向右下降，在叶中命中"
+      }
+    ],
+    "answer": "D",
+    "explanation": "根的分隔键为右叶最小键 33。查询等于 33 时走向右叶，在叶中命中。",
+    "hints": [
+      "找出分裂后新根的分隔键。",
+      "B+ 树的分隔键用于选择分支。",
+      "目标等于分隔键时沿右侧下降。"
+    ]
+  },
+  {
+    "id": "original-b-plus-tree-03",
+    "version": "1.0.0",
+    "topicId": "b-plus-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 E 建树后，从最左叶沿链接输出所有键，得到什么？",
+    "context": {
+      "kind": "written",
+      "title": "叶链的顺序",
+      "text": "输入 E [11, 22, 33, 44, 55, 66, 77]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "11、22、44、66、77"
+      },
+      {
+        "id": "B",
+        "text": "11、22、33、44、55、66"
+      },
+      {
+        "id": "C",
+        "text": "11、22、33、44、55、66、77"
+      },
+      {
+        "id": "D",
+        "text": "77、66、55、44、33、22、11"
+      }
+    ],
+    "answer": "C",
+    "explanation": "叶链依次经过 [11, 22]、[33, 44]、[55, 66]、[77]，输出全部七个键。",
+    "hints": [
+      "全部数据键都保留在叶节点。",
+      "叶分裂后，左右叶子按键序相连。",
+      "从最左叶一路沿下一叶指针访问。"
+    ]
+  },
+  {
+    "id": "original-b-plus-tree-04",
+    "version": "1.0.0",
+    "topicId": "b-plus-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 E 建树后，最终根节点的分隔键是什么？",
+    "context": {
+      "kind": "written",
+      "title": "内部节点分裂形成新根",
+      "text": "输入 E [11, 22, 33, 44, 55, 66, 77]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "33"
+      },
+      {
+        "id": "B",
+        "text": "55"
+      },
+      {
+        "id": "C",
+        "text": "66"
+      },
+      {
+        "id": "D",
+        "text": "77"
+      }
+    ],
+    "answer": "B",
+    "explanation": "右半树的叶为 [55, 66] 和 [77]，其中最小键是 55，新根分隔键为 55。",
+    "hints": [
+      "插入 77 后，旧根临时拥有四个叶孩子。",
+      "四个孩子按 2 个一组分成左右两组。",
+      "新根的分隔键取右半树的最小叶键。"
+    ]
+  },
+  {
+    "id": "original-b-plus-tree-05",
+    "version": "1.0.0",
+    "topicId": "b-plus-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 E 建树后查找 60。工作台最终在哪组叶键中进行查找？",
+    "context": {
+      "kind": "written",
+      "title": "落在两个键之间的查询",
+      "text": "输入 E [11, 22, 33, 44, 55, 66, 77]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "55、66"
+      },
+      {
+        "id": "B",
+        "text": "33、44"
+      },
+      {
+        "id": "C",
+        "text": "77"
+      },
+      {
+        "id": "D",
+        "text": "11、22"
+      }
+    ],
+    "answer": "A",
+    "explanation": "60 先走向根的右孩子，再走到保存 55 和 66 的叶，扫完未命中。",
+    "hints": [
+      "先与根分隔键 55 比较。",
+      "进入右半树后，与该内部节点的分隔键 77 比较。",
+      "60 小于 77，选择它的左叶。"
+    ]
+  },
+  {
+    "id": "original-hash-linear-probing-01",
+    "version": "1.0.0",
+    "topicId": "hash-linear-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，按 5、12、19 插入。键 19 最终放入哪个槽？",
+    "context": {
+      "kind": "written",
+      "title": "冲突后从表尾回绕",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "5"
+      },
+      {
+        "id": "C",
+        "text": "6"
+      },
+      {
+        "id": "D",
+        "text": "0"
+      }
+    ],
+    "answer": "D",
+    "explanation": "19 依次探测 5、6、0，前两个槽已占用，在槽 0 放下 19。",
+    "hints": [
+      "三个键的初始槽都是 5。",
+      "5 和 12 依次占据槽 5 和 6。",
+      "槽 6 的下一槽须对容量取模。"
+    ]
+  },
+  {
+    "id": "original-hash-linear-probing-02",
+    "version": "1.0.0",
+    "topicId": "hash-linear-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，按 5、12、19 插入后查询 26。实际探测的槽位依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "失败查询的探测轨迹",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5、6、0"
+      },
+      {
+        "id": "B",
+        "text": "5、6、0、1"
+      },
+      {
+        "id": "C",
+        "text": "5、6、1"
+      },
+      {
+        "id": "D",
+        "text": "5、6、0、1、2"
+      }
+    ],
+    "answer": "B",
+    "explanation": "26 在槽 5、6、0 均未命中，查到首个空槽 1 后返回未找到。",
+    "hints": [
+      "26 的初始槽也是 5。",
+      "按加一取模依次检查。",
+      "统计到首次遇到的空槽，把该槽也计入。"
+    ]
+  },
+  {
+    "id": "original-hash-linear-probing-03",
+    "version": "1.0.0",
+    "topicId": "hash-linear-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，向空表插入 −2。它放入哪个槽？",
+    "context": {
+      "kind": "written",
+      "title": "计算负键的初始槽",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "0"
+      },
+      {
+        "id": "D",
+        "text": "6"
+      }
+    ],
+    "answer": "A",
+    "explanation": "−2 与 5 对 7 同余，所以初始槽为 5，空表中直接放入该槽。",
+    "hints": [
+      "槽号必须落在 0 到 6。",
+      "把负余数换成同余的非负数。",
+      "−2 加上 7 就得到合法槽号。"
+    ]
+  },
+  {
+    "id": "original-hash-linear-probing-04",
+    "version": "1.0.0",
+    "topicId": "hash-linear-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，按 5、12、12 插入后，有多少个已占用槽？",
+    "context": {
+      "kind": "written",
+      "title": "重复键是否再占槽",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "2"
+      },
+      {
+        "id": "D",
+        "text": "4"
+      }
+    ],
+    "answer": "C",
+    "explanation": "5 和 12 分别占据槽 5 和 6。再插入 12 命中已有键，仍只占两个槽。",
+    "hints": [
+      "前两个键哈希槽相同但键不同。",
+      "第二次插入 12 时沿相同的探测顺序。",
+      "探测到已有的 12 后停止插入。"
+    ]
+  },
+  {
+    "id": "original-hash-linear-probing-05",
+    "version": "1.0.0",
+    "topicId": "hash-linear-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 3，按 0、3、6、9 插入。尝试插入 9 时，算法报告表满前探测了几个槽？",
+    "context": {
+      "kind": "written",
+      "title": "表已满时的探测次数",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1 个"
+      },
+      {
+        "id": "B",
+        "text": "3 个"
+      },
+      {
+        "id": "C",
+        "text": "2 个"
+      },
+      {
+        "id": "D",
+        "text": "4 个"
+      }
+    ],
+    "answer": "B",
+    "explanation": "插入 9 时依次探测槽 0、1、2，三个槽均已占用，报告表满。",
+    "hints": [
+      "前三个键把三个槽都填满。",
+      "9 从初始槽 0 开始线性探测。",
+      "一轮覆盖所有槽后停止。"
+    ]
+  },
+  {
+    "id": "original-hash-quadratic-probing-01",
+    "version": "1.0.0",
+    "topicId": "hash-quadratic-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，依次插入 0、7、14。键 14 最终落在哪个槽？",
+    "context": {
+      "kind": "written",
+      "title": "冲突后的平方偏移",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "0"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "3"
+      }
+    ],
+    "answer": "C",
+    "explanation": "14 探测 0、1 时发生冲突，下一候选为 4，因此放入槽 4。",
+    "hints": [
+      "三个键初始槽都为 0。",
+      "探测偏移依次是 0²、1²、2²。",
+      "0 和 7 已占槽 0、1。"
+    ]
+  },
+  {
+    "id": "original-hash-quadratic-probing-02",
+    "version": "1.0.0",
+    "topicId": "hash-quadratic-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，依次插入 0、7、14、21。键 21 实际探测了哪些槽？",
+    "context": {
+      "kind": "written",
+      "title": "平方值超过表长",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0、1、2、3"
+      },
+      {
+        "id": "B",
+        "text": "0、1、4、6"
+      },
+      {
+        "id": "C",
+        "text": "0、1、4、9"
+      },
+      {
+        "id": "D",
+        "text": "0、1、4、2"
+      }
+    ],
+    "answer": "D",
+    "explanation": "槽 0、1、4 已被前三个键占用。第四次探测槽 2，键 21 放在那里。",
+    "hints": [
+      "前三次探测对应偏移 0、1、4。",
+      "第四次尝试的偏移为 3²。",
+      "将 9 对表容量 7 取模。"
+    ]
+  },
+  {
+    "id": "original-hash-quadratic-probing-03",
+    "version": "1.0.0",
+    "topicId": "hash-quadratic-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，依次尝试插入 0、7、14、21、28。插入 28 失败时，表里还剩几个空槽？",
+    "context": {
+      "kind": "written",
+      "title": "还有空槽却探测耗尽",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3 个"
+      },
+      {
+        "id": "B",
+        "text": "0 个"
+      },
+      {
+        "id": "C",
+        "text": "1 个"
+      },
+      {
+        "id": "D",
+        "text": "4 个"
+      }
+    ],
+    "answer": "A",
+    "explanation": "偏移只会到达槽 0、1、4、2。这四槽已经占满，28 探测耗尽，另三个槽仍为空。",
+    "hints": [
+      "这些键的初始槽都是 0。",
+      "列出 i 从 0 到 6 时 i² 对 7 的余数，去掉重复项。",
+      "这条探测序列仅能访问四个不同位置。"
+    ]
+  },
+  {
+    "id": "original-hash-quadratic-probing-04",
+    "version": "1.0.0",
+    "topicId": "hash-quadratic-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，依次插入 0、7 后查找 8。探测到哪个槽时确定未找到？",
+    "context": {
+      "kind": "written",
+      "title": "查找中首次碰到空槽",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "6"
+      }
+    ],
+    "answer": "B",
+    "explanation": "先探测槽 1，发现里面是 7，再探测槽 2，遇空而结束。",
+    "hints": [
+      "8 的初始槽是 1，里面存着 7。",
+      "第一次冲突后，加上 1² 再取模。",
+      "在此槽找不到任何键，搜索结束。"
+    ]
+  },
+  {
+    "id": "original-hash-quadratic-probing-05",
+    "version": "1.0.0",
+    "topicId": "hash-quadratic-probing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把平方探测的容量设为 9。工作台会怎样处理？",
+    "context": {
+      "kind": "written",
+      "title": "工作台要求的容量",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "正常运行，因为 9 是奇数"
+      },
+      {
+        "id": "B",
+        "text": "自动把容量改成 11"
+      },
+      {
+        "id": "C",
+        "text": "自动改用线性探测"
+      },
+      {
+        "id": "D",
+        "text": "提示容量必须是奇素数"
+      }
+    ],
+    "answer": "D",
+    "explanation": "9 可被 3 整除，未满足奇素数条件，因此工作台提示容量无效。",
+    "hints": [
+      "查一下工作台对容量的两个条件。",
+      "9 是奇数，还要检查能否被 3 整除。",
+      "容量会在插入前校验。"
+    ]
+  },
+  {
+    "id": "original-hash-double-hashing-01",
+    "version": "1.0.0",
+    "topicId": "hash-double-hashing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "表容量为 7，按工作台公式计算键 12 的初始槽 h1 和步长 h2，分别是多少？",
+    "context": {
+      "kind": "written",
+      "title": "两个哈希值各是多少",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5、5"
+      },
+      {
+        "id": "B",
+        "text": "5、1"
+      },
+      {
+        "id": "C",
+        "text": "0、5"
+      },
+      {
+        "id": "D",
+        "text": "5、0"
+      }
+    ],
+    "answer": "B",
+    "explanation": "12 mod 7 = 5，12 mod 6 = 0，所以初始槽为 5，步长为 1。",
+    "hints": [
+      "h1 用键对 7 取模。",
+      "h2 用键对 6 取模后加 1。",
+      "12 是 6 的整数倍。"
+    ]
+  },
+  {
+    "id": "original-hash-double-hashing-02",
+    "version": "1.0.0",
+    "topicId": "hash-double-hashing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，依次插入 5、12、19。键 19 实际探测的槽位依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "不同键碰撞后的落点",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5、0"
+      },
+      {
+        "id": "B",
+        "text": "5、6、0"
+      },
+      {
+        "id": "C",
+        "text": "5、2"
+      },
+      {
+        "id": "D",
+        "text": "5、1"
+      }
+    ],
+    "answer": "A",
+    "explanation": "19 的步长为 2。槽 5 已存 5，下一槽 (5 + 2) mod 7 = 0 为空，放入 19。",
+    "hints": [
+      "19 的初始槽是 5。",
+      "它的步长是 1 + (19 mod 6)。",
+      "从槽 5 加上这个步长，再对 7 取模。"
+    ]
+  },
+  {
+    "id": "original-hash-double-hashing-03",
+    "version": "1.0.0",
+    "topicId": "hash-double-hashing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，依次插入 5、12、19 后查找 26。遇到的第一个空槽是哪个？",
+    "context": {
+      "kind": "written",
+      "title": "失败查询走到哪个槽",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "1"
+      },
+      {
+        "id": "D",
+        "text": "6"
+      }
+    ],
+    "answer": "C",
+    "explanation": "在槽 5 比较失败后跳到槽 1，槽 1 为空，工作台结束查询。",
+    "hints": [
+      "26 的初始槽是 5。",
+      "26 mod 6 = 2，故步长为 3。",
+      "第一次冲突后计算 (5 + 3) mod 7。"
+    ]
+  },
+  {
+    "id": "original-hash-double-hashing-04",
+    "version": "1.0.0",
+    "topicId": "hash-double-hashing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "双散列工作台的容量设为 9 时，会得到什么？",
+    "context": {
+      "kind": "written",
+      "title": "容量限制",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "成功运行，因为 9 是奇数"
+      },
+      {
+        "id": "B",
+        "text": "成功运行，因为 9 大于 2"
+      },
+      {
+        "id": "C",
+        "text": "自动把第二哈希步长固定为 1"
+      },
+      {
+        "id": "D",
+        "text": "提示容量必须为素数"
+      }
+    ],
+    "answer": "D",
+    "explanation": "9 不是素数，工作台会提示容量无效。对素数表长，1 到 m−1 的步长都与表长互素。",
+    "hints": [
+      "检查表长是否为素数。",
+      "9 的因数包含 3。",
+      "工作台在建表前检查容量。"
+    ]
+  },
+  {
+    "id": "original-hash-double-hashing-05",
+    "version": "1.0.0",
+    "topicId": "hash-double-hashing",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "容量为 7，已经依次插入 0 到 6。查找不存在的键 7，共探测几次？",
+    "context": {
+      "kind": "written",
+      "title": "满表时的失败查询",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "7 次"
+      },
+      {
+        "id": "B",
+        "text": "1 次"
+      },
+      {
+        "id": "C",
+        "text": "6 次"
+      },
+      {
+        "id": "D",
+        "text": "8 次"
+      }
+    ],
+    "answer": "A",
+    "explanation": "依次探测槽 0、2、4、6、1、3、5，全部不匹配，7 次后返回未找到。",
+    "hints": [
+      "键 7 的初始槽为 0，步长为 2。",
+      "步长 2 与容量 7 互素。",
+      "表满时每个可达槽都要检查一遍。"
+    ]
+  },
+  {
+    "id": "original-hash-chaining-01",
+    "version": "1.0.0",
+    "topicId": "hash-chaining",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 F 建表后，从桶 2 的链头到链尾依次是哪些键？",
+    "context": {
+      "kind": "written",
+      "title": "碰撞键的链中顺序",
+      "text": "输入 F 桶数 5，插入顺序 [12, 7, 2, 7, 4]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2、7、12"
+      },
+      {
+        "id": "B",
+        "text": "12、7、2、7"
+      },
+      {
+        "id": "C",
+        "text": "12、7、2、4"
+      },
+      {
+        "id": "D",
+        "text": "12、7、2"
+      }
+    ],
+    "answer": "D",
+    "explanation": "12、7、2 均落在桶 2，按出现顺序追加。重复的 7 被忽略，4 进入桶 4。",
+    "hints": [
+      "分别计算各键对桶数 5 的余数。",
+      "冲突的新键顺序追加到链尾。",
+      "再次遇到 7 时，它已在链里。"
+    ]
+  },
+  {
+    "id": "original-hash-chaining-02",
+    "version": "1.0.0",
+    "topicId": "hash-chaining",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 F 建表后查找 2。找到它时，链内下标是多少？",
+    "context": {
+      "kind": "written",
+      "title": "链内命中的位置",
+      "text": "输入 F 桶数 5，插入顺序 [12, 7, 2, 7, 4]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "2"
+      },
+      {
+        "id": "C",
+        "text": "1"
+      },
+      {
+        "id": "D",
+        "text": "3"
+      }
+    ],
+    "answer": "B",
+    "explanation": "桶 2 的链为 12、7、2。目标排在第三位，链内下标为 2。",
+    "hints": [
+      "2 的桶号为 2。",
+      "沿桶 2 的链从头比较。",
+      "链头的下标为 0，之后逐一递增。"
+    ]
+  },
+  {
+    "id": "original-hash-chaining-03",
+    "version": "1.0.0",
+    "topicId": "hash-chaining",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 F 建表后查找 17。实际比较了几个链节点？",
+    "context": {
+      "kind": "written",
+      "title": "非空桶的查找失败",
+      "text": "输入 F 桶数 5，插入顺序 [12, 7, 2, 7, 4]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3 个"
+      },
+      {
+        "id": "B",
+        "text": "0 个"
+      },
+      {
+        "id": "C",
+        "text": "1 个"
+      },
+      {
+        "id": "D",
+        "text": "4 个"
+      }
+    ],
+    "answer": "A",
+    "explanation": "依次比较 12、7、2，共 3 次，之后返回未找到。",
+    "hints": [
+      "17 对 5 取模得到桶 2。",
+      "17 与桶 2 中的三个键都不相等。",
+      "链扫描到尾部才报告未找到。"
+    ]
+  },
+  {
+    "id": "original-hash-chaining-04",
+    "version": "1.0.0",
+    "topicId": "hash-chaining",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 F 建表后查找 6。要比较多少个链节点？",
+    "context": {
+      "kind": "written",
+      "title": "空桶的查找失败",
+      "text": "输入 F 桶数 5，插入顺序 [12, 7, 2, 7, 4]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1 个"
+      },
+      {
+        "id": "B",
+        "text": "3 个"
+      },
+      {
+        "id": "C",
+        "text": "0 个"
+      },
+      {
+        "id": "D",
+        "text": "5 个"
+      }
+    ],
+    "answer": "C",
+    "explanation": "桶 1 为空，查询没有执行链节点比较，次数为 0。",
+    "hints": [
+      "6 对 5 取模得到桶 1。",
+      "根据输入 F 判断桶 1 是否有键。",
+      "桶为空时直接返回。"
+    ]
+  },
+  {
+    "id": "original-hash-chaining-05",
+    "version": "1.0.0",
+    "topicId": "hash-chaining",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按输入 F 建表后追加插入 −1。从桶 4 的链头到链尾依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "负键插入已有桶",
+      "text": "输入 F 桶数 5，插入顺序 [12, 7, 2, 7, 4]\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "−1、4"
+      },
+      {
+        "id": "B",
+        "text": "4、−1"
+      },
+      {
+        "id": "C",
+        "text": "−1"
+      },
+      {
+        "id": "D",
+        "text": "4"
+      }
+    ],
+    "answer": "B",
+    "explanation": "桶 4 原有 4。−1 与 4 是不同键，插到链尾，得到 4、−1。",
+    "hints": [
+      "把 −1 的负余数换成 0 到 4 的同余编号。",
+      "−1 与 4 对 5 同余，所以使用桶 4。",
+      "原桶已经有一个键，新键追加在后面。"
+    ]
+  },
+  {
+    "id": "original-avl-tree-01",
+    "version": "1.0.0",
+    "topicId": "avl-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "向空 AVL 树依次插入 42、27、15，最终根键是什么？",
+    "context": {
+      "kind": "written",
+      "title": "左左失衡后的新根",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "27"
+      },
+      {
+        "id": "B",
+        "text": "42"
+      },
+      {
+        "id": "C",
+        "text": "15"
+      },
+      {
+        "id": "D",
+        "text": "没有根"
+      }
+    ],
+    "answer": "A",
+    "explanation": "42 出现 LL 失衡并右旋，27 上升为新根，15 和 42 分别在其左右。",
+    "hints": [
+      "先按二叉排序树规则插入。",
+      "15 落在 42 的左孩子 27 的左侧。",
+      "对原根右旋，原根的左孩子上升。"
+    ]
+  },
+  {
+    "id": "original-avl-tree-02",
+    "version": "1.0.0",
+    "topicId": "avl-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 15、27、42。应怎样旋转才能修复结点 15 的失衡？",
+    "context": {
+      "kind": "written",
+      "title": "右右失衡对应的旋转",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "绕 15 右旋一次"
+      },
+      {
+        "id": "B",
+        "text": "先绕 27 右旋，再绕 15 左旋"
+      },
+      {
+        "id": "C",
+        "text": "绕 15 左旋一次"
+      },
+      {
+        "id": "D",
+        "text": "先绕 27 左旋，再绕 15 右旋"
+      }
+    ],
+    "answer": "C",
+    "explanation": "15 是 RR 失衡，绕 15 单左旋即可，27 上升为根。",
+    "hints": [
+      "三个键沿着右孩子连成一条链。",
+      "新键落在失衡节点的右孩子的右侧。",
+      "让原根的右孩子上升。"
+    ]
+  },
+  {
+    "id": "original-avl-tree-03",
+    "version": "1.0.0",
+    "topicId": "avl-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 42、15、27。修复失衡的两次旋转依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "左后转右时如何双旋",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "绕 42 右旋，再绕 15 左旋"
+      },
+      {
+        "id": "B",
+        "text": "绕 15 左旋，再绕 42 右旋"
+      },
+      {
+        "id": "C",
+        "text": "绕 15 右旋，再绕 42 左旋"
+      },
+      {
+        "id": "D",
+        "text": "绕 42 左旋，再绕 27 右旋"
+      }
+    ],
+    "answer": "B",
+    "explanation": "这是 LR 失衡，先对左孩子 15 左旋，再对 42 右旋，最终 27 上升为根。",
+    "hints": [
+      "路径从 42 先向左到 15，再向右到 27。",
+      "先在较低处处理这段拐弯。",
+      "把 27 旋到 42 的直接左侧，再调整 42。"
+    ]
+  },
+  {
+    "id": "original-avl-tree-04",
+    "version": "1.0.0",
+    "topicId": "avl-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 30、18、50、9。工作台定义平衡因子为左子树高度减右子树高度。最终根的平衡因子是多少？",
+    "context": {
+      "kind": "written",
+      "title": "计算根的平衡因子",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "−1"
+      },
+      {
+        "id": "B",
+        "text": "0"
+      },
+      {
+        "id": "C",
+        "text": "2"
+      },
+      {
+        "id": "D",
+        "text": "1"
+      }
+    ],
+    "answer": "D",
+    "explanation": "30 的左、右子树高度分别为 2 和 1，平衡因子是 2 − 1 = 1，无须旋转。",
+    "hints": [
+      "先看 30 两侧有哪些节点。",
+      "左子树有一条从 18 到 9 的边，右子树只有 50。",
+      "两侧的高度相差一层。"
+    ]
+  },
+  {
+    "id": "original-avl-tree-05",
+    "version": "1.0.0",
+    "topicId": "avl-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 30、18、50、9、24，再查找 23。到达空链接前最后比较的键是什么？",
+    "context": {
+      "kind": "written",
+      "title": "建树后查找未命中",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "18"
+      },
+      {
+        "id": "B",
+        "text": "9"
+      },
+      {
+        "id": "C",
+        "text": "24"
+      },
+      {
+        "id": "D",
+        "text": "50"
+      }
+    ],
+    "answer": "C",
+    "explanation": "比较路径为 30→18→24，之后到达空链接，因此最后比较到 24。",
+    "hints": [
+      "23 小于 30，先向左。",
+      "23 大于 18，再向右。",
+      "23 小于 24，而 24 还没有左孩子。"
+    ]
+  },
+  {
+    "id": "original-red-black-tree-01",
+    "version": "1.0.0",
+    "topicId": "red-black-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "空红黑树插入键 26，修复全部完成后，根节点是什么颜色？",
+    "context": {
+      "kind": "written",
+      "title": "第一次插入后的根颜色",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "红色"
+      },
+      {
+        "id": "B",
+        "text": "黑色"
+      },
+      {
+        "id": "C",
+        "text": "取决于左右孩子"
+      },
+      {
+        "id": "D",
+        "text": "根节点被移除"
+      }
+    ],
+    "answer": "B",
+    "explanation": "26 初始以红节点挂到根位置，修复结束时根被染成黑色。",
+    "hints": [
+      "新节点初始被染成红色。",
+      "它是树里唯一的节点，也是根。",
+      "结束一次插入前会强制把根染黑。"
+    ]
+  },
+  {
+    "id": "original-red-black-tree-02",
+    "version": "1.0.0",
+    "topicId": "red-black-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 32、14、49、8。最后一次插入修复后，节点 14 和 49 分别是什么颜色？",
+    "context": {
+      "kind": "written",
+      "title": "红叔节点的重新着色",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "红、红"
+      },
+      {
+        "id": "B",
+        "text": "黑、红"
+      },
+      {
+        "id": "C",
+        "text": "红、黑"
+      },
+      {
+        "id": "D",
+        "text": "黑、黑"
+      }
+    ],
+    "answer": "D",
+    "explanation": "插入 8 后出现红父、红叔的情形，14 和 49 均染黑。随后把根 32 恢复为黑色。",
+    "hints": [
+      "8 的父节点是 14。",
+      "它的叔节点是 49，插入 8 前为红色。",
+      "父和叔同为红时，两者都改成黑色。"
+    ]
+  },
+  {
+    "id": "original-red-black-tree-03",
+    "version": "1.0.0",
+    "topicId": "red-black-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 40、15、25，最终根键是什么？",
+    "context": {
+      "kind": "written",
+      "title": "内侧插入后谁成为根",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "25"
+      },
+      {
+        "id": "B",
+        "text": "40"
+      },
+      {
+        "id": "C",
+        "text": "15"
+      },
+      {
+        "id": "D",
+        "text": "树仍为空"
+      }
+    ],
+    "answer": "A",
+    "explanation": "先绕 15 左旋，让 25 上升为 40 的左孩子，再绕 40 右旋。25 成为根并染黑。",
+    "hints": [
+      "25 是 15 的右孩子，位于 40 的左子树。",
+      "先绕 15 旋转，把内侧节点转为外侧情形。",
+      "再围绕原祖父 40 旋转。"
+    ]
+  },
+  {
+    "id": "original-red-black-tree-04",
+    "version": "1.0.0",
+    "topicId": "red-black-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 12、23、35。修复结束后，键 12 和 35 分别是什么颜色？",
+    "context": {
+      "kind": "written",
+      "title": "右侧外旋后的孩子颜色",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "黑、黑"
+      },
+      {
+        "id": "B",
+        "text": "黑、红"
+      },
+      {
+        "id": "C",
+        "text": "红、红"
+      },
+      {
+        "id": "D",
+        "text": "红、黑"
+      }
+    ],
+    "answer": "C",
+    "explanation": "最后 23 为黑根，左孩子 12 和右孩子 35 都是红色。",
+    "hints": [
+      "形成右侧外侧情形，原父节点为 23。",
+      "绕 12 左旋时，让 23 上升并染黑。",
+      "原祖父 12 染红，新节点 35 原本就是红色。"
+    ]
+  },
+  {
+    "id": "original-red-black-tree-05",
+    "version": "1.0.0",
+    "topicId": "red-black-tree",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "依次插入 12、0、18，再查找 0。工作台记录的结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "查找到键 0",
+      "text": "数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "未找到，结果为空"
+      },
+      {
+        "id": "B",
+        "text": "找到键 12"
+      },
+      {
+        "id": "C",
+        "text": "找到键 18"
+      },
+      {
+        "id": "D",
+        "text": "找到键 0"
+      }
+    ],
+    "answer": "D",
+    "explanation": "0 小于 12，位于根的左孩子。查询到这个节点后返回找到键 0。",
+    "hints": [
+      "键 0 是有效整数。",
+      "比较 0 与根 12 后向左。",
+      "相等时按实际键值记录命中。"
+    ]
+  },
+  {
+    "id": "original-union-find-01",
+    "version": "1.0.0",
+    "topicId": "union-find",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "从输入 G 的初始元素出发，完成三次合并后，集合数是多少？",
+    "context": {
+      "kind": "written",
+      "title": "有效合并后的集合数",
+      "text": "输入 G 元素 A B C D E，依次执行 union(A, B)、union(C, D)、union(A, C)\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "5"
+      },
+      {
+        "id": "D",
+        "text": "2"
+      }
+    ],
+    "answer": "D",
+    "explanation": "三次合并都连接不同集合，集合数从 5 降到 2，分别是 {A, B, C, D} 和 {E}。",
+    "hints": [
+      "初始每个元素各成一组。",
+      "只有两端属于不同集合时，合并才让集合数减 1。",
+      "逐个检查前三次操作的两端是否已同组。"
+    ]
+  },
+  {
+    "id": "original-union-find-02",
+    "version": "1.0.0",
+    "topicId": "union-find",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "完成输入 G 的三次合并后，立刻执行 find(D)。工作台记录的压缩前路径是什么？",
+    "context": {
+      "kind": "written",
+      "title": "压缩前实际走过的路径",
+      "text": "输入 G 元素 A B C D E，依次执行 union(A, B)、union(C, D)、union(A, C)\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "D→A"
+      },
+      {
+        "id": "B",
+        "text": "D→B→A"
+      },
+      {
+        "id": "C",
+        "text": "D→C→A"
+      },
+      {
+        "id": "D",
+        "text": "D→C"
+      }
+    ],
+    "answer": "C",
+    "explanation": "第三次合并让 C 指向 A，D 此前仍指向 C，因此 find(D) 沿 D→C→A 找到根。",
+    "hints": [
+      "第二次合并把 D 挂到 C 下。",
+      "第三次合并时 A 和 C 的秩相同。",
+      "同秩时第二个参数所在的根挂到第一个参数所在的根下。"
+    ]
+  },
+  {
+    "id": "original-union-find-03",
+    "version": "1.0.0",
+    "topicId": "union-find",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "完成输入 G 后执行 find(D)。执行完毕时 D 的直接父节点是谁？",
+    "context": {
+      "kind": "written",
+      "title": "压缩后的直接父节点",
+      "text": "输入 G 元素 A B C D E，依次执行 union(A, B)、union(C, D)、union(A, C)\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "A"
+      },
+      {
+        "id": "B",
+        "text": "C"
+      },
+      {
+        "id": "C",
+        "text": "B"
+      },
+      {
+        "id": "D",
+        "text": "D"
+      }
+    ],
+    "answer": "A",
+    "explanation": "find(D) 找到根 A，回溯时直接把 D 的父节点改为 A。",
+    "hints": [
+      "先沿 D 的父节点指针找到集合的根。",
+      "工作台采用路径压缩。",
+      "压缩会让查找路径上的节点直接指向根。"
+    ]
+  },
+  {
+    "id": "original-union-find-04",
+    "version": "1.0.0",
+    "topicId": "union-find",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "完成输入 G 后再执行 union(E, B)。E 的直接父节点变成谁？",
+    "context": {
+      "kind": "written",
+      "title": "按秩合并连接到哪个节点",
+      "text": "输入 G 元素 A B C D E，依次执行 union(A, B)、union(C, D)、union(A, C)\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "B"
+      },
+      {
+        "id": "B",
+        "text": "A"
+      },
+      {
+        "id": "C",
+        "text": "C"
+      },
+      {
+        "id": "D",
+        "text": "E"
+      }
+    ],
+    "answer": "B",
+    "explanation": "A 的秩为 2，E 的秩为 0。把 E 挂在根 A 下，即使传入的第二个参数是 B。",
+    "hints": [
+      "合并前要找两个参数各自所在集合的根。",
+      "B 的集合根为 A，E 的集合根为 E。",
+      "较低秩的根挂到较高秩的根下。"
+    ]
+  },
+  {
+    "id": "original-union-find-05",
+    "version": "1.0.0",
+    "topicId": "union-find",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "完成输入 G 后依次执行 union(B, D)、union(A, Z)。操作结束时，集合数与记录的失败操作数分别是多少？",
+    "context": {
+      "kind": "written",
+      "title": "重复合并与未知元素",
+      "text": "输入 G 元素 A B C D E，依次执行 union(A, B)、union(C, D)、union(A, C)\n\n数组、块、哈希槽及链内下标从 0 开始。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2、1"
+      },
+      {
+        "id": "B",
+        "text": "1、1"
+      },
+      {
+        "id": "C",
+        "text": "2、2"
+      },
+      {
+        "id": "D",
+        "text": "1、0"
+      }
+    ],
+    "answer": "A",
+    "explanation": "第一次操作发现根相同，集合数仍为 2。第二次操作引用未知元素 Z，记录一项失败，集合数仍为 2。",
+    "hints": [
+      "B 和 D 已属于同一集合。",
+      "同组的合并无需修改集合数，工作台将它视为正常操作。",
+      "Z 不在元素列表中，该操作才记为失败。"
+    ]
+  }
+]

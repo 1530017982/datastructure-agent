@@ -504,6 +504,7 @@
 .f-kmp-next { padding-top: 10px; }
 .f-kmp-next > .f-string-match-label { padding-right: 8px; }
 @media (prefers-reduced-motion: no-preference) {
+  .f-string-match-track.is-following { scroll-behavior: smooth; }
   .f-string-match-pattern.is-sliding { transition: transform 240ms ease-out; }
 }
 .f-sequence-animation { --f-sequence-row-height: 112px; display: grid; gap: 14px; }

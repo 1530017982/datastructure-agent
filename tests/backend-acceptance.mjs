@@ -17,6 +17,7 @@ const json = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'
 const engine = await import(pathToFileURL(resolve(root, 'shared/algorithms/binarySearch.js')));
 const schema = await json('shared/schemas/step.schema.json');
 const questions = await json('content/exercises/binary-search.json');
+const chapterQuestions = (await Promise.all(Array.from({length:8},(_,i)=>json(`content/exercises/chapter-${i+1}.json`)))).flat();
 const oracles = await json('content/exercises/binary-search-oracle.json');
 const results = [];
 const stringify = value => JSON.stringify(value);
@@ -214,15 +215,46 @@ try {
   });
   await check('题目ID/题面/题型/选项与06一致且不泄露答案', async () => {
     const value=await req('/api/exercises?topicId=binary-search'); assert.equal(value.status,200);
-    assert.deepEqual(value.data.exercises.map(q=>q.id),questions.map(q=>q.id));
+    const expected=[...questions,...chapterQuestions.filter(q=>q.topicId==='binary-search')];
+    assert.deepEqual(value.data.exercises.map(q=>q.id),expected.map(q=>q.id));
     value.data.exercises.forEach((q,i)=>{
-      for(const key of ['topicId','type','prompt','context','options']) assert.deepEqual(q[key],questions[i][key]);
+      for(const key of ['topicId','type','prompt','context','options']) assert.deepEqual(q[key],expected[i][key]);
       for(const key of ['answer','correctAnswer','explanation','hints','review']) assert.ok(!Object.hasOwn(q,key));
     });
   });
   await check('公开题目保留题库版本以保存学习记录', async () => {
     const value=await req('/api/exercises?topicId=binary-search');
-    value.data.exercises.forEach((q,i)=>assert.equal(q.version,questions[i].version,`${q.id}缺失version`));
+    assert.deepEqual(value.data.exercises.slice(0,questions.length).map(q=>q.version),questions.map(q=>q.version));
+  });
+  await check('310 道题公开目录、章节自拟题判分与全部三级提示', async () => {
+    const response=await req('/api/exercises?topicId=all');
+    assert.equal(response.status,200);
+    const catalog=new Map(response.data.exercises.map(q=>[q.id,q]));
+    assert.equal(response.data.exercises.length,310);
+    assert.equal(catalog.size,310);
+    assert.equal(chapterQuestions.length,290);
+    const counts=new Map();
+    for(const q of chapterQuestions){
+      const {id,version,topicId,type,prompt,context,options}=q;
+      assert.deepEqual(catalog.get(id),{id,version,topicId,type,prompt,context,options});
+      assert.equal(q.sourceType,'original');
+      counts.set(topicId,(counts.get(topicId)??0)+1);
+      const submit=async(answer,hintLevel)=>{
+        const result=await req('/api/exercises/check',{exerciseId:id,exerciseVersion:version,answer,hintLevel});
+        assert.equal(result.status,200,id);
+        return result.data;
+      };
+      assert.deepEqual(await submit(q.answer,1),{correct:true},id);
+      const wrong=q.options.find(option=>option.id!==q.answer).id;
+      for(const level of [1,2]) assert.deepEqual(await submit(wrong,level),{correct:false,hint:q.hints[level-1]},id);
+      assert.deepEqual(await submit(wrong,3),{
+        correct:false,correctAnswer:q.answer,explanation:`提示 3：${q.hints[2]}\n\n解析：${q.explanation}`
+      },id);
+    }
+    assert.equal(counts.size,58);
+    assert.ok([...counts.values()].every(count=>count===5));
+    const topic=await req('/api/exercises?topicId=union-find');
+    assert.deepEqual(topic.data.exercises.map(q=>q.id),chapterQuestions.filter(q=>q.topicId==='union-find').map(q=>q.id));
   });
   await check('全部10题正确答案确定判分', async () => {
     for(const q of questions){const value=await req('/api/exercises/check',{exerciseId:q.id,answer:q.answer,hintLevel:1});assert.equal(value.status,200);assert.equal(value.data.correct,true,q.id);}

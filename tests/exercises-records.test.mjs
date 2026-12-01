@@ -27,6 +27,21 @@ test('reload, progressive hints on one attempt, and immutable snapshots',()=>{
  assert.equal(store.list().length,1);assert.deepEqual(make(s).list()[0].hintsUsed,[1,2,3]);
  const copy=store.list();copy[0].question.prompt='changed';assert.equal(store.list()[0].question.prompt,q.prompt);
 });
+test('written question snapshot and third hint survive alongside legacy records',async()=>{
+ const [source]=JSON.parse(await readFile(new URL('../content/exercises/chapter-6.json',import.meta.url),'utf8'));
+ const question=publicQuestion(source);
+ const s=storage(),store=make(s);wrong(store);
+ const answer=question.options.find(option=>option.id!==source.answer).id;
+ const attempt=store.addAttempt({question,answer,correct:false,feedback:{correct:false,hint:source.hints[0]}});
+ store.addHint(attempt.id,2,{correct:false,hint:source.hints[1]});
+ const feedback={correct:false,correctAnswer:source.answer,explanation:source.hints[2]+'\n\n'+source.explanation};
+ store.addHint(attempt.id,3,feedback);
+ const records=make(s).list();
+ assert.equal(records.length,2);
+ assert.deepEqual(records[1].question,question);
+ assert.match(records[1].question.context.text,/顶点顺序 A B C D E F G/);
+ assert.deepEqual(records[1].feedbackByLevel[3],feedback);
+});
 test('progress uses current versions and latest answer; history stays reviewable',()=>{
  const store=make(storage());store.addAttempt({question:q,answer:3,correct:true,feedback:{correct:true}});
  assert.equal(learningSummary(store.list(),[q]).solved,1);wrong(store);

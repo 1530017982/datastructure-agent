@@ -1,0 +1,762 @@
+[
+  {
+    "id": "original-bracket-matching-01",
+    "version": "1.0.0",
+    "topicId": "bracket-matching",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "忽略字母和运算符，只检查 ()、[] 和 {}。下面哪个字符串的括号全部匹配？",
+    "context": {
+      "kind": "written",
+      "title": "夹杂普通字符时的匹配",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[a+(b*c])"
+      },
+      {
+        "id": "B",
+        "text": "[a+(b*c)]"
+      },
+      {
+        "id": "C",
+        "text": "[a+(b*c)"
+      },
+      {
+        "id": "D",
+        "text": "a+(b*c)]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "[a+(b*c)] 的括号序列为 [()]，圆括号先闭合，方括号随后闭合。",
+    "hints": [
+      "只保留括号字符，再从左向右扫描。",
+      "每个右括号都要匹配栈顶的左括号。",
+      "找到先闭合圆括号、再闭合方括号，且最后栈为空的选项。"
+    ]
+  },
+  {
+    "id": "original-bracket-matching-02",
+    "version": "1.0.0",
+    "topicId": "bracket-matching",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 ([)] 做括号匹配。算法首次判定失败时，当前字符的下标是多少？",
+    "context": {
+      "kind": "written",
+      "title": "首次错配",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "0"
+      },
+      {
+        "id": "B",
+        "text": "1"
+      },
+      {
+        "id": "C",
+        "text": "3"
+      },
+      {
+        "id": "D",
+        "text": "2"
+      }
+    ],
+    "answer": "D",
+    "explanation": "扫描到下标 2 的 ) 时，栈顶是 [，此处首次错配。",
+    "hints": [
+      "下标从 0 开始，先标记四个字符的位置。",
+      "前两个字符都是左括号，按顺序入栈。",
+      "读到第一个右括号时，检查它是否能与栈顶 [ 配对。"
+    ]
+  },
+  {
+    "id": "original-bracket-matching-03",
+    "version": "1.0.0",
+    "topicId": "bracket-matching",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "扫描 ab]c 时，算法在读到 ] 的位置报告哪种情况？",
+    "context": {
+      "kind": "written",
+      "title": "空栈遇到右括号",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "栈为空，遇到多余的右括号"
+      },
+      {
+        "id": "B",
+        "text": "栈顶是 (，括号类型错配"
+      },
+      {
+        "id": "C",
+        "text": "读完字符串后遗留一个左括号"
+      },
+      {
+        "id": "D",
+        "text": "成功弹出一个左方括号"
+      }
+    ],
+    "answer": "A",
+    "explanation": "字母 a 和 b 被跳过，读到 ] 时栈仍为空，因此是多余的右括号。",
+    "hints": [
+      "先判断 a 和 b 是否入栈。",
+      "普通字符会跳过，入栈的只有左括号。",
+      "核对读到 ] 时是否存在可以弹出的左括号。"
+    ]
+  },
+  {
+    "id": "original-bracket-matching-04",
+    "version": "1.0.0",
+    "topicId": "bracket-matching",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "扫描 (m+[n] 的全部字符后，栈中留下了哪个左括号？",
+    "context": {
+      "kind": "written",
+      "title": "输入结束后的栈",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "["
+      },
+      {
+        "id": "B",
+        "text": "{"
+      },
+      {
+        "id": "C",
+        "text": "("
+      },
+      {
+        "id": "D",
+        "text": "栈已为空"
+      }
+    ],
+    "answer": "C",
+    "explanation": "最后的 ] 使 [ 出栈，最外层的 ( 缺少对应的右括号。",
+    "hints": [
+      "每遇到一个左括号就记录到栈中。",
+      "最后的 ] 只与栈顶的 [ 配对。",
+      "弹出 [ 后，再看栈底还剩哪一个括号。"
+    ]
+  },
+  {
+    "id": "original-bracket-matching-05",
+    "version": "1.0.0",
+    "topicId": "bracket-matching",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "对 {[()()]} 做括号匹配。只统计栈中同一时刻保存的左括号，栈至少需要容纳几个元素？",
+    "context": {
+      "kind": "written",
+      "title": "最大栈深",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "4"
+      },
+      {
+        "id": "D",
+        "text": "5"
+      }
+    ],
+    "answer": "B",
+    "explanation": "处理内层圆括号时，栈中同时有 {、[ 和 (，最大深度为 3。",
+    "hints": [
+      "记录每次遇到左括号入栈、右括号出栈后的长度。",
+      "最外面的 { 和 [ 在处理两个圆括号对时都留在栈底。",
+      "两个圆括号对依次处理，栈中最多同时保留它们当中的一个左括号。"
+    ]
+  },
+  {
+    "id": "original-infix-to-postfix-01",
+    "version": "1.0.0",
+    "topicId": "infix-to-postfix",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把中缀表达式 3+4*2 转为后缀表达式。哪个结果正确？",
+    "context": {
+      "kind": "written",
+      "title": "乘法优先",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3 4 + 2 *"
+      },
+      {
+        "id": "B",
+        "text": "3 4 * 2 +"
+      },
+      {
+        "id": "C",
+        "text": "3 2 4 + *"
+      },
+      {
+        "id": "D",
+        "text": "3 4 2 * +"
+      }
+    ],
+    "answer": "D",
+    "explanation": "乘法先进行，后缀序列先写 4 2 *，最后输出加号。",
+    "hints": [
+      "先确定两个运算符的优先级。",
+      "后缀表达式把运算符放在参与运算的两个操作数后面。",
+      "先写出 4*2 的后缀片段，再和 3 做加法。"
+    ]
+  },
+  {
+    "id": "original-infix-to-postfix-02",
+    "version": "1.0.0",
+    "topicId": "infix-to-postfix",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把 (3+4)*2 转为后缀表达式。哪个结果正确？",
+    "context": {
+      "kind": "written",
+      "title": "括号改变顺序",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3 4 2 * +"
+      },
+      {
+        "id": "B",
+        "text": "3 4 * 2 +"
+      },
+      {
+        "id": "C",
+        "text": "3 4 + 2 *"
+      },
+      {
+        "id": "D",
+        "text": "3 2 * 4 +"
+      }
+    ],
+    "answer": "C",
+    "explanation": "先输出括号内的 3 4 +，再输出乘法右操作数 2 和乘号。",
+    "hints": [
+      "标出必须先计算的括号内部分。",
+      "遇到 ) 时，先输出括号里的加号。",
+      "把 3 4 + 当作乘法的左操作数，再接上 2 *。"
+    ]
+  },
+  {
+    "id": "original-infix-to-postfix-03",
+    "version": "1.0.0",
+    "topicId": "infix-to-postfix",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把 8-3-2 转为后缀表达式。按减法从左向右结合，结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "同级运算左结合",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "8 3 - 2 -"
+      },
+      {
+        "id": "B",
+        "text": "8 3 2 - -"
+      },
+      {
+        "id": "C",
+        "text": "8 2 - 3 -"
+      },
+      {
+        "id": "D",
+        "text": "8 3 2 - +"
+      }
+    ],
+    "answer": "A",
+    "explanation": "表达式按 (8-3)-2 处理，所以第一个减号在操作数 2 之前输出。",
+    "hints": [
+      "两个减号的优先级相同。",
+      "从左向右结合时，先得到 8-3。",
+      "读到第二个减号时，前一个减号已经可以输出。"
+    ]
+  },
+  {
+    "id": "original-infix-to-postfix-04",
+    "version": "1.0.0",
+    "topicId": "infix-to-postfix",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "把 12/(2+4) 转为后缀表达式，操作数与运算符之间用空格分隔。哪个结果正确？",
+    "context": {
+      "kind": "written",
+      "title": "多位数与除号",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "1 2 2 4 + /"
+      },
+      {
+        "id": "B",
+        "text": "12 2 4 + /"
+      },
+      {
+        "id": "C",
+        "text": "12 2 / 4 +"
+      },
+      {
+        "id": "D",
+        "text": "2 4 + 12 /"
+      }
+    ],
+    "answer": "B",
+    "explanation": "多位数 12 作为一个词元输出，括号内加法处理完毕后，除号在最后输出。",
+    "hints": [
+      "连续的数字 12 是一个操作数。",
+      "括号内加法先计算。",
+      "除法的左操作数是 12，右操作数是 2 4 + 的结果。"
+    ]
+  },
+  {
+    "id": "original-infix-to-postfix-05",
+    "version": "1.0.0",
+    "topicId": "infix-to-postfix",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "扫描 6+2*3-1。减号已经入栈、数字 1 尚未读入时，当前的后缀输出序列是什么？",
+    "context": {
+      "kind": "written",
+      "title": "处理减号后的输出",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "6 2 3"
+      },
+      {
+        "id": "B",
+        "text": "6 2 3 *"
+      },
+      {
+        "id": "C",
+        "text": "6 2 3 * +"
+      },
+      {
+        "id": "D",
+        "text": "6 2 3 * + -"
+      }
+    ],
+    "answer": "C",
+    "explanation": "乘号优先级较高，加号与当前减号同级，两者依次输出。当前减号留在栈里等待右操作数。",
+    "hints": [
+      "在读到减号前写出输出序列和运算符栈。",
+      "当前减号会使优先级更高或相同的栈顶运算符依次出栈。",
+      "先弹 *，再弹 +，然后只把 - 放到栈里。"
+    ]
+  },
+  {
+    "id": "original-expression-evaluation-01",
+    "version": "1.0.0",
+    "topicId": "expression-evaluation",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "工作台以中缀模式计算 9-2*3。最后返回的值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "中缀求值",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "3"
+      },
+      {
+        "id": "B",
+        "text": "21"
+      },
+      {
+        "id": "C",
+        "text": "-3"
+      },
+      {
+        "id": "D",
+        "text": "15"
+      }
+    ],
+    "answer": "A",
+    "explanation": "乘法先算得 6，再计算 9-6 = 3。",
+    "hints": [
+      "先比较减法和乘法的优先级。",
+      "乘法算出 2*3 = 6。",
+      "用原来减号左边的 9 减去乘法结果。"
+    ]
+  },
+  {
+    "id": "original-expression-evaluation-02",
+    "version": "1.0.0",
+    "topicId": "expression-evaluation",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "工作台以后缀模式计算 12 4 2 / -。求值结束时，栈中唯一的值是多少？",
+    "context": {
+      "kind": "written",
+      "title": "后缀求值",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4"
+      },
+      {
+        "id": "B",
+        "text": "-10"
+      },
+      {
+        "id": "C",
+        "text": "5"
+      },
+      {
+        "id": "D",
+        "text": "10"
+      }
+    ],
+    "answer": "D",
+    "explanation": "先计算 4/2 = 2，再计算 12-2 = 10。",
+    "hints": [
+      "从左向右读，先把三个操作数依次入栈。",
+      "遇到 / 时先弹出 2，再弹出 4，计算 4/2。",
+      "除法结果压回栈后，再计算 12 减去这个结果。"
+    ]
+  },
+  {
+    "id": "original-expression-evaluation-03",
+    "version": "1.0.0",
+    "topicId": "expression-evaluation",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "按工作台的求值约定，除法保留小数。中缀表达式 (2-9)/2 的结果是什么？",
+    "context": {
+      "kind": "written",
+      "title": "非整除的结果",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "-3"
+      },
+      {
+        "id": "B",
+        "text": "-3.5"
+      },
+      {
+        "id": "C",
+        "text": "3.5"
+      },
+      {
+        "id": "D",
+        "text": "-4"
+      }
+    ],
+    "answer": "B",
+    "explanation": "括号内结果为 -7，工作台使用实数除法，故 -7/2 = -3.5。",
+    "hints": [
+      "括号内先进行减法。",
+      "减法结果为 -7，它是除法的左操作数。",
+      "用 -7 除以 2，保留所得的小数。"
+    ]
+  },
+  {
+    "id": "original-expression-evaluation-04",
+    "version": "1.0.0",
+    "topicId": "expression-evaluation",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "求值后缀表达式 14 6 - 时，读到减号后，第一个弹出的值、第二个弹出的值以及计算结果依次是什么？",
+    "context": {
+      "kind": "written",
+      "title": "弹栈与操作数顺序",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "14、6、8"
+      },
+      {
+        "id": "B",
+        "text": "6、14、-8"
+      },
+      {
+        "id": "C",
+        "text": "6、14、8"
+      },
+      {
+        "id": "D",
+        "text": "14、6、-8"
+      }
+    ],
+    "answer": "C",
+    "explanation": "先弹出 6 作为右操作数，再弹出 14 作为左操作数，计算 14-6 = 8。",
+    "hints": [
+      "先入栈 14，后入栈 6。",
+      "栈顶先出，第一次弹出的值作为右操作数。",
+      "用第二次弹出的值减去第一次弹出的值。"
+    ]
+  },
+  {
+    "id": "original-expression-evaluation-05",
+    "version": "1.0.0",
+    "topicId": "expression-evaluation",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "工作台以中缀模式计算 5/(4-4)。最后应报告什么？",
+    "context": {
+      "kind": "written",
+      "title": "除数为零",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "返回 0"
+      },
+      {
+        "id": "B",
+        "text": "返回 5"
+      },
+      {
+        "id": "C",
+        "text": "返回正无穷"
+      },
+      {
+        "id": "D",
+        "text": "除数为零，求值失败"
+      }
+    ],
+    "answer": "D",
+    "explanation": "4-4 得到 0，除法因此触发除数为零的错误。",
+    "hints": [
+      "先处理括号里的减法。",
+      "括号的结果出现在除号右边。",
+      "工作台会检查右操作数是否等于零。"
+    ]
+  },
+  {
+    "id": "original-sparse-matrix-transpose-01",
+    "version": "1.0.0",
+    "topicId": "sparse-matrix-transpose",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "一个 2 × 4 矩阵的唯一非零项为三元组 (1, 3, -7)。转置后，矩阵形状和三元组分别是什么？",
+    "context": {
+      "kind": "written",
+      "title": "矩阵形状和坐标",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "4 × 2，(3, 1, -7)"
+      },
+      {
+        "id": "B",
+        "text": "2 × 4，(3, 1, -7)"
+      },
+      {
+        "id": "C",
+        "text": "4 × 2，(1, 3, -7)"
+      },
+      {
+        "id": "D",
+        "text": "4 × 2，(3, 1, 7)"
+      }
+    ],
+    "answer": "A",
+    "explanation": "行列数 2 × 4 交换为 4 × 2，坐标 (1, 3) 交换为 (3, 1)，元素值仍为 -7。",
+    "hints": [
+      "把原矩阵的行、列分别转到哪一维？",
+      "矩阵总行列数和元素行列下标都要交换。",
+      "元素值 -7 原样写入。"
+    ]
+  },
+  {
+    "id": "original-sparse-matrix-transpose-02",
+    "version": "1.0.0",
+    "topicId": "sparse-matrix-transpose",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "一个 2 × 4 矩阵的非零三元组为 (0, 2, 5)、(0, 3, 2)、(1, 0, 4)、(1, 2, -7)。统计原矩阵第 0 至第 3 列的非零项数，num 是什么？",
+    "context": {
+      "kind": "written",
+      "title": "按原列计数",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[0, 1, 2, 1]"
+      },
+      {
+        "id": "B",
+        "text": "[2, 0, 1, 1]"
+      },
+      {
+        "id": "C",
+        "text": "[1, 0, 2, 1]"
+      },
+      {
+        "id": "D",
+        "text": "[1, 1, 1, 1]"
+      }
+    ],
+    "answer": "C",
+    "explanation": "第 0 列和第 3 列各有 1 项，第 2 列有 2 项，第 1 列为空。",
+    "hints": [
+      "读取每个三元组的第二个数字。",
+      "列下标依次出现 2、3、0、2。",
+      "给每列单独计数，第 1 列没有三元组。"
+    ]
+  },
+  {
+    "id": "original-sparse-matrix-transpose-03",
+    "version": "1.0.0",
+    "topicId": "sparse-matrix-transpose",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "原矩阵各列非零项数为 num = [2, 0, 1, 2]。写出快速转置的初始 cpos，即第 0 至第 3 列各自在输出三元组表中的写入起始下标。",
+    "context": {
+      "kind": "written",
+      "title": "按列计算起始下标",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "[2, 2, 3, 5]"
+      },
+      {
+        "id": "B",
+        "text": "[0, 2, 2, 3]"
+      },
+      {
+        "id": "C",
+        "text": "[0, 2, 3, 5]"
+      },
+      {
+        "id": "D",
+        "text": "[0, 1, 2, 3]"
+      }
+    ],
+    "answer": "B",
+    "explanation": "依次计算得到 0、2、2+0、2+0+1，故初始 cpos 为 [0, 2, 2, 3]。",
+    "hints": [
+      "输出数组第一个合法下标是 0。",
+      "当前列的起始下标等于之前所有列的非零项数之和。",
+      "第 1 列的计数为 0，所以第 2 列与第 1 列的起始下标相同。"
+    ]
+  },
+  {
+    "id": "original-sparse-matrix-transpose-04",
+    "version": "1.0.0",
+    "topicId": "sparse-matrix-transpose",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "一个 3 × 3 矩阵的非零三元组为 (1, 2, 4)、(0, 1, 9)、(0, 2, -3)。按工作台算法处理，写入原第 2 列的第二项时，输出下标是多少？该项写入后，cpos[2] 变为多少？",
+    "context": {
+      "kind": "written",
+      "title": "同列连续写入",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "输出下标 1，cpos[2] = 2"
+      },
+      {
+        "id": "B",
+        "text": "输出下标 2，cpos[2] = 2"
+      },
+      {
+        "id": "C",
+        "text": "输出下标 3，cpos[2] = 4"
+      },
+      {
+        "id": "D",
+        "text": "输出下标 2，cpos[2] = 3"
+      }
+    ],
+    "answer": "D",
+    "explanation": "原第 2 列的两项依次写到输出下标 1 和 2。第二次写入后，该列游标递增到 3。",
+    "hints": [
+      "先数原第 2 列前面各列一共占了几个位置。",
+      "原第 1 列有 1 项，所以原第 2 列的起点为 1。",
+      "同一列写完一项后游标加 1，第二项使用更新后的游标。"
+    ]
+  },
+  {
+    "id": "original-sparse-matrix-transpose-05",
+    "version": "1.0.0",
+    "topicId": "sparse-matrix-transpose",
+    "type": "choice",
+    "sourceType": "original",
+    "prompt": "一个 2 × 5 矩阵没有非零项，三元组表为 []。快速转置后，矩阵形状与三元组表是什么？",
+    "context": {
+      "kind": "written",
+      "title": "全零矩阵转置",
+      "text": "字符、矩阵行列和三元组表下标从 0 开始。三元组按 (行, 列, 值) 写。后缀表达式的数字与运算符用空格分隔，工作台求值时除法保留小数。"
+    },
+    "options": [
+      {
+        "id": "A",
+        "text": "5 × 2，[]"
+      },
+      {
+        "id": "B",
+        "text": "2 × 5，[]"
+      },
+      {
+        "id": "C",
+        "text": "0 × 0，[]"
+      },
+      {
+        "id": "D",
+        "text": "5 × 2，[(0, 0, 0)]"
+      }
+    ],
+    "answer": "A",
+    "explanation": "转置交换形状中的行数和列数，得到 5 × 2。矩阵没有非零项，输出三元组表仍为空。",
+    "hints": [
+      "矩阵的形状来自给定的行数和列数。",
+      "全零矩阵的三元组表为空。",
+      "只需交换给定的行列数，三元组表仍为空。"
+    ]
+  }
+]
