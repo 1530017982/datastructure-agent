@@ -116,3 +116,38 @@ test('empty model output is a retryable failure rather than a successful canned 
  for(let i=0;i<2;i++)assert.equal((await call(base,'/api/agent/explain',body)).status,502);
  assert.equal((await call(base,'/api/agent/usage?sessionId=test-session')).body.requests,2);
 });
+
+test('unclear replies ask for clarification without a model call and explicit options accept numbered choices', async () => {
+  const base = await start({ MODEL_TIMEOUT_MS: '500' });
+  const request = await input(base);
+  let turn = 0;
+  const ask = question => call(base, '/api/agent/explain', { ...request, question,
+    conversationId: 'clarification-conversation', turnId: `clarification-turn-${++turn}` });
+  const usage = async () => (await call(base, '/api/agent/usage?sessionId=test-session')).body;
+
+  for (const text of ['1', '１？', '……']) {
+    const result = await ask(text);
+    assert.equal(result.status, 200);
+    assert.match(result.body.answer, /你想问/);
+    assert.equal(result.body.usage.model, null);
+    assert.equal(result.body.usage.tokens.totalTokens, 0);
+    assert.equal(result.body.stepRefs[0].event, 'probe');
+  }
+  assert.equal((await usage()).requests, 0);
+
+  await ask('请用清单解释 TEST_ORDERED_EXPLANATION');
+  assert.match((await ask('1')).body.answer, /你发的数字/);
+  assert.equal((await usage()).requests, 1);
+
+  await ask('请让我挑一个话题 TEST_NUMBERED_OPTIONS');
+  const invalid = await ask('3');
+  assert.match(invalid.body.answer, /请回复选项编号/);
+  assert.equal(invalid.body.usage.model, null);
+  const selected = await ask('２');
+  assert.equal(selected.body.answer, '好的，我们来看左边界。');
+  assert.equal(selected.body.usage.model, 'local-test-provider');
+
+  const direct = await ask('为什么 mid 是 2？');
+  assert.equal(direct.body.usage.model, 'local-test-provider');
+  assert.equal((await usage()).requests, 4);
+});

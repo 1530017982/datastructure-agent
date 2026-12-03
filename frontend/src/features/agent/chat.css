@@ -101,6 +101,59 @@
   white-space: pre-wrap;
 }
 
+.message-body.markdown {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.message-body.markdown :where(p, pre, ul, ol, blockquote, h3, h4, h5, h6, hr) {
+  margin: 0;
+}
+
+.message-body.markdown > * + * {
+  margin-block-start: .55em;
+}
+
+.message-body.markdown p { white-space: pre-line; }
+.message-body.markdown :where(h3, h4, h5, h6) { font-size: 1em; }
+.message-body.markdown :where(ul, ol) { padding-inline-start: 1.5em; }
+.message-body.markdown li + li { margin-block-start: .25em; }
+
+.message-body.markdown blockquote {
+  border-inline-start: 2px solid #c6b9ee;
+  padding-inline-start: .65em;
+}
+
+.message-body.markdown code {
+  background: #e9e5f6;
+  border-radius: 3px;
+  padding: .08em .28em;
+  white-space: break-spaces;
+}
+
+.message-body.markdown pre {
+  background: #ebe7f6;
+  border-radius: 5px;
+  padding: .55em .7em;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.message-body.markdown pre code {
+  background: none;
+  padding: 0;
+  white-space: inherit;
+}
+
+.message-table { overflow-x: auto; }
+.message-table table { border-collapse: collapse; }
+.message-table :where(th, td) {
+  border: 1px solid #ded7eb;
+  padding: .25em .5em;
+  text-align: start;
+}
+
 .chat-input-area {
   padding: 16px 20px;
   border-top: 1px solid #e1e4e8;
