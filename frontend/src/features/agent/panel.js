@@ -9,6 +9,7 @@ import { describeSearchStep } from '../workbench/search-step.js';
 import { listStepPrompt } from '../workbench/list-step.js';
 import { stackMatrixStepPrompt } from '../workbench/stack-matrix-step.js';
 import { createClientId } from '../../services/client-id.js';
+import { renderReplyMarkdown } from './markdown.js';
 
 const markup = `
 <header class="chat-header"><h2>步骤辅导</h2><span id="status-badge" class="badge mock">正在连接…</span><a href="/" class="back-link">返回工作台</a></header>
@@ -45,7 +46,10 @@ export function createAgentChat(container, { embedded = false, onBeforeSend = ()
   function append(role, text, meta) {
     const node = document.createElement('div'); node.className = 'message ' + role;
     if (meta) { const tag = document.createElement('div'); tag.className = 'message-meta'; tag.textContent = meta; node.append(tag); }
-    const body = document.createElement('div'); body.className = 'message-body'; body.textContent = text; node.append(body);
+    const body = document.createElement('div'); body.className = 'message-body';
+    if (role === 'assistant') renderReplyMarkdown(body, text);
+    else body.textContent = text;
+    node.append(body);
     messages.append(node); messages.scrollTop = messages.scrollHeight; return node;
   }
   function controls() {
@@ -100,7 +104,7 @@ export function createAgentChat(container, { embedded = false, onBeforeSend = ()
       const data = await res.json();
       if (!alive || ticket !== serial) return;
       if (!res.ok || typeof data.answer !== 'string') throw new Error(data.error?.message || '服务返回了无效回复');
-      const node = append('assistant', data.answer, `回答归属：runId=${data.runId || input.runId} · 步骤${(data.stepIndex ?? input.stepIndex)+1} · 级别${data.hintLevel || input.hintLevel} · ${Date.now()-started}ms`);
+      append('assistant', data.answer, `回答归属：runId=${data.runId || input.runId} · 步骤${(data.stepIndex ?? input.stepIndex)+1} · 级别${data.hintLevel || input.hintLevel} · ${Date.now()-started}ms`);
     } catch (error) {
       if (!alive || ticket !== serial || error.name === 'AbortError') return;
       failed = {...input}; append('system', '请求失败：' + error.message, '原请求：' + meta); retry.style.display = 'inline-block';

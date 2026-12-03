@@ -51,8 +51,36 @@ try {
   assert.equal(payloads.length, 2); assert.deepEqual(payloads[1], payloads[0]);
   assert.equal(payloads[1].question, '重试必须保留这个问题'); assert.equal(payloads[1].stepIndex, 4);
   assert.equal(dialogs.length, 0);
+  await page.unroute('**/api/agent/explain');
+
+  const formatted = [
+    '这一步取 **下标 2**。',
+    '',
+    '1. 读取 `A[2]`',
+    '2. 比较 *目标值*',
+    '',
+    '```js',
+    'mid = left + (right - left) / 2',
+    '```',
+    '',
+    '<b>原始标签</b>',
+  ].join('\n');
+  await page.route('**/api/agent/explain', route => route.fulfill({ json: { answer: formatted } }));
+  await page.fill('#run-id-input', run.runId);
+  await page.fill('#question-input', '**我的问题**');
+  await page.click('#send-btn');
+  const reply = page.locator('.message.assistant .message-body').last();
+  await reply.locator('strong').waitFor();
+  assert.equal(await reply.locator('strong').textContent(), '下标 2');
+  assert.deepEqual(await reply.locator('ol li').allTextContents(), ['读取 A[2]', '比较 目标值']);
+  assert.equal(await reply.locator('li code').textContent(), 'A[2]');
+  assert.equal(await reply.locator('em').textContent(), '目标值');
+  assert.equal(await reply.locator('pre code').textContent(), 'mid = left + (right - left) / 2');
+  assert.match(await reply.textContent(), /<b>原始标签<\/b>/);
+  assert.equal(await reply.locator('b').count(), 0);
+  assert.equal(await page.locator('.message.user .message-body').last().textContent(), '**我的问题**');
   assert.equal(errors.length, 0);
-  console.log('Browser passed: Mock send/session usage, no knowledge citation, old-step attribution, retry original payload; no page errors.');
+  console.log('Browser passed: Mock send/session usage, old-step attribution, retry original payload and Markdown reply rendering.');
 } finally {
   if (browser) await browser.close();
   if (child.exitCode === null) { const exited = once(child, 'exit'); child.kill(); await exited; }

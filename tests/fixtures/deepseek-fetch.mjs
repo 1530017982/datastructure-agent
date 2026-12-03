@@ -18,6 +18,11 @@ globalThis.fetch=async(url,options)=>{
  }
  if(question.includes('TEST_TIMEOUT_BODY'))return{ok:true,json:()=>new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(Error('abort')),{once:true}))};
  if(question.includes('TEST_FAILURE'))return{ok:false,status:500};
- return{ok:true,json:async()=>({model:'local-test-provider',choices:[{message:{content:question.includes('TEST_EMPTY_OUTPUT')?'':'请观察当前区间和中点。'}}],
+ let answer='请观察当前区间和中点。';
+ if(question.includes('TEST_EMPTY_OUTPUT'))answer='';
+ if(question.includes('TEST_ORDERED_EXPLANATION'))answer='1. 计算中点\n2. 比较数值';
+ if(question.includes('TEST_NUMBERED_OPTIONS'))answer='请回复选项编号。\n\n1. 中点怎么算\n2. 为什么更新左边界';
+ if(question.trim()==='我选择上一条回复的第 2 项「为什么更新左边界」。')answer='好的，我们来看左边界。';
+ return{ok:true,json:async()=>({model:'local-test-provider',choices:[{message:{content:answer}}],
  ...(question.includes('TEST_UNKNOWN_USAGE')?{}:{usage:{prompt_tokens:10,completion_tokens:5,total_tokens:15}})})};
 };

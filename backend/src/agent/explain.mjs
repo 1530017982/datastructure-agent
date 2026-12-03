@@ -17,6 +17,7 @@ import { checkRateLimit, reserveModelCall, finishModelCall, recordMockCall } fro
 import { guardOutput } from './output-guard.js';
 import { buildPrompt } from './prompt.js';
 import { conversations, validateConversation } from './conversation.js';
+import { resolveQuestion } from './question-intent.js';
 
 export async function handleAgentExplain(parsedBody, ctx = {}) {
   if (!validateConversation(parsedBody)) return { status: 400, body: { error: { code: 'INVALID_INPUT', message: 'conversationId与turnId须同时提供，且为8至80位字母、数字或连接符。' } } };
@@ -89,7 +90,6 @@ async function explain(parsedBody, ctx = {}) {
     const limit = checkRateLimit(req);
     if (!limit.allowed) return { status: 429, body: { error: { code: 'RATE_LIMIT_EXCEEDED', message: '请求过于频繁' } } };
   }
-  if (mode !== 'real') recordMockCall(req, bodySessionId);
   
   const metadata = { sourceRefs: [], knowledgeUsed: false, retrieval: { method: 'none', status: 'disabled', matchedCardIds: [], contextCardId: null, matches: [] } };
   
@@ -113,6 +113,13 @@ async function explain(parsedBody, ctx = {}) {
     ? [{ runId, stepIndex: idx, algorithm: run.algorithm, event: ev, array: arr, variables: step.variables }]
     : [{ runId, stepIndex: idx, event: ev, left, right, mid, array: arr, target }];
 
+  const intent = resolveQuestion(question, ctx.history?.at(-1)?.answer);
+  if (intent.clarification) {
+    return { status: 200, body: { runId, stepIndex: idx, hintLevel: level, answer: intent.clarification,
+      stepRefs, ...metadata, usage: { model: null, cost: 0, mock: mode !== 'real',
+        tokens: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, elapsedMs: 0 } } };
+  }
+
   if (mode === 'real') {
     // ... (真实模型代码保持不变)
     let receipt;
@@ -120,7 +127,7 @@ async function explain(parsedBody, ctx = {}) {
     try {
       const { DeepSeekProvider } = await import('./providers/deepseek.js');
       const provider = new DeepSeekProvider();
-      const messages = buildPrompt(run, step, level, question, ctx.history || []);
+      const messages = buildPrompt(run, step, level, intent.question, ctx.history || []);
       const maxTokens = 1024;
       const maximumTokens = Buffer.byteLength(JSON.stringify(messages), 'utf8') + maxTokens + 256;
       const allocation = reserveModelCall(req, bodySessionId, maximumTokens);
@@ -141,6 +148,7 @@ async function explain(parsedBody, ctx = {}) {
     }
   }
 
+  recordMockCall(req, bodySessionId);
   const prefix = '[Mock开发模式] ';
   const searchDetail = level >= 2 ? describeSearchStep(step, steps[idx - 1])?.detail : null;
   let answer = '';

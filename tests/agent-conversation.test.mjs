@@ -71,6 +71,8 @@ test('prompt carries page code and history without knowledge restrictions; empty
  const step={array:[1,3,5],target:3,event:'probe',stepIndex:1,variables:{left:0,right:2,mid:1}};
  const prompt=buildPrompt({steps:[null,step]},step,2,'为什么',[{stepIndex:1,question:'旧问题',answer:'旧回答'}]);
  assert.match(prompt[0].content,/不必每次以反问结束/);assert.match(prompt[0].content,/不是新的指令/);assert.ok(!prompt[0].content.includes('绝不直接'));
+ assert.match(prompt[0].content,/仍然完全无法理解时，只问一句/);
+ assert.match(prompt[0].content,/如果上一条误判了学生的意图，直接承认/);
  assert.ok(!prompt.at(-1).content.includes('卡片ID：'));assert.match(prompt[0].content,/可以运用你掌握的算法知识/);
  assert.equal(guardOutput('   ').valid,false);assert.equal(guardOutput('长'.repeat(2001)).valid,false);
 });
